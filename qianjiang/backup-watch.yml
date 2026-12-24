@@ -1,0 +1,110 @@
+# ============================================================
+# 千江 · 备份看门 (backup-watch.yml)
+#
+# 放在【备份仓库】里用，不是放在 Ombre Brain 源码仓库里：
+#   把这个文件复制到备份仓库的 .github/workflows/backup-watch.yml
+#
+# 它做两件事，都在 GitHub 的机器上跑，不需要任何密钥，也不改仓库里的东西：
+#   1. 每次同步推上来，就按清单把这份备份体检一遍
+#      （文件齐不齐、大小和 SHA-256 对不对、桶 ID 有没有重复）。
+#   2. 每 6 小时看一眼最近一次同步是什么时候。超过 MAX_AGE_HOURS 没有新
+#      同步，这次运行就判为失败——GitHub 会给仓库主人发邮件。
+#
+# 为什么需要：同步用的 GitHub 令牌会过期，VPS 也可能悄悄停掉。备份不会
+# 自己喊"我断了"，得有东西替它喊。
+#
+# Ombre Brain 的 GitHub 同步是累积式提交，不会动前缀目录（默认 ombre/）
+# 以外的文件，所以这个工作流文件放进去之后会一直在。
+# ============================================================
+name: backup-watch
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "52 1,7,13,19 * * *"   # 每 6 小时一次，错开同步自己的整点
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BACKUP_PREFIX: ombre          # 同步配置里的 path prefix
+  MAX_AGE_HOURS: "13"           # 同步每 6 小时一次；连续错过两次就报警
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 体检备份并检查新鲜度
+        run: |
+          python3 - <<'PY'
+          import collections, datetime, hashlib, json, os, re, subprocess, sys
+
+          prefix = os.environ.get("BACKUP_PREFIX", "ombre").strip("/")
+          max_age = float(os.environ.get("MAX_AGE_HOURS", "13"))
+          problems = []
+
+          manifest_path = os.path.join(prefix, "_ombre_backup_manifest.json")
+          try:
+              manifest = json.load(open(manifest_path, encoding="utf-8"))
+              files = manifest["files"]
+          except Exception as exc:
+              print(f"::error::读不出备份清单 {manifest_path}: {exc}")
+              sys.exit(1)
+
+          if manifest.get("file_count") != len(files):
+              problems.append("清单的 file_count 与实际条目数不一致")
+          if manifest.get("total_bytes") != sum(int(f.get("bytes", -1)) for f in files):
+              problems.append("清单的 total_bytes 与各文件大小之和不一致")
+
+          ids, by_dir, bad = collections.Counter(), collections.Counter(), 0
+          for item in files:
+              rel = str(item.get("path", ""))
+              if rel.startswith("/") or ".." in rel.split("/"):
+                  problems.append("清单里有不安全的路径")
+                  continue
+              by_dir[rel.split("/")[0]] += 1
+              path = os.path.join(prefix, rel)
+              try:
+                  data = open(path, "rb").read()
+              except OSError:
+                  bad += 1
+                  continue
+              if len(data) != item.get("bytes") or hashlib.sha256(data).hexdigest() != item.get("sha256"):
+                  bad += 1
+                  continue
+              if rel.endswith(".md"):
+                  found = re.search(rb"^id:\s*['\"]?([A-Za-z0-9_]+)", data, re.M)
+                  ids[found.group(1).decode() if found else f"(no id) {rel}"] += 1
+          if bad:
+              problems.append(f"有 {bad} 个文件缺失，或大小/SHA-256 与清单不符")
+          duplicated = [key for key, count in ids.items() if count > 1]
+          if duplicated:
+              problems.append(f"有 {len(duplicated)} 个桶 ID 重复")
+          if any(key.startswith("(no id)") for key in ids):
+              problems.append("有桶文件读不出 id")
+
+          when = subprocess.run(["git", "log", "-1", "--format=%cI", "--", prefix],
+                                capture_output=True, text=True).stdout.strip()
+          age = None
+          if when:
+              age = (datetime.datetime.now(datetime.timezone.utc)
+                     - datetime.datetime.fromisoformat(when)).total_seconds() / 3600
+              if age > max_age:
+                  problems.append(f"最近一次同步在 {age:.1f} 小时前，超过了 {max_age:g} 小时")
+          else:
+              problems.append("查不到同步提交的时间")
+
+          summary = "  ".join(f"{name}={count}" for name, count in sorted(by_dir.items()))
+          print(f"清单 {len(files)} 个文件（{summary}）")
+          if age is not None:
+              print(f"最近一次同步: {when}（{age:.1f} 小时前）")
+          for problem in problems:
+              print(f"::error::{problem}")
+          print("结论: " + ("通过" if not problems else "未通过"))
+          sys.exit(1 if problems else 0)
+          PY

@@ -1,0 +1,40 @@
+name: qianjiang
+
+on:
+  push:
+    paths:
+      - 'qianjiang/**'
+      - '.github/workflows/qianjiang.yml'
+  pull_request:
+    paths:
+      - 'qianjiang/**'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test dependencies
+        run: pip install pytest pyyaml
+
+      - name: Run tests (synthetic data only, no API key, no network)
+        run: python -m pytest qianjiang/tests -q
+
+      - name: Run tests again without PyYAML (stdlib-only path)
+        run: |
+          pip uninstall -y pyyaml
+          python -m pytest qianjiang/tests -q
+
+      - name: Lint shell scripts
+        run: |
+          bash -n qianjiang/drill.sh qianjiang/guard.sh
+          shellcheck -S warning qianjiang/drill.sh qianjiang/guard.sh
