@@ -58,7 +58,7 @@ jobs:
       - name: 体检备份并检查新鲜度
         run: |
           python3 - <<'PY'
-          import collections, datetime, hashlib, json, os, re, subprocess, sys
+          import collections, datetime, hashlib, json, os, re, sys
 
           prefix = os.environ.get("BACKUP_PREFIX", "ombre").strip("/")
           max_age = float(os.environ.get("MAX_AGE_OVERRIDE") or os.environ.get("MAX_AGE_HOURS") or "13")
@@ -104,16 +104,20 @@ jobs:
           if any(key.startswith("(no id)") for key in ids):
               problems.append("有桶文件读不出 id")
 
-          when = subprocess.run(["git", "log", "-1", "--format=%cI", "--", prefix],
-                                capture_output=True, text=True).stdout.strip()
+          # Freshness comes from the manifest, which every sync rewrites. The commit time
+          # would be wrong here: any other commit (editing this file, say) would make a
+          # stalled backup look fresh.
+          when = str(manifest.get("generated_at") or "")
           age = None
-          if when:
-              age = (datetime.datetime.now(datetime.timezone.utc)
-                     - datetime.datetime.fromisoformat(when)).total_seconds() / 3600
-              if age > max_age:
-                  problems.append(f"最近一次同步在 {age:.1f} 小时前，超过了 {max_age:g} 小时")
-          else:
-              problems.append("查不到同步提交的时间")
+          try:
+              stamp = datetime.datetime.fromisoformat(when)
+              if stamp.tzinfo is None:
+                  stamp = stamp.replace(tzinfo=datetime.timezone.utc)
+              age = (datetime.datetime.now(datetime.timezone.utc) - stamp).total_seconds() / 3600
+          except ValueError:
+              problems.append("清单里没有可用的生成时间，无法判断备份有多旧")
+          if age is not None and age > max_age:
+              problems.append(f"最近一次同步在 {age:.1f} 小时前，超过了 {max_age:g} 小时")
 
           summary = "  ".join(f"{name}={count}" for name, count in sorted(by_dir.items()))
           print(f"清单 {len(files)} 个文件（{summary}）")
