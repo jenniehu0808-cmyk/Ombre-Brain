@@ -4,11 +4,18 @@
 # 放在【备份仓库】里用，不是放在 Ombre Brain 源码仓库里：
 #   把这个文件复制到备份仓库的 .github/workflows/backup-watch.yml
 #
-# 它做两件事，都在 GitHub 的机器上跑，不需要任何密钥，也不改仓库里的东西：
+# 它做两件事，都在 GitHub 的机器上跑，不需要任何密钥，也不改仓库里的文件：
 #   1. 每次同步推上来，就按清单把这份备份体检一遍
 #      （文件齐不齐、大小和 SHA-256 对不对、桶 ID 有没有重复）。
 #   2. 每 6 小时看一眼最近一次同步是什么时候。超过 MAX_AGE_HOURS 没有新
-#      同步，这次运行就判为失败——GitHub 会给仓库主人发邮件。
+#      同步，这次运行就判为失败。
+#
+# 失败时怎么让你知道（两条路，互为备份）：
+#   - GitHub 自带的"工作流失败"邮件；
+#   - 在这个仓库里开一个带 backup-watch 标签的 issue 并 @ 仓库主人
+#     （已经开着就每天最多补一条评论，不刷屏）；恢复正常后自动关闭。
+#
+# 想确认报警真的会响：在 Actions 页手动运行这个工作流，max_age_hours 填 0。
 #
 # 为什么需要：同步用的 GitHub 令牌会过期，VPS 也可能悄悄停掉。备份不会
 # 自己喊"我断了"，得有东西替它喊。
@@ -24,13 +31,22 @@ on:
   schedule:
     - cron: "52 1,7,13,19 * * *"   # 每 6 小时一次，错开同步自己的整点
   workflow_dispatch:
+    inputs:
+      max_age_hours:
+        description: "演练用：填 0 会故意触发一次报警。留空用默认值。"
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  issues: write
 
 env:
   BACKUP_PREFIX: ombre          # 同步配置里的 path prefix
   MAX_AGE_HOURS: "13"           # 同步每 6 小时一次；连续错过两次就报警
+  MAX_AGE_OVERRIDE: ${{ inputs.max_age_hours }}   # 只有手动运行时才有值
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 
 jobs:
   watch:
@@ -45,7 +61,7 @@ jobs:
           import collections, datetime, hashlib, json, os, re, subprocess, sys
 
           prefix = os.environ.get("BACKUP_PREFIX", "ombre").strip("/")
-          max_age = float(os.environ.get("MAX_AGE_HOURS", "13"))
+          max_age = float(os.environ.get("MAX_AGE_OVERRIDE") or os.environ.get("MAX_AGE_HOURS") or "13")
           problems = []
 
           manifest_path = os.path.join(prefix, "_ombre_backup_manifest.json")
@@ -108,3 +124,30 @@ jobs:
           print("结论: " + ("通过" if not problems else "未通过"))
           sys.exit(1 if problems else 0)
           PY
+
+      - name: 没通过：开一个 issue（已经开着就每天最多补一条评论）
+        if: failure()
+        run: |
+          body="@${{ github.repository_owner }} 备份检查没有通过：同步断更了，或者备份里的文件和清单对不上。
+
+          这次运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          恢复正常后这个 issue 会自动关闭。"
+          gh label create backup-watch --color B60205 --description "备份看门自动开的 issue" --force
+          number="$(gh issue list --state open --label backup-watch --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            gh issue create --title "备份看门：最近一次检查没有通过" --label backup-watch --body "$body"
+          else
+            last="$(gh issue view "$number" --json updatedAt --jq .updatedAt)"
+            if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -ge 86400 ]; then
+              gh issue comment "$number" --body "$body"
+            fi
+          fi
+
+      - name: 通过：关掉之前开着的报警 issue
+        if: success()
+        run: |
+          numbers="$(gh issue list --state open --label backup-watch --json number --jq '.[].number' 2>/dev/null || true)"
+          for number in $numbers; do
+            gh issue close "$number" --comment "检查恢复正常，自动关闭。"
+          done
