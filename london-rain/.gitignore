@@ -1,0 +1,4 @@
+# the repository ignores data/ elsewhere; here it holds the survey tables the scene is built from
+!data/
+__pycache__/
+*.blend1

@@ -1,0 +1,106 @@
+"""Sky, cameras and render settings for a wet night.
+
+The sky is overcast. The bright patch in the cloud is where the moon really
+stood on 25 December 2026 at 20:58 GMT: on the court's own axis, 26 degrees up
+over the St Martin's Lane end, 95 per cent lit and at its nearest of the year.
+"""
+import math
+
+import bpy
+from mathutils import Vector
+
+from .core import coll, srgb
+from .nodes import Graph, V
+
+MOON_BEARING_FROM_AXIS = -1.4            # degrees, minus = towards the south side
+MOON_ALTITUDE = 26.0
+
+
+def moon_direction():
+    a, e = math.radians(MOON_BEARING_FROM_AXIS), math.radians(MOON_ALTITUDE)
+    return Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+
+
+def sky(strength=1.0, moon=1.0):
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new('Rain cloud over the West End'); sc.world = w
+    if w.node_tree is None: w.use_nodes = True
+    w.node_tree.nodes.clear()
+    g = Graph(w.node_tree)
+    d = V(g, g.node('ShaderNodeTexCoord').outputs['Generated']).norm()
+    up = d.z
+    # flat cloud base: project the view ray on to a ceiling
+    h = up.max(.03)
+    q = g.comb(d.x / h, d.y / h, 0.0)
+    n1 = g.noise(q * .55 + (3.1, 1.7, 0.0), 1.0, detail=6, rough=.58, dist=.35)
+    n2 = g.noise(q * 1.9 + (9.0, 4.0, 0.0), 1.0, detail=5, rough=.6)
+    cl = (n1 * .7 + n2 * .3).smooth(.30, .72)
+    cl = g.mixf(up.smooth(.03, .16), .42, cl)                          # cloud detail dissolves in the murk near the horizon
+    horizon = (1.0 - up.max(0.0)) ** 5.0
+    m = moon_direction()
+    c = d.dot(tuple(m)).max(0.0)
+    halo = c ** 9.0 * .16 + c ** 70.0 * .42 + c ** 900.0 * .9
+    zenith = g.mix(cl, srgb('#141C33'), srgb('#2C3858'))
+    glow = g.mix(cl, srgb('#5B4A44'), srgb('#8A6A55'))                 # sodium and LED spill on the cloud base
+    col = g.mix(horizon * .8, zenith, glow)
+    col = col * (.55 + cl * .9)
+    moonc = srgb('#B9C8E8')
+    lit = halo * (.35 + cl * 1.1) * moon
+    tot = g.mix(1.0, col, g.mix(1.0, moonc, g.comb(lit, lit, lit), 'MULTIPLY'), 'ADD')
+    bg = g.node('ShaderNodeBackground')
+    g.set(bg.inputs['Color'], tot)
+    s = g.value(strength, 'Sky brightness'); g.set(bg.inputs['Strength'], s)
+    out = g.node('ShaderNodeOutputWorld'); g.set(out.inputs['Surface'], V(g, bg.outputs[0]))
+    w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 512
+    return w
+
+
+# name: (position, target, lens mm, (width, height), exposure, f-stop, focus target or None)
+CAMERAS = {
+    '01 East, towards the moon': ((-9.2, -.62, 1.52), (12.0, .28, 3.05), 23, (1440, 1800), 0.0, 5.6, (4.0, 0, 1.5)),
+    '02 Look down': ((-13.6, -.35, .30), (-4.0, .05, .62), 26, (1920, 1080), 0.0, 2.8, (-9.2, -.1, .1)),
+    '03 West, towards the bookshops': ((11.2, .55, 1.50), (-10.0, -.25, 2.35), 26, (1920, 1200), 0.0, 5.6, (2.0, 0, 1.4)),
+    '04 Marchpane window': ((-9.0, -.55, 1.55), (-9.55, 3.6, 1.72), 32, (1440, 1800), 0.0, 2.4, (-9.4, 3.36, 1.6)),
+    '05 Chandeliers from below': ((-4.6, -.9, 1.2), (-1.1, .2, 6.3), 24, (1440, 1800), 0.0, 2.8, (-1.5, 0, 5.9)),
+    '06 The walk, from the air': ((-250, 190, 330), (215, -262, 0), 34, (1920, 1200), 0.0, 8.0, None),
+}
+
+
+def cameras():
+    c = coll('CAMERAS')
+    for name, (p, t, lens, res, ex, f, foc) in CAMERAS.items():
+        cd = bpy.data.cameras.new(name); cd.lens = lens; cd.clip_start = .02; cd.clip_end = 3000
+        cd.sensor_width = 36; cd.sensor_fit = 'AUTO'
+        ob = bpy.data.objects.new(name, cd); c.objects.link(ob)
+        ob.location = p; ob.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+        if foc:
+            cd.dof.use_dof = True; cd.dof.aperture_fstop = f
+            d = Vector(foc) - Vector(p); fwd = ob.rotation_euler.to_matrix() @ Vector((0, 0, -1)); cd.dof.focus_distance = d.dot(fwd)
+        ob['resolution'] = list(res)
+    bpy.context.scene.camera = c.objects[next(iter(CAMERAS))]
+
+
+def use_camera(prefix, scale=1.0):
+    sc = bpy.context.scene
+    ob = next(o for o in coll('CAMERAS').objects if o.name.startswith(prefix))
+    sc.camera = ob
+    w, h = ob['resolution']
+    sc.render.resolution_x, sc.render.resolution_y = int(w * scale), int(h * scale)
+    return ob
+
+
+def render_settings(samples=128, threads=0):
+    sc = bpy.context.scene; r = sc.render; c = sc.cycles
+    r.engine = 'CYCLES'
+    c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.adaptive_min_samples = 24
+    c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
+    c.max_bounces = 8; c.diffuse_bounces = 3; c.glossy_bounces = 5; c.transmission_bounces = 8; c.transparent_max_bounces = 32
+    c.sample_clamp_indirect = 6.0; c.sample_clamp_direct = 0.0; c.blur_glossy = .3
+    c.caustics_reflective = False; c.caustics_refractive = False
+    c.use_light_tree = True
+    r.use_persistent_data = True; r.film_transparent = False
+    if threads: r.threads_mode = 'FIXED'; r.threads = threads
+    v = sc.view_settings
+    v.view_transform = 'AgX'; v.look = 'AgX - Medium High Contrast'; v.exposure = .35
+    v.use_white_balance = True; v.white_balance_temperature = 4100; v.white_balance_tint = 6
+    r.fps = 24; sc.frame_start = 1; sc.frame_end = 240; sc.frame_set(37)
