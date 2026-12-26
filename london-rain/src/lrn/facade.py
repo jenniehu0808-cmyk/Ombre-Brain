@@ -216,6 +216,8 @@ def block(side):
                 kind = LIT.get((side, gi, fi)) or rng('kind', side, gi, fi).choice(KINDS)
                 if kind.startswith('lit') and g['n'] > 2 and k == 2: kind = 'net'
                 sash.put(q0 @ T(xa + g['lw'] / 2, back - .055, sill), g['lw'] - .024, head - sill, kind, (side, gi, fi, k))
+                if kind.startswith('lit'):                               # mastic round the frame, or lamplight leaks past it
+                    for xs_ in (xa, xa + g['lw']): b.box(xs_ - .016, xs_ + .016, back - .046, back - .008, sill, head, st, q0)
             if fi == 2: continue
             hz = head + .22                                          # hood, then the spandrel with sunk panels
             mould(b, [(0, hz), (-.020, hz + .008), (-.020, hz + .022), (-.042, hz + .042), (-.042, hz + .058), (0, hz + .070)], e0 - .04, e1 + .04, st, q0, back=.10)

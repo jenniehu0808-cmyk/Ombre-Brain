@@ -65,6 +65,10 @@ CAMERAS = {
     '06 The walk, from the air': ((-235, 14, 205), (300, -186, 99), 20.5, (1440, 1800), 0.0, 8.0, None),
     '10 The street twice': ((-7.52, -.34, .155), (0.0, .02, .56), 22, (1440, 1800), 0.0, 11.0, (-4.2, -.2, .4)),                 # crouching at the edge of the same puddle
     '09 Under the second gas lamp': ((12.15, .95, 1.50), (15.62, -.24, 2.58), 22, (1440, 1800), 0.0, 4.0, (15.4, -.2, 2.2)),
+    # three things nobody finds from the other places
+    '11 Jeweller, after hours': ((.60, 1.50, 1.42), (1.00, 3.5, 1.40), 38, (1440, 1800), 0.0, 5.6, (.92, 3.46, .90)),
+    '12 Someone is still up': ((-.60, -2.90, 8.78), (.42, 3.6, 9.12), 62, (1440, 1800), 0.0, 5.6, (.40, 3.5, 9.0)),
+    '13 Five of them': ((10.72, -.35, .105), (10.02, -.30, .085), 42, (1440, 1800), 0.0, 5.6, (10.06, -.31, .015)),
     # the two sides unrolled: flat, to scale, seen from the middle of the court. A negative lens is the width of an orthographic view in metres.
     '07 North side, unrolled': ((-1.60, .82, 3.12), (-1.60, 3.20, 2.77), -54.0, (6480, 744), 0.0, 8.0, None),
     '08 South side, unrolled': ((.0, -1.27, 3.11), (.0, -3.20, 2.82), -57.0, (6840, 744), 0.0, 8.0, None),
