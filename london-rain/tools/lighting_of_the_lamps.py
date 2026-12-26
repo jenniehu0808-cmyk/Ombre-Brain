@@ -79,7 +79,7 @@ class Film:
         L = self.level(t); s = self.s; k = self.look
         on = np.clip((t - INTRO) / (self.end - INTRO), 0, 1)
         ex = k['exposure'] + k['dark_boost'] * (1 - on) ** 1.6            # eyes adapting
-        a = s.mix(L); a = s.ripple(a, self.atlas, t, 1.0)
+        a = s.dodge(s.mix(L), k.get('ground', 1.0)); a = s.ripple(a, self.atlas, t, k.get('rings', 1.0))
         a = a + s.mist(L) * k['mist'] + s.rain(L, t + 20, k['rain'], sky=k['rain_sky']) + s.splashes(L, t + 20)
         a = D.bloom(a, k['glow'])
         im = D.finish(a, self.v, exposure=ex, kelvin=k['kelvin'], tint=k.get('tint', -6), saturation=k.get('saturation', 1.12), seed=n, vignette=k.get('vignette', .28), grain=k.get('grain', .012))

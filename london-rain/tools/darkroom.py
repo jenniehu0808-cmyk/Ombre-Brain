@@ -173,6 +173,14 @@ class Shot:
             if np.any(np.asarray(s) != 0): out += a * np.asarray(s, np.float32)
         return out
 
+    def dodge(self, a, ground):
+        """Hold the wet road back a little less, as one would under an enlarger."""
+        if ground == 1.0: return a
+        if not hasattr(self, '_road'):
+            road = (self.nrm[..., 2] > .7) & (np.abs(self.pos[..., 2]) < .12) & (self.depth < 399)
+            self._road = cv2.GaussianBlur(road.astype(np.float32), (0, 0), max(1.0, self.h / 700))[..., None]
+        return a * (1 + (ground - 1) * self._road)
+
     def ripple(self, img, atlas, t, strength=1.0):
         """Bend the reflections in standing water with the moving rain rings."""
         m = np.clip((self.puddle - .14) / .86, 0, 1) * (self.nrm[..., 2] > .8)
@@ -361,7 +369,7 @@ def finish(img, view, exposure=.35, kelvin=3700, tint=-6, vignette=.28, grain=.0
 
 def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ripple=1.0, seed=1, haze=0.0, ground=1.0, **k):
     a = s.mix(level)
-    if ground != 1.0: a = a * (1 + (ground - 1) * cv2.GaussianBlur(((s.nrm[..., 2] > .7) & (np.abs(s.pos[..., 2]) < .12) & (s.depth < 399)).astype(np.float32), (0, 0), 2.0))[..., None]      # dodge the wet road, as one would under an enlarger
+    a = s.dodge(a, ground)
     if haze: a = s.haze(a, haze)
     if atlas is not None and ripple: a = s.ripple(a, atlas, t, ripple)
     if mist: a = a + s.mist(level) * mist
