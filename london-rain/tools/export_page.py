@@ -218,6 +218,7 @@ def main():
     os.makedirs(o.out, exist_ok=True)
     sc = json.load(open(o.levels)); lv = sc['levels']; look = sc['look']; piers = json.load(open(o.piers)) if o.piers else survey()
     s = D.Shot(o.base); W = o.width; H = round(s.h * W / s.w); path = lambda f: os.path.join(o.out, f)
+    if look.get('ground', 1) != 1: s.g = {k: s.dodge(v, look['ground']) for k, v in s.g.items()}
     film = {k: look.get(k, v.default) for k, v in inspect.signature(D.finish).parameters.items() if k in ('exposure', 'kelvin', 'tint', 'saturation')}      # what the score leaves out is as in the darkroom
     M = D.white_balance(film['kelvin'], film['tint']).T * 2 ** film['exposure'] @ (film['saturation'] * np.eye(3) + (1 - film['saturation']) * np.outer(LUMA, np.ones(3))).astype(np.float32)
     order = [g for note in sc['order'] for g in note]; boost = look.get('dark_boost', 1.1)

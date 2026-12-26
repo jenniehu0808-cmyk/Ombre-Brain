@@ -101,7 +101,7 @@ _film = None
 
 
 def _init():
-    cv2.setNumThreads(1)                                                  # the film itself is inherited from the parent process
+    cv2.setNumThreads(0)                                                  # the film itself is inherited from the parent process
 
 
 def _work(job):
@@ -215,6 +215,7 @@ def main():
     m = json.load(open(o.base.split('+')[0] + '.json')); w, h = [int(v) for v in o.size.split('x')] if o.size else m['res']; w, h = w // 2 * 2, h // 2 * 2
     notes, end = schedule(order); total = end + OUTRO; N = int(total * FPS)
     global _film
+    cv2.setNumThreads(0)                                                  # OpenCV's threads do not survive a fork
     _film = Film(*args, size=(w, h) if [w, h] != m['res'] else None)
     tmp = o.out + '.parts'; os.makedirs(tmp, exist_ok=True)
     cut = [N * i // (o.jobs * 3) for i in range(o.jobs * 3 + 1)]
