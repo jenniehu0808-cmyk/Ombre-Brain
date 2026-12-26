@@ -31,7 +31,7 @@
 * **时间线**：拖动就会下雨，雨丝、水花、涟漪都是动的。
 * **Outliner**：雨在 `RAIN`，圣诞装饰在 `CHRISTMAS`，藏起来的小东西在 `LITTLE THINGS`（先别看）。
 * **View Layer → Light Groups**：每盏灯、每间店各是一组，可以分别调。
-* 相机在 `CAMERAS`：选中一个，菜单 View → Cameras → Set Active Object as Camera。01 平视，02 低头，03 回头，04 Marchpane 的橱窗，05 抬头，06 航拍，07 和 08 是街两边摊平的长卷，09 煤气灯，10 蹲在水洼边上（主画面，每一站都有一张这样的）。
+* 相机在 `CAMERAS`：选中一个，菜单 View → Cameras → Set Active Object as Camera。01 平视，02 低头，03 回头，04 Marchpane 的橱窗，05 抬头，06 航拍，07 和 08 是街两边摊平的长卷，09 煤气灯，10 蹲在水洼边上（主画面，每一站都有一张这样的），11 到 13 是三处特写。
 
 从零重建：
 
