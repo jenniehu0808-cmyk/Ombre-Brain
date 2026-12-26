@@ -4,8 +4,8 @@
   in December 1923 a poet gave a small Christmas party in a flat up there.
 * A gramophone in a lit window on the north side, where a 1930s dance-band
   singer had rooms.
-* A pale cloaked figure on the south leads: an actress who lived in the block
-  liked to walk up there and called it walking on the ramparts.
+* A pale cloaked figure on the south roof, under an umbrella: an actress who
+  lived in the block liked to walk up there and called it walking on the ramparts.
 * Five marbles on the paving outside no. 9, about where the doorstep of a
   lodging house stood in 1764. The eight-year-old lodger played marbles.
 * A cat keeping dry in a doorway.
@@ -23,11 +23,8 @@ from .street import z_at
 
 def _flat(side, group, floor):
     """Matrix at the sill of a flat window, looking in from the court."""
-    lx = (lambda x: x) if side == 'N' else (lambda x: -x)
-    c, n = F.groups(side)[group]
-    k = (n - 1) / 2
-    x = lx(c) - F.group_width(n) / 2 + F.LIGHT_W / 2 + round(k) * (F.LIGHT_W + F.MULL)
-    return L.side_matrix(side, 0, L.WALL) @ T(x, F.REVEAL + .20, F.FLOORS[floor]['sill'] + .03)
+    g = F.groups(side)[group]; k = F.lights(g, 1 if side == 'N' else -1)[(g['n'] - 1) // 2]
+    return L.side_matrix(side, 0, L.WALL) @ T(k + g['lw'] / 2, F.REVEAL + .20, F.STOREYS[side]['floors'][floor]['sill'] + .03)
 
 
 def cake():
@@ -77,21 +74,33 @@ def gramophone():
     b.to_object('LITTLE THINGS')
 
 
-def cloak():
-    """Pale swirling cloak on the leads, seen only from below."""
-    b = Mesh('Figure on the ramparts'); x = 6.4
-    m = L.side_matrix('S', x, L.WALL + .55, F.PARAPET - .10) @ R('Z', 28)
-    c = M.plain('#B9BCC0', .9, name='Grey wool', var=.25); n, h = 64, 30
+def cloak(x=24.9):
+    """Someone out for a walk along the leads, under an umbrella, where the
+    south roof ends: from the middle of the court the moon is just beside her."""
+    b = Mesh('Figure on the ramparts'); m = L.side_matrix('S', x, L.WALL + .02, 16.63) @ R('Z', 34)
+    c = M.plain('#B9BCC0', .9, name='Grey wool', var=.25); n, h = 72, 34
     v = []
     for j in range(h + 1):
-        t = j / h; z = 1.52 * t; rad = .52 * (1 - t) ** 1.25 + .155 * (1 - abs(t - .84) * .9) + .03
+        t = j / h; z = 1.42 * t; rad = .43 * (1 - t) ** 1.35 + .150 * (1 - abs(t - .86) * 1.1) + .02
         for k in range(n):
             a = 2 * math.pi * k / n
-            fold = .10 * (1 - t) ** 1.2 * math.sin(9 * a + 2.2 * math.sin(2 * a) + 2.0 * t) + .05 * (1 - t) * math.sin(4 * a + 3 * t)
-            r = rad * (1 + fold * 1.6); blow = .42 * (1 - t) ** 2
-            v.append((r * math.cos(a) + blow, r * .82 * math.sin(a) + blow * .35, z + .02 * math.sin(5 * a) * (1 - t)))
+            fold = .11 * (1 - t) ** 1.1 * math.sin(9 * a + 2.2 * math.sin(2 * a) + 2.4 * t) + .06 * (1 - t) * math.sin(4 * a + 3 * t)
+            r = rad * (1 + fold * 1.7); blow = .40 * (1 - t) ** 1.8 * (.6 + .4 * math.cos(a + .6))        # the wind has got under it
+            v.append((r * math.cos(a) - blow * .75, r * .80 * math.sin(a) - blow, z + (.10 * blow + .025 * math.sin(5 * a + 1)) * (1 - t)))
     b.add(v, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(h) for k in range(n)], c, m, smooth=True)
-    b.sphere((.0, 0, 1.66), .105, c, m, seg=20, rings=14, squash=(.95, 1.05, 1.2)); b.sphere((.0, -.055, 1.655), .078, M.plain('#CBB9A4', .7, name='Face in shadow'), m, seg=16, rings=12, squash=(.85, .9, 1.15))
+    b.sphere((0, 0, 1.54), .108, c, m, seg=22, rings=16, squash=(.98, 1.02, 1.18)); b.sphere((-.050, -.020, 1.535), .076, M.plain('#CBB9A4', .7, name='Face in shadow'), m, seg=16, rings=12, squash=(.9, .85, 1.15))
+    for q in (-1, 1): b.sphere((-.03 + .09 * q, .02 * q, .035), .05, M.plain('#17130F', .4, name='Boot leather'), m, seg=10, rings=8, squash=(1.7, .8, .7))
+    hand = (-.17, -.10, 1.18); b.tube([(-.02, -.12, 1.27), (-.11, -.15, 1.10), hand], [.052, .045, .030], c, m, seg=10)
+    u = m @ T(*hand) @ R('Y', -9) @ R('X', 7); silk = M.paint('#101114', name='Umbrella silk, black', rough=.4, beads=1.0, wear=0, grime=.1); st = M.metal('Umbrella steel', '#B9B9B4', .25)
+    b.tube([(0, 0, -.10), (0, 0, .98)], .006, st, u, seg=8); w, rings, ribs = [], 9, 8
+    for i in range(rings + 1):
+        t = i / rings; ro = .54 * math.sin(t * 1.18) / math.sin(1.18); zz = .95 - .30 * (1 - math.cos(t * 1.18)) / (1 - math.cos(1.18))
+        for k in range(ribs * 6):
+            a = 2 * math.pi * k / (ribs * 6); f = k % 6 / 6; dip = math.sin(math.pi * f)                    # cloth hangs in between the ribs
+            w.append((ro * (1 - .085 * t * dip) * math.cos(a), ro * (1 - .085 * t * dip) * math.sin(a), zz + .030 * t * t * dip))
+    q = ribs * 6
+    b.add(w, [(i * q + k, i * q + (k + 1) % q, (i + 1) * q + (k + 1) % q, (i + 1) * q + k) for i in range(rings) for k in range(q)], silk, u, smooth=True)
+    for k in range(ribs): a = 2 * math.pi * k / ribs; b.tube([(.02 * math.cos(a), .02 * math.sin(a), .62), (.27 * math.cos(a), .27 * math.sin(a), .87)], .0022, st, u, seg=4)
     b.to_object('LITTLE THINGS')
 
 

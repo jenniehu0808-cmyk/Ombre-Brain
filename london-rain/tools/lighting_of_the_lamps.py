@@ -36,8 +36,8 @@ SR = 48000
 def schedule(order):
     """[(time, frequency, light groups)] for the twenty-four notes."""
     t = INTRO; out = []
-    for (f, d), g in zip(TUNE, order):
-        out.append((t, f, g)); t += d * BEAT
+    for i, ((f, d), g) in enumerate(zip(TUNE, order)):
+        out.append((t, f, g)); t += d * BEAT * (1 + .055 * max(0, i - 18))   # slowing into the last lamp
     return out, t
 
 
@@ -123,9 +123,10 @@ def _slow(n, r, rate=.25):
 
 def soundtrack(notes, end, total, pans, seed=3):
     r = np.random.default_rng(seed); n = int(total * SR); out = np.zeros((n, 2)); T = np.arange(n) / SR
+    mid = r.normal(0, 1, n)
     for ch in (0, 1):                                                     # the body of the rain
-        w = r.normal(0, 1, n)
-        out[:, ch] += _band(w, 900, 7500, 1) * .030 * _slow(n, r) + _band(r.normal(0, 1, n), 120, 900, 1) * .040 * _slow(n, r, .15)
+        w = r.normal(0, 1, n) * .85 + mid * .5
+        out[:, ch] += _band(w, 900, 6800, 1) * .031 * _slow(n, r) + _band(r.normal(0, 1, n), 140, 900, 1) * .026 * _slow(n, r, .15)
 
     def put(t, sig, pan, g):
         i = int(t * SR)
@@ -134,20 +135,22 @@ def soundtrack(notes, end, total, pans, seed=3):
         out[i:i + m, 0] += sig[:m] * g * math.cos(a); out[i:i + m, 1] += sig[:m] * g * math.sin(a)
     for t in np.sort(r.uniform(0, total, int(95 * total))):               # drops on the paving
         f = r.uniform(1800, 6800); d = r.uniform(.0025, .010); m = int(d * 7 * SR); q = np.arange(m) / SR
-        put(t, np.sin(2 * np.pi * (f + 9000 * q) * q) * np.exp(-q / d), r.uniform(-1, 1), .010 * r.random() ** 2 + .0015)
+        put(t, np.sin(2 * np.pi * (f + 9000 * q) * q) * np.exp(-q / d), r.uniform(-1, 1), .013 * r.random() ** 2 + .002)
     for t in np.sort(r.uniform(0, total, int(17 * total))):               # drops on umbrella silk
         m = int(.05 * SR); q = np.arange(m) / SR; f = r.uniform(170, 420)
-        put(t, (np.sin(2 * np.pi * f * q) * .8 + r.normal(0, .35, m)) * np.exp(-q / .009), r.uniform(-.5, .5), .030 * r.random() ** 1.5 + .004)
+        put(t, (np.sin(2 * np.pi * f * q) * .8 + r.normal(0, .35, m)) * np.exp(-q / .009), r.uniform(-.5, .5), .034 * r.random() ** 1.5 + .004)
     for t in np.sort(r.uniform(0, total, int(2.6 * total))):              # drips off the cornice
         m = int(.16 * SR); q = np.arange(m) / SR; f = r.uniform(620, 1350)
-        put(t, np.sin(2 * np.pi * (f * q + 2600 * q * q)) * np.exp(-q / .022), r.uniform(-.9, .9), .020 * r.random() + .006)
+        put(t, np.sin(2 * np.pi * (f * q + 2600 * q * q)) * np.exp(-q / .022), r.uniform(-.9, .9), .022 * r.random() + .006)
     # bells
     wet = np.zeros((n + SR * 4, 2))
     for i, (t, f, gs) in enumerate(notes):
         m = int(3.8 * SR); q = np.arange(m) / SR; sig = np.zeros(m)
         for h, a, d in ((1, 1.0, 1.35), (2.003, .30, .8), (3.98, .26, .33), (6.8, .07, .12), (.5, .16, 1.6)):
             sig += a * np.sin(2 * np.pi * f * h * q + .3 * h) * np.exp(-q / d)
-        sig *= np.minimum(1, q / .0035); pan = float(np.clip(pans[i], -.8, .8)); g = .075 * (1.0 + .18 * (i % 5 == 0))
+        nxt = notes[i + 1][0] - t if i + 1 < len(notes) else 9.0
+        if nxt < 1.2: sig *= np.exp(-np.maximum(0, q - nxt - .02) / (.16 if notes[i + 1][1] != f else .10))   # the hand damps each bell as the next one rings
+        sig *= np.minimum(1, q / .0035); pan = float(np.clip(pans[i], -.8, .8)); g = .070 * (.84 + .16 * math.sin(math.pi * min(1, i / 23 * 1.15)) + .10 * (i in (0, 5, 12, 19)))
         put(t, sig, pan, g * .62)
         k = int(t * SR); a = (pan + 1) * math.pi / 4; e = min(m, len(wet) - k)
         wet[k:k + e, 0] += sig[:e] * g * math.cos(a); wet[k:k + e, 1] += sig[:e] * g * math.sin(a)
@@ -169,14 +172,16 @@ def soundtrack(notes, end, total, pans, seed=3):
     # the court as a room: walls six metres apart, open to the sky
     m = int(2.6 * SR); q = np.arange(m) / SR
     for ch in (0, 1):
-        ir = _band(r.normal(0, 1, m), 180, 4200, 1) * np.exp(-q / .55) * .030
-        for k in range(1, 9): ir[int((.0185 * k + r.uniform(-.001, .001)) * SR)] += .5 * .62 ** k
+        ir = _band(r.normal(0, 1, m), 180, 4200, 1) * np.exp(-q / .55) * .0066
+        for k in range(1, 9): ir[int((.0185 * k + r.uniform(-.0022, .0022)) * SR)] += .11 * .66 ** k * r.choice((-1, 1))   # flutter between the shopfronts
         N = 1 << int(math.ceil(math.log2(len(wet) + m)))
         out[:, ch] += np.fft.irfft(np.fft.rfft(wet[:, ch], N) * np.fft.rfft(ir, N), N)[:n] * .9
     f = np.minimum(1, T / 2.0) * np.clip((total - T) / 2.6, 0, 1)
     out *= f[:, None]
-    out /= max(1e-6, np.abs(out).max()) / .82
-    return np.tanh(out * 1.15) / np.tanh(1.15)
+    body = out[int(INTRO * SR):int(end * SR)]                             # level by the music, then round off the few peaks
+    out *= .070 / max(1e-6, np.sqrt((_band(body.mean(1), 150, 9000, 1) ** 2).mean()))
+    a = np.abs(out); k = .60
+    return np.where(a > k, np.sign(out) * (k + (1 - k) * .72 * np.tanh((a - k) / ((1 - k) * .72))), out)
 
 
 def write_wav(path, a):

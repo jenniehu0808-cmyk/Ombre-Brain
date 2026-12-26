@@ -1,0 +1,404 @@
+{
+ "size": [
+  2048,
+  3072
+ ],
+ "pictures": [
+  {
+   "key": "london",
+   "title": "London, Westminster and Southwark",
+   "kind": "map",
+   "rect": [
+    0,
+    2048,
+    512,
+    2389
+   ]
+  },
+  {
+   "key": "environs",
+   "title": "The Country Twenty Miles round London",
+   "kind": "map",
+   "rect": [
+    512,
+    2048,
+    1024,
+    2389
+   ]
+  },
+  {
+   "key": "world",
+   "title": "A New and Accurate Map of the World",
+   "kind": "map",
+   "rect": [
+    1024,
+    2048,
+    1536,
+    2389
+   ]
+  },
+  {
+   "key": "parish",
+   "title": "The Parish of St Martin in the Fields",
+   "kind": "map",
+   "rect": [
+    1536,
+    2048,
+    2048,
+    2389
+   ]
+  },
+  {
+   "key": "england",
+   "title": "England and Wales",
+   "kind": "map",
+   "rect": [
+    0,
+    0,
+    341,
+    512
+   ]
+  },
+  {
+   "key": "rose",
+   "title": "Rosa centifolia",
+   "kind": "botanical",
+   "rect": [
+    341,
+    0,
+    682,
+    512
+   ]
+  },
+  {
+   "key": "peony",
+   "title": "Paeonia officinalis",
+   "kind": "botanical",
+   "rect": [
+    683,
+    0,
+    1024,
+    512
+   ]
+  },
+  {
+   "key": "daisy",
+   "title": "Bellis perennis",
+   "kind": "botanical",
+   "rect": [
+    1024,
+    0,
+    1365,
+    512
+   ]
+  },
+  {
+   "key": "thistle",
+   "title": "Onopordum acanthium",
+   "kind": "botanical",
+   "rect": [
+    1365,
+    0,
+    1706,
+    512
+   ]
+  },
+  {
+   "key": "tulip",
+   "title": "Tulipa gesneriana",
+   "kind": "botanical",
+   "rect": [
+    1707,
+    0,
+    2048,
+    512
+   ]
+  },
+  {
+   "key": "holly",
+   "title": "Ilex and Viscum",
+   "kind": "botanical",
+   "rect": [
+    0,
+    512,
+    341,
+    1024
+   ]
+  },
+  {
+   "key": "butterflies",
+   "title": "British Butterflies",
+   "kind": "botanical",
+   "rect": [
+    341,
+    512,
+    682,
+    1024
+   ]
+  },
+  {
+   "key": "gentleman",
+   "title": "Portrait of a Gentleman",
+   "kind": "oil",
+   "rect": [
+    683,
+    512,
+    1024,
+    1024
+   ]
+  },
+  {
+   "key": "lady",
+   "title": "A Lady with a Pearl",
+   "kind": "oil",
+   "rect": [
+    1024,
+    512,
+    1365,
+    1024
+   ]
+  },
+  {
+   "key": "scholar",
+   "title": "An Old Scholar",
+   "kind": "oil",
+   "rect": [
+    1365,
+    512,
+    1706,
+    1024
+   ]
+  },
+  {
+   "key": "fruit",
+   "title": "Still Life with Fruit",
+   "kind": "oil",
+   "rect": [
+    0,
+    2389,
+    512,
+    2730
+   ]
+  },
+  {
+   "key": "vanitas",
+   "title": "Vanitas",
+   "kind": "oil",
+   "rect": [
+    1707,
+    512,
+    2048,
+    1024
+   ]
+  },
+  {
+   "key": "flowers",
+   "title": "Flowers in a Glass Vase",
+   "kind": "oil",
+   "rect": [
+    0,
+    1024,
+    341,
+    1536
+   ]
+  },
+  {
+   "key": "valley",
+   "title": "River Valley, Evening",
+   "kind": "oil",
+   "rect": [
+    512,
+    2389,
+    1024,
+    2730
+   ]
+  },
+  {
+   "key": "moonlight",
+   "title": "Moonlight on the River",
+   "kind": "oil",
+   "rect": [
+    1024,
+    2389,
+    1536,
+    2730
+   ]
+  },
+  {
+   "key": "gale",
+   "title": "Shipping in a Gale",
+   "kind": "oil",
+   "rect": [
+    1536,
+    2389,
+    2048,
+    2730
+   ]
+  },
+  {
+   "key": "calm",
+   "title": "Fishing Boats at Anchor",
+   "kind": "oil",
+   "rect": [
+    0,
+    2730,
+    512,
+    3071
+   ]
+  },
+  {
+   "key": "abbey",
+   "title": "Abbey by Moonrise",
+   "kind": "oil",
+   "rect": [
+    341,
+    1024,
+    682,
+    1536
+   ]
+  },
+  {
+   "key": "cathedral",
+   "title": "The West Front of St Paul’s",
+   "kind": "engraving",
+   "rect": [
+    683,
+    1024,
+    1024,
+    1536
+   ]
+  },
+  {
+   "key": "ionic",
+   "title": "The Ionick Order",
+   "kind": "engraving",
+   "rect": [
+    1024,
+    1024,
+    1365,
+    1536
+   ]
+  },
+  {
+   "key": "rosewindow",
+   "title": "A Rose Window",
+   "kind": "engraving",
+   "rect": [
+    1365,
+    1024,
+    1706,
+    1536
+   ]
+  },
+  {
+   "key": "bankside",
+   "title": "London from Bankside",
+   "kind": "engraving",
+   "rect": [
+    512,
+    2730,
+    1024,
+    3071
+   ]
+  },
+  {
+   "key": "racehorse",
+   "title": "Lamplighter, a Celebrated Racer",
+   "kind": "print",
+   "rect": [
+    1024,
+    2730,
+    1536,
+    3071
+   ]
+  },
+  {
+   "key": "nocturne",
+   "title": "Rain, St Martin’s Lane",
+   "kind": "print",
+   "rect": [
+    1536,
+    2730,
+    2048,
+    3071
+   ]
+  },
+  {
+   "key": "antiquary",
+   "title": "The Antiquary",
+   "kind": "print",
+   "rect": [
+    1707,
+    1024,
+    2048,
+    1536
+   ]
+  },
+  {
+   "key": "moon",
+   "title": "A Map of the Moon",
+   "kind": "engraving",
+   "rect": [
+    0,
+    1536,
+    341,
+    2048
+   ]
+  },
+  {
+   "key": "playbill",
+   "title": "Theatre Royal, Drury Lane",
+   "kind": "playbill",
+   "rect": [
+    341,
+    1536,
+    682,
+    2048
+   ]
+  },
+  {
+   "key": "pantomime",
+   "title": "Grand Christmas Fête",
+   "kind": "playbill",
+   "rect": [
+    683,
+    1536,
+    1024,
+    2048
+   ]
+  },
+  {
+   "key": "titlepage",
+   "title": "Title Page: The Tempest",
+   "kind": "titlepage",
+   "rect": [
+    1024,
+    1536,
+    1365,
+    2048
+   ]
+  },
+  {
+   "key": "survey",
+   "title": "Title Page: A Survey of London",
+   "kind": "titlepage",
+   "rect": [
+    1365,
+    1536,
+    1706,
+    2048
+   ]
+  },
+  {
+   "key": "music",
+   "title": "Sonata for the Piano Forte",
+   "kind": "music",
+   "rect": [
+    1707,
+    1536,
+    2048,
+    2048
+   ]
+  }
+ ]
+}

@@ -1,0 +1,391 @@
+{
+ "columns": 8,
+ "rows": 8,
+ "aspect": 0.6666666666666666,
+ "covers": [
+  {
+   "title": "Alice’s Adventures in Wonderland",
+   "author": "Lewis Carroll",
+   "kind": "jacket",
+   "board": "#1F4B50"
+  },
+  {
+   "title": "Through the Looking-Glass",
+   "author": "Lewis Carroll",
+   "kind": "jacket",
+   "board": "#25335A"
+  },
+  {
+   "title": "The Waste Land",
+   "author": "T. S. Eliot",
+   "kind": "jacket",
+   "board": "#B79A6A"
+  },
+  {
+   "title": "Prufrock and Other Observations",
+   "author": "T. S. Eliot",
+   "kind": "paper",
+   "board": "#D9BE72"
+  },
+  {
+   "title": "Old Possum’s Book of Practical Cats",
+   "author": "T. S. Eliot",
+   "kind": "jacket",
+   "board": "#1F3158"
+  },
+  {
+   "title": "Mrs Dalloway",
+   "author": "Virginia Woolf",
+   "kind": "jacket",
+   "board": "#DDE0C6"
+  },
+  {
+   "title": "Night and Day",
+   "author": "Virginia Woolf",
+   "kind": "jacket",
+   "board": "#1D2748"
+  },
+  {
+   "title": "To the Lighthouse",
+   "author": "Virginia Woolf",
+   "kind": "jacket",
+   "board": "#6D8893"
+  },
+  {
+   "title": "A Room of One’s Own",
+   "author": "Virginia Woolf",
+   "kind": "jacket",
+   "board": "#3B2537"
+  },
+  {
+   "title": "Kew Gardens",
+   "author": "Virginia Woolf",
+   "kind": "jacket",
+   "board": "#F1ECDD"
+  },
+  {
+   "title": "Orlando",
+   "author": "Virginia Woolf",
+   "kind": "cloth",
+   "board": "#181613"
+  },
+  {
+   "title": "Bleak House",
+   "author": "Charles Dickens",
+   "kind": "jacket",
+   "board": "#6B6F72"
+  },
+  {
+   "title": "A Christmas Carol",
+   "author": "Charles Dickens",
+   "kind": "cloth",
+   "board": "#1D3A29"
+  },
+  {
+   "title": "Great Expectations",
+   "author": "Charles Dickens",
+   "kind": "jacket",
+   "board": "#7A4B3A"
+  },
+  {
+   "title": "The Old Curiosity Shop",
+   "author": "Charles Dickens",
+   "kind": "jacket",
+   "board": "#2B2A33"
+  },
+  {
+   "title": "The Lamplighter",
+   "author": "Maria S. Cummins",
+   "kind": "jacket",
+   "board": "#2C3A55"
+  },
+  {
+   "title": "The Turn of the Screw",
+   "author": "Henry James",
+   "kind": "jacket",
+   "board": "#221C2C"
+  },
+  {
+   "title": "84 Charing Cross Road",
+   "author": "Helene Hanff",
+   "kind": "jacket",
+   "board": "#EDE3CC"
+  },
+  {
+   "title": "Peter Pan in Kensington Gardens",
+   "author": "J. M. Barrie",
+   "kind": "jacket",
+   "board": "#5A5C86"
+  },
+  {
+   "title": "The Wind in the Willows",
+   "author": "Kenneth Grahame",
+   "kind": "jacket",
+   "board": "#6E8B4E"
+  },
+  {
+   "title": "The Tempest",
+   "author": "William Shakespeare",
+   "kind": "cloth",
+   "board": "#1C3844"
+  },
+  {
+   "title": "Sonnets",
+   "author": "William Shakespeare",
+   "kind": "paper",
+   "board": "#E3D6B4"
+  },
+  {
+   "title": "Fly Fishing",
+   "author": "J. R. Hartley",
+   "kind": "cloth",
+   "board": "#2C4631"
+  },
+  {
+   "title": "The Letters of Mozart",
+   "author": "Edited and translated",
+   "kind": "jacket",
+   "board": "#BFCBCF"
+  },
+  {
+   "title": "Early British Cinema",
+   "author": "Pictures from Flicker Alley",
+   "kind": "jacket",
+   "board": "#17171B"
+  },
+  {
+   "title": "The Tarot",
+   "author": "Its Pictures and Their Meaning",
+   "kind": "cloth",
+   "board": "#3A2350"
+  },
+  {
+   "title": "London Walks",
+   "author": "Twelve Rambles on Foot",
+   "kind": "jacket",
+   "board": "#EFE7D3"
+  },
+  {
+   "title": "Rain",
+   "author": "W. Somerset Maugham",
+   "kind": "jacket",
+   "board": "#1E4F55"
+  },
+  {
+   "title": "Klara and the Sun",
+   "author": "Kazuo Ishiguro",
+   "kind": "jacket",
+   "board": "#D5D2DC"
+  },
+  {
+   "title": "Wuthering Heights",
+   "author": "Emily Brontë",
+   "kind": "jacket",
+   "board": "#4A5557"
+  },
+  {
+   "title": "Jane Eyre",
+   "author": "Charlotte Brontë",
+   "kind": "jacket",
+   "board": "#46201C"
+  },
+  {
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "kind": "jacket",
+   "board": "#E3C5BC"
+  },
+  {
+   "title": "The Diary of Samuel Pepys",
+   "author": "Samuel Pepys",
+   "kind": "leather",
+   "board": "#5C3720"
+  },
+  {
+   "title": "Frankenstein",
+   "author": "Mary Shelley",
+   "kind": "jacket",
+   "board": "#2D4757"
+  },
+  {
+   "title": "Dracula",
+   "author": "Bram Stoker",
+   "kind": "jacket",
+   "board": "#17131A"
+  },
+  {
+   "title": "The Picture of Dorian Gray",
+   "author": "Oscar Wilde",
+   "kind": "jacket",
+   "board": "#59462F"
+  },
+  {
+   "title": "Treasure Island",
+   "author": "Robert Louis Stevenson",
+   "kind": "jacket",
+   "board": "#7FA3A0"
+  },
+  {
+   "title": "The Moonstone",
+   "author": "Wilkie Collins",
+   "kind": "jacket",
+   "board": "#1C1D3D"
+  },
+  {
+   "title": "The Time Machine",
+   "author": "H. G. Wells",
+   "kind": "cloth",
+   "board": "#27473F"
+  },
+  {
+   "title": "The Invisible Man",
+   "author": "H. G. Wells",
+   "kind": "jacket",
+   "board": "#D8D6CC"
+  },
+  {
+   "title": "A Study in Scarlet",
+   "author": "A. Conan Doyle",
+   "kind": "jacket",
+   "board": "#EDEAE0"
+  },
+  {
+   "title": "Moby-Dick",
+   "author": "Herman Melville",
+   "kind": "cloth",
+   "board": "#2D5257"
+  },
+  {
+   "title": "Songs of Innocence and of Experience",
+   "author": "William Blake",
+   "kind": "paper",
+   "board": "#E6D8B4"
+  },
+  {
+   "title": "The Rime of the Ancient Mariner",
+   "author": "S. T. Coleridge",
+   "kind": "jacket",
+   "board": "#A84A2A"
+  },
+  {
+   "title": "The Raven and Other Poems",
+   "author": "Edgar Allan Poe",
+   "kind": "jacket",
+   "board": "#85888A"
+  },
+  {
+   "title": "Goblin Market",
+   "author": "Christina Rossetti",
+   "kind": "cloth",
+   "board": "#243A24"
+  },
+  {
+   "title": "A Child’s Garden of Verses",
+   "author": "Robert Louis Stevenson",
+   "kind": "jacket",
+   "board": "#8FBFCB"
+  },
+  {
+   "title": "The Secret Garden",
+   "author": "Frances Hodgson Burnett",
+   "kind": "jacket",
+   "board": "#7F4A38"
+  },
+  {
+   "title": "The Railway Children",
+   "author": "E. Nesbit",
+   "kind": "jacket",
+   "board": "#3C5673"
+  },
+  {
+   "title": "Nonsense Songs",
+   "author": "Edward Lear",
+   "kind": "jacket",
+   "board": "#23405C"
+  },
+  {
+   "title": "The Snow Queen",
+   "author": "Hans Christian Andersen",
+   "kind": "jacket",
+   "board": "#9FBCD0"
+  },
+  {
+   "title": "Household Tales",
+   "author": "The Brothers Grimm",
+   "kind": "jacket",
+   "board": "#1F2C2A"
+  },
+  {
+   "title": "The Jungle Book",
+   "author": "Rudyard Kipling",
+   "kind": "jacket",
+   "board": "#C7742C"
+  },
+  {
+   "title": "Dubliners",
+   "author": "James Joyce",
+   "kind": "jacket",
+   "board": "#59697A"
+  },
+  {
+   "title": "A Shropshire Lad",
+   "author": "A. E. Housman",
+   "kind": "jacket",
+   "board": "#7E95A0"
+  },
+  {
+   "title": "British Birds",
+   "author": "Thomas Bewick",
+   "kind": "paper",
+   "board": "#DCD2B4"
+  },
+  {
+   "title": "The Complete Herbal",
+   "author": "Nicholas Culpeper",
+   "kind": "cloth",
+   "board": "#4C4E2C"
+  },
+  {
+   "title": "Ghost Stories of an Antiquary",
+   "author": "M. R. James",
+   "kind": "jacket",
+   "board": "#3B4042"
+  },
+  {
+   "title": "The Canterbury Tales",
+   "author": "Geoffrey Chaucer",
+   "kind": "jacket",
+   "board": "#7E1F1C"
+  },
+  {
+   "title": "Paradise Lost",
+   "author": "John Milton",
+   "kind": "cloth",
+   "board": "#191717"
+  },
+  {
+   "title": "Coins of England",
+   "author": "A Collector’s Guide",
+   "kind": "cloth",
+   "board": "#1F2E4A"
+  },
+  {
+   "title": "Orders, Medals & Ribbons",
+   "author": "Of the British Empire",
+   "kind": "jacket",
+   "board": "#2B2F33"
+  },
+  {
+   "title": "Rubáiyát of Omar Khayyám",
+   "author": "Edward FitzGerald",
+   "kind": "cloth",
+   "board": "#174A4B"
+  },
+  {
+   "title": "The Night Before Christmas",
+   "author": "Clement C. Moore",
+   "kind": "jacket",
+   "board": "#1E3354"
+  }
+ ]
+}

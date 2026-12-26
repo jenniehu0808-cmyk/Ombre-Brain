@@ -1,0 +1,1614 @@
+{
+ "read me": [
+  "What is written on the court, read by src/lrn/signs.py. All sizes in metres, centred on the board, pane or doorway cheek they belong to: at = [right, up].",
+  "Telephone numbers are from the range Ofcom keeps for drama, not the shops' own.",
+  "Lettering: t text, face (a font in fonts/ or an alphabet below), cap height of a capital, w overall width (spacing is fitted to it), wide / slant / bold / small / lower change the letterform, shade = [colour, right, up], inline = [colour, inset, width], arc = [radius, middle angle, 1 over the top or -1 round the foot].",
+  "Shapes: d drawn with a pen (nib), fill filled, cut taken out, in kept inside. Path letters: M start, L line, S smooth curve through points, A arc (centre, radii, from, to), O closed smooth loop, Z close.",
+  "scrawl: brush marks where the photographs could not be read. Alphabets are in hundredths of the capital height, art in hundredths of its size.",
+  "Piers are counted from the east on each side (N0 to N12, S0 to S14). Sources: Street View July 2026 and dated photographs 2019 to 2026; a note says where a sign may have changed.",
+  "Nos. 20 and 22: fascia wording from photographs older than the last repaint. No. 11: only the end of the line is visible, the beginning is taken from the hanging sign. No. 12: second line read from a reflection up to FIL. Nos. 19 and 21: founding year as on the hanging sign in November 2022."
+ ],
+ "paints": {
+  "gold": {"gold": "#C2974A"},
+  "pale gold": {"gold": "#DDBE82", "rough": 0.42},
+  "bronze": {"gold": "#A07544", "rough": 0.44},
+  "white": "#DEDCD4",
+  "black": "#0D0D0F",
+  "red": "#8E1B1E"
+ },
+ "alphabets": {
+  "block": {
+   "kern": true,
+   "nib": {"broad": 14.5, "blunt": true},
+   "space": 36,
+   "letters": {
+    "A": [84, ["M 3.5 -14 L 45.4 111", {"trim": [0, 100]}], ["M 37.6 111 L 79.5 -14", {"trim": [0, 100]}], ["M 20 29 L 63 29", {"broad": 12.5, "trim": [0, 100]}]],
+    "B": [79, ["M 16 0 L 16 100", {"trim": [0, 100]}], "M 16 92.7 L 40 92.7 A 40 73.4 20 19.3 90 -90 L 16 54.1", "M 16 54.1 L 43 54.1 A 43 30.7 23.5 23.4 90 -90 L 16 7.3"],
+    "C": [91, "A 52 50 44.5 44.7 42 318"],
+    "D": [90, ["M 16 0 L 16 100", {"trim": [0, 100]}], "M 16 92.7 L 37 92.7 A 37 50 41 42.7 90 -90 L 16 7.3"],
+    "E": [
+     71,
+     ["M 16 0 L 16 100", {"trim": [0, 100]}],
+     ["M 16 92.7 L 66 92.7", {"trim": [0, 100]}],
+     ["M 16 51.5 L 60 51.5", {"trim": [0, 100]}],
+     ["M 16 7.3 L 67 7.3", {"trim": [0, 100]}]
+    ],
+    "F": [66, ["M 16 0 L 16 100", {"trim": [0, 100]}], ["M 16 92.7 L 64 92.7", {"trim": [0, 100]}], ["M 16 50 L 58 50", {"trim": [0, 100]}]],
+    "H": [94, ["M 16 0 L 16 100", {"trim": [0, 100]}], ["M 78 0 L 78 100", {"trim": [0, 100]}], ["M 16 51.5 L 78 51.5", {"trim": [0, 100]}]],
+    "I": [32, ["M 16 0 L 16 100", {"trim": [0, 100]}]],
+    "K": [76, ["M 16 0 L 16 100", {"trim": [0, 100]}], ["M 20 44 L 70 110", {"trim": [0, 100]}], ["M 34 58 L 77 -10", {"trim": [0, 100]}]],
+    "L": [62, ["M 16 0 L 16 100", {"trim": [0, 100]}], ["M 16 7.3 L 60 7.3", {"trim": [0, 100]}]],
+    "M": [
+     112,
+     ["M 16 0 L 16 100", {"trim": [0, 100]}],
+     ["M 96 0 L 96 100", {"trim": [0, 100]}],
+     ["M 13.2 110 L 60 -10", {"trim": [0, 100]}],
+     ["M 98.8 110 L 52 -10", {"trim": [0, 100]}]
+    ],
+    "N": [98, ["M 16 0 L 16 100", {"trim": [0, 100]}], ["M 82 0 L 82 100", {"trim": [0, 100]}], ["M 10.7 110 L 87.3 -10", {"trim": [0, 100]}]],
+    "O": [102, "A 51 50 43 44.7 0 360 Z"],
+    "P": [72, ["M 16 0 L 16 100", {"trim": [0, 100]}], "M 16 92.7 L 42 92.7 A 42 69 21.5 23.7 90 -90 L 16 45.3"],
+    "R": [74, ["M 16 0 L 16 100", {"trim": [0, 100]}], "M 16 92.7 L 39 92.7 A 39 71 20.5 21.7 90 -90 L 16 49.3", ["M 28 66 L 69 -10", {"trim": [0, 50]}]],
+    "S": [66, ["M 55.5 79 S 50 88.5 36 93.5 21 88 14 75 20 62 36 52 52 40 57 26 49.5 11.5 33 6.2 16.5 10 7.5 21", {"trim": [-3, 103]}]],
+    "T": [74, ["M 2 92.7 L 72 92.7", {"trim": [0, 100]}], ["M 37 0 L 37 100", {"trim": [0, 100]}]],
+    "U": [94, "M 16 100 L 16 40 A 47 40 31 34 180 360 L 78 100"],
+    "V": [80, ["M 5.5 108 L 43 -10", {"trim": [0, 100]}], ["M 37 -10 L 74.5 108", {"trim": [0, 100]}]],
+    "W": [
+     124,
+     ["M 5 108 L 36 -10", {"trim": [0, 100]}],
+     ["M 30 -10 L 65 108", {"trim": [0, 100]}],
+     ["M 59 108 L 94 -10", {"trim": [0, 100]}],
+     ["M 88 -10 L 119 108", {"trim": [0, 100]}]
+    ],
+    "Y": [74, ["M 3 109 L 37 44", {"trim": [0, 100]}], ["M 71 109 L 37 44", {"trim": [0, 100]}], ["M 37 0 L 37 50", {"trim": [0, 100]}]],
+    "’": [28, ["M 18 104 S 17 90 7 77", {"ends": [1, 0.55]}]],
+    ".": [26, ["M 13 0 L 13 15", {"trim": [0, 100]}]],
+    "0": [68, "A 34 50 25 44.7 0 360 Z"],
+    "1": [46, ["M 27 0 L 27 100", {"trim": [0, 100]}], ["M 28 98 L 11 84", {"broad": 12, "trim": [0, 100]}]],
+    "2": [68, ["M 9 77 S 17 90 32 93.7 47 86 51.5 72 44 53 12 9", {"trim": [4, 103]}], ["M 8 7.3 L 60 7.3", {"trim": [0, 100]}]],
+    "5": [
+     66,
+     ["M 16 92.7 L 54 92.7", {"trim": [0, 100]}],
+     ["M 19 98 L 15 50", {"broad": 11, "trim": [0, 100]}],
+     ["M 14.5 53 S 30 59.5 47 52 55.5 33 48 13 30 6.2 9 11", {"trim": [-3, 103]}]
+    ],
+    "3": [66, ["M 10 79 S 20 91 33 93.7 48 86 47 69 34 54.5 25 53.5", {"trim": [-3, 103]}], ["M 25 54.5 S 44 52 54 41 54 20 42 8 26 6.2 9 18", {"trim": [-3, 103]}]],
+    "4": [70, ["M 48 0 L 48 100", {"trim": [0, 100]}], ["M 6 26 L 66 26", {"trim": [0, 100]}], ["M 50 101 L 8 28", {"broad": 12, "trim": [19, 100]}]],
+    "6": [68, ["M 47 97 S 26 74 13 48 9 30", {"trim": [-3, 100]}], "A 34 30 25 23.8 0 360 Z"],
+    "9": [68, ["M 21 3 S 42 26 55 52 59 70", {"trim": [0, 103]}], "A 34 70 25 23.8 0 360 Z"],
+    "7": [62, ["M 4 92.7 L 58 92.7", {"trim": [0, 100]}], ["M 56 99 L 21 -10", {"trim": [0, 100]}]],
+    "8": [68, "A 34 73.5 19 19.5 0 360 Z", "A 34 28 24.5 22 0 360 Z"]
+   }
+  },
+  "block light": {"nib": {"broad": 11.5, "blunt": true}, "like": "block"},
+  "block bold": {"nib": {"broad": 19, "blunt": true}, "like": "block"},
+  "watkins": {
+   "nib": {"broad": 20.5, "fine": 6.4, "angle": 4},
+   "space": 46,
+   "letters": {
+    "W": [
+     164,
+     "M 0.9 96.9 S 10.7 95.1 18.7 80.9 48 1.8",
+     ["M 49.3 1.8 L 85.3 94.2", {"broad": 6.2, "fine": 6.2}],
+     "M 83.6 98.7 L 114.2 1.8",
+     ["M 115.6 1.8 S 137.8 48.9 152 96", {"broad": 6.2, "fine": 6.2}],
+     ["M 136.9 98.7 L 166.2 98.7", {"broad": 7, "fine": 6}],
+     ["M 72 98.7 L 96 98.7", {"broad": 7, "fine": 6}]
+    ],
+    "A": [
+     130,
+     ["M 68 97.8 S 46.7 53.3 16.4 1.8", {"broad": 6.2, "fine": 6.2}],
+     "M 66.2 98.7 S 91.1 53.3 118.7 1.8",
+     ["M 34.2 36 L 90.2 36", {"broad": 6.2, "fine": 6.2}],
+     ["M 0.4 1.3 L 35.1 1.3", {"broad": 7, "fine": 6}],
+     ["M 106.7 1.3 L 130.2 1.3", {"broad": 7, "fine": 6}]
+    ],
+    "T": [
+     112,
+     ["M 0.4 83.6 S 3.1 95.1 12 97.8 60 99.6 86.7 97.8 112.4 86.2", {"broad": 9, "fine": 7}],
+     "M 60.9 98.7 L 60.9 1.8",
+     ["M 27.1 1.3 L 85.8 1.3", {"broad": 7, "fine": 6}]
+    ],
+    "K": [
+     137,
+     "M 27.6 98.7 L 27.6 1.8",
+     ["M 0.9 98.7 L 54.2 98.7", {"broad": 7, "fine": 6}],
+     ["M 0 1.3 L 54.2 1.3", {"broad": 7, "fine": 6}],
+     ["M 31.1 51.1 S 57.8 52 80.9 51.1", {"broad": 6.2, "fine": 6.2}],
+     "M 78.2 49.8 S 97.8 58.7 110.2 79.1 119.1 96.9",
+     ["M 107.6 98.7 L 131.6 97.8", {"broad": 7, "fine": 6}],
+     "M 78.2 53.3 S 96 46.2 106.7 26.7 117.3 1.8",
+     ["M 96 1.3 L 138.7 1.3", {"broad": 7, "fine": 6}]
+    ],
+    "I": [58, "M 28.9 98.7 L 28.9 1.8", ["M 1.3 98.7 L 58.2 98.7", {"broad": 7, "fine": 6}], ["M -0.4 1.3 L 57.3 1.3", {"broad": 7, "fine": 6}]],
+    "N": [
+     134,
+     ["M 23.1 92.4 L 21.3 1.8", {"broad": 8, "fine": 7}],
+     ["M 0 1.3 L 44.4 1.3", {"broad": 7, "fine": 6}],
+     "M 9.8 94.2 S 17.8 98.7 25.8 93.3 110.2 2.7",
+     ["M 112 97.8 L 111.1 3.6", {"broad": 8, "fine": 7}],
+     ["M 89.8 98.7 L 136 98.7", {"broad": 7, "fine": 6}]
+    ],
+    "S": [
+     104,
+     ["M 90.2 72 L 90.2 98.7", {"broad": 12, "fine": 8, "blunt": true}],
+     [
+      "M 90.2 94.2 S 71.1 98.7 44.4 98.7 20 90.7 9.8 73.3 23.1 53.3 53.3 42.2 84.4 32 95.6 14.2 90.2 -5.3 71.1 -18.7 48.9 -23.1 20 -19.6",
+      {"angle": 16, "ends": [1, 0.25]}
+     ]
+    ],
+    "B": [
+     112,
+     ["M 28 97 L 22.7 1", {"broad": 19}],
+     ["M 1.3 97 L 53.3 97", {"broad": 6.2, "fine": 6.2}],
+     ["M 16.7 0.3 L 27.3 0.3", {"broad": 7, "fine": 6}],
+     "M 50 97 S 76.7 97 94 89 100.7 75 92.7 60.3 72.7 52.3",
+     ["M 26 52.3 L 75.3 52.3", {"broad": 6.2, "fine": 6.2}],
+     ["M 70.7 52.7 S 90.7 47.7 102 34.3 102 16.3 90.7 1.7 73.3 -4.3 56.7 -3", {"ends": [1, 0.3]}]
+    ],
+    "O": [130, ["A 63.3 50 54.3 49.7 0 360 Z", {"angle": 12}]]
+   }
+  },
+  "goldsboro": {
+   "nib": {"broad": 15.5, "fine": 4.6, "angle": 10},
+   "space": 62,
+   "letters": {
+    "G": [
+     112,
+     ["M 96.4 73.9 S 87.9 90.9 70.9 98.8 53.9 100.6 30.9 92.1 13.9 71.5 7.9 46.1 15.2 21.8 33.3 4.8 57.6 -1.2 78.8 1.2 98.2 10.9", {"ends": [0.7, 0.6]}],
+     ["M 98.8 44.8 S 99.4 25.5 100.6 13.3 109.1 -6.1 126.1 -18.8 152.1 -24.2", {"ends": [1, 0.15]}],
+     ["M 90.3 44.8 L 106.7 44.8", {"broad": 5, "fine": 5}]
+    ],
+    "O": [104, ["M 23.6 92.1 S 12.7 78.8 7.9 52.1 14.5 24.2 32.7 7.9 52.1 3 75.2 10.3 91.5 30.3 95.2 55.8 87.3 80 69.1 95.2 50.9 98.8 35.8 95.8", {"ends": [0.15, 0.15]}]],
+    "L": [
+     32,
+     "M 12.1 95.8 L 11.5 2.4",
+     ["M 0.6 95.8 L 24.2 95.8", {"broad": 5, "fine": 5}],
+     ["M 0 1.8 S 20 -4.2 41.8 -12.7 75.8 -15.2 99.4 -3.6", {"broad": 9, "fine": 6, "ends": [0.7, 0.15]}]
+    ],
+    "D": [104, ["M 0 80 S 9.1 90.9 27.3 95.2 51.5 96.4 81.8 84.2 97.6 55.2 89.1 24.8 61.2 6.7 24.2 2.4", {"ends": [0.15, 1]}], "M 26.1 93.9 L 25.5 2.4"],
+    "S": [54, ["M 43 86.1 S 38.8 97 26.7 102.4 12.7 97.6 6.7 82.4 16.4 61.2 34.5 40.6 44.8 21.8 38.2 4.8 24.2 -1.2 9.7 3 3.6 17.6", {"ends": [0.8, 0.8]}]],
+    "B": [
+     80,
+     "M 22.4 97 L 21.2 2.4",
+     ["M 9.1 97 L 33.9 97.6", {"broad": 5, "fine": 5}],
+     "M 30.3 97 S 61.8 89.7 63 71.5 52.1 59.4 35.2 53.9",
+     "M 35.2 54.5 S 61.8 48.5 73.3 30.3 67.9 9.7 47.3 0.6 21.2 1.2",
+     ["M 0 21.8 S 8.5 9.7 21.8 1.8", {"broad": 6, "fine": 5, "ends": [0.15, 1]}]
+    ],
+    "R": [
+     66,
+     "M 10.9 91.5 L 9.7 1.8",
+     ["M 4.2 91.5 L 25.5 92.1", {"broad": 5, "fine": 5}],
+     ["M 0.6 1.2 L 18.8 1.2", {"broad": 5, "fine": 5}],
+     "M 20.6 91.5 S 50.9 83 52.1 67.3 38.8 55.2 18.2 49.7",
+     ["M 19.4 50.3 S 42.4 21.2 58.2 -1.8 79.4 -12.7", {"broad": 12, "fine": 6, "angle": -30, "ends": [1, 0.15]}]
+    ],
+    "K": [
+     80,
+     "M 20.6 92.7 L 10.3 0.6",
+     ["M 10.9 92.7 L 31.5 92.7", {"broad": 5, "fine": 5}],
+     ["M 0 -0.6 L 20.6 -0.6", {"broad": 5, "fine": 5}],
+     ["M 18.2 50.3 S 42.4 75.8 70.9 95.2", {"broad": 9, "fine": 5, "ends": [1, 0.3]}],
+     ["M 20.6 53.9 S 54.5 15.2 89.1 -13.9", {"broad": 13, "fine": 6, "angle": -30, "ends": [1, 0.2]}]
+    ]
+   }
+  },
+  "narbeth": {
+   "nib": {"broad": 13, "fine": 5.8, "angle": 3},
+   "space": 52,
+   "letters": {
+    "C": [
+     86,
+     "M 77.9 88.3 S 61.2 96.7 46.2 97.5 27.1 91.2 10.8 70.8 6.2 47.5 12.5 25 27.5 8.3 48.3 1.7 65.4 3.8 83.8 12.9",
+     ["M 77.9 102.5 L 77.9 61.7", {"broad": 6, "fine": 6, "ends": [1, 0.5]}]
+    ],
+    "O": [98, "A 49.2 50 42.5 47.9 0 360 Z"],
+    "L": [
+     54,
+     "M 17.5 99.2 L 17.5 1.2",
+     ["M 1.2 98.3 L 32.1 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 0.4 1.2 L 50 1.2", {"broad": 5.5, "fine": 5.5}],
+     ["M 50 45 L 50 -5.8", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}]
+    ],
+    "I": [33, "M 16.7 99.2 L 16.7 1.2", ["M 2.1 98.3 L 31.7 98.3", {"broad": 5.5, "fine": 5.5}], ["M 1.2 1.2 L 32.5 1.2", {"broad": 5.5, "fine": 5.5}]],
+    "N": [
+     64,
+     ["M 12.5 95.8 L 12.5 1.7", {"broad": 5.5, "fine": 5.5}],
+     ["M 0 1.2 L 25.4 1.2", {"broad": 5.5, "fine": 5.5}],
+     ["M 10 99.2 L 55.8 0", {"ends": [1, 0.7]}],
+     ["M 53.3 99.2 L 53.3 5.8", {"broad": 5.5, "fine": 5.5}],
+     ["M 41.2 98.3 L 65.4 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M -0.4 98.3 L 12.9 98.3", {"broad": 5.5, "fine": 5.5}]
+    ],
+    "A": [
+     73,
+     ["M 34.6 100 L 10 1.7", {"broad": 5.5, "fine": 5.5}],
+     "M 32.9 102.5 L 60.4 1.7",
+     ["M 26.7 63.3 L 45 63.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 0 1.2 L 24.2 1.2", {"broad": 5.5, "fine": 5.5}],
+     ["M 46.7 1.2 L 73.3 1.2", {"broad": 5.5, "fine": 5.5}]
+    ],
+    "R": [
+     90,
+     "M 17.5 99.2 L 17.5 1.2",
+     ["M 2.1 98.3 L 22.9 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 0 1.2 L 32.9 1.2", {"broad": 5.5, "fine": 5.5}],
+     "M 20.4 97.5 S 43.8 101.7 67.1 93.3 80.4 72.9 80.4 49.2 67.9 30.8 49.6 23.3 34.6 24.2",
+     ["M 17.9 34.2 S 35.4 23.3 56.2 12.5 69.6 2.5 91.2 1.2", {"broad": 9, "fine": 6, "ends": [0.6, 0.6]}]
+    ],
+    "B": [
+     80,
+     "M 17.5 99.2 L 17.5 1.2",
+     ["M 2.1 98.3 L 29.2 98.3", {"broad": 5.5, "fine": 5.5}],
+     "M 25 98.3 S 50.8 92.5 50 75.8 38.3 68.3 18.3 66.7",
+     "M 29.2 67.5 S 60.8 57.5 71.7 35.8 63.3 12.5 42.5 1.2 L 23.3 1.2",
+     ["M 2.1 1.2 L 43.3 1.2", {"broad": 5.5, "fine": 5.5}]
+    ],
+    "E": [
+     57,
+     "M 17.5 99.2 L 17.5 1.2",
+     ["M 2.1 98.3 L 50.4 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 50.8 109.2 L 50.8 70.8", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}],
+     ["M 18.8 68.3 L 36.2 68.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 36.2 86.7 L 36.2 50", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}],
+     ["M 0.4 1.2 L 50.4 1.2", {"broad": 5.5, "fine": 5.5}],
+     ["M 50.8 33.3 L 50.8 -5.8", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}]
+    ],
+    "T": [
+     62,
+     "M 31.2 99.2 L 31.2 1.2",
+     ["M 2.1 98.3 L 59.2 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 2.9 108.3 L 2.9 62.5", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}],
+     ["M 58.8 108.3 L 58.8 61.7", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}],
+     ["M 15.4 1.2 L 52.1 1.2", {"broad": 5.5, "fine": 5.5}]
+    ],
+    "H": [
+     71,
+     "M 16.7 99.2 L 16.7 1.2",
+     "M 54.2 99.2 L 54.2 1.2",
+     ["M 16.7 70.8 L 54.2 70.8", {"broad": 5.5, "fine": 5.5}],
+     ["M 1.2 98.3 L 31.2 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 40.4 98.3 L 70.4 98.3", {"broad": 5.5, "fine": 5.5}],
+     ["M 0 1.2 L 32.1 1.2", {"broad": 5.5, "fine": 5.5}],
+     ["M 37.9 1.2 L 70.4 1.2", {"broad": 5.5, "fine": 5.5}]
+    ],
+    "&": [
+     94,
+     ["M 45.4 88.3 S 38.8 98.3 28.8 100 20.4 92.5 21.2 81.7 30.4 75.8", {"ends": [0.8, 1]}],
+     ["M 45.8 103.3 L 45.8 75.8", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}],
+     ["M 27.9 75.8 S 11.2 65 2.1 43.3 8.8 16.7 33.8 1.2 60.4 7.5 73.8 30 69.6 55 55.4 67.5", {"ends": [0.7, 1]}],
+     ["M 47.1 25.8 S 36.2 22.5 27.9 31.7 26.2 48.3 35.4 61.7 52.1 68.3 71.2 75.8 86.2 85 87.9 97.5", {"ends": [1, 1]}]
+    ],
+    "S": [
+     71,
+     [
+      "M 50.8 90 S 38.3 98.3 27.5 96.7 23.3 83.3 30.8 69.2 46.7 56.7 62.5 41.7 66.7 26.7 57.5 8.3 40 1.2 16.7 6.7 2.5 25.8 9.2 45.8 25 52.5 39.2 44.2 39.2 31.7 28.3 27.5",
+      {"ends": [0.8, 1]}
+     ],
+     ["M 52.5 104.2 L 50.8 70", {"broad": 6, "fine": 6, "ends": [0.5, 0.5]}]
+    ],
+    "D": [
+     88,
+     "M 16.7 98.3 L 16.7 1.2",
+     ["M 0 97.5 L 37.5 97.5", {"broad": 5.5, "fine": 5.5}],
+     "M 35 97.5 S 69.2 88.3 83.3 65.8 85 44.2 76.7 21.7 57.5 5 35 0.4",
+     ["M -3.3 0.4 L 37.5 0.4", {"broad": 5.5, "fine": 5.5}]
+    ]
+   }
+  },
+  "serhat": {
+   "nib": {"broad": 12.5, "fine": 2.6, "angle": 36},
+   "space": 46,
+   "joined": true,
+   "letters": {
+    "S": [
+     150,
+     [
+      "M 133.6 88.7 S 117.3 85.9 99.6 75.3 90.5 61.8 94 50.5 109.5 48.8 130.7 47.7 144.2 39.2 148.4 24.4 144.2 8.1 130.7 -4.6 111.7 -7.4 97.5 -2.5 86.9 11 78.4 33.6 70.7 57.6 60.1 76 47.3 85.5 33.2 87.3 16.3 79.5 5.3 63.3 2.1 42 5.7 21.6 17 5.3 33.9 -4.2 53 -6.7 72.1 -2.1 91.2 9.5 105.3 27.9 112 45.6 111 65.4",
+      {"ends": [0.8, 0.3]}
+     ],
+     ["M 134.3 90.8 L 126.1 66.1 L 141.3 73.5", {"ends": [1, 0.5]}]
+    ],
+    "e": [38, ["M 17.7 33.6 S 36 42 44.9 50.9 41.7 56.2 29.7 53.4 12.4 38.5 2.1 19.4 3.5 5.3 12.7 0.7 26.1 8.8 37.8 27.9", {"ends": [0.5, 0.3]}]],
+    "r": [42, "M 21.9 55.5 L 3.5 0.4", ["M 11.3 26.5 S 24.7 45.6 36.7 53.7 46.6 54.1", {"ends": [0.3, 1]}]],
+    "h": [
+     54,
+     "M 37.1 92.2 L 2.5 0.4",
+     ["M 21.6 85.2 S 30 86.6 37.8 92.2", {"ends": [0.4, 1]}],
+     ["M 14.5 31.4 S 35 50.5 49.1 54.8 51.9 47 43.5 26.5 32.2 4.6 35.7 0.4 44.9 5.3", {"ends": [0.3, 0.3]}]
+    ],
+    "a": [
+     60,
+     ["M 63.6 52.7 S 42.4 51.9 27.6 45.6 10.6 30 2.1 11 6.4 1.1 18.4 3.2 33.9 19.4 44.5 42", {"ends": [1, 0.5]}],
+     ["M 43.8 42.8 S 35.3 21.6 30.4 7.4 33.2 0.4 46.6 6", {"ends": [1, 0.3]}]
+    ],
+    "t": [40, ["M 30 68.9 S 19.4 40.6 8.8 12.4 10.2 1.1 24.4 7.4", {"ends": [0.9, 0.3]}], ["M 7.1 53 L 39.2 55.8", {"broad": 6, "fine": 4, "ends": [0.6, 0.4]}]],
+    "A": [
+     118,
+     ["M 97.2 100 S 54.8 51.2 11.7 8.1", {"broad": 5, "fine": 4, "ends": [0.6, 1]}],
+     ["M 0.4 1.1 S 20.1 6.7 44.2 4.6 68.9 3.2 83 11 91.5 26.5", {"angle": 70, "ends": [0.5, 0.3]}],
+     ["M 94.3 93.6 S 91.5 76 95.8 42 107.8 -0.4 121.2 13.1", {"ends": [0.9, 0.3]}],
+     ["M 55.5 44.2 S 68.9 46.3 87.3 45.6", {"angle": 75, "broad": 9}],
+     ["M 85.9 47.7 L 83 31.4", {"ends": [0.8, 0.4], "broad": 7}]
+    ],
+    "m": [
+     82,
+     ["M 11.3 44.9 S 18.4 51.9 26.9 56.9", {"ends": [0.4, 1], "broad": 8}],
+     ["M 26.1 56.2 L 3.5 0.4", {}],
+     ["M 11.3 24.4 S 27.6 44.2 41 53.4 52.3 55.5", {"ends": [0.25, 1]}],
+     ["M 52.3 55.5 L 31.8 0.4", {}],
+     ["M 39.6 24.4 S 55.1 44.2 68.6 53.4 79.2 55.1", {"ends": [0.25, 1]}],
+     ["M 79.2 55.1 S 76.3 42.8 69.3 26.5 57.2 6.7 59.4 0.7 68.6 5.7", {"ends": [1, 0.3]}]
+    ]
+   }
+  }
+ },
+ "fascia": {
+  "1": [
+   {"t": "1", "face": "LibreCaslonText", "cap": 0.125, "at": [-1.2, 0], "ink": "gold"},
+   {"t": "STOREY'S LTD", "face": "CormorantGaramond", "cap": 0.225, "at": [-0.05, 0], "w": 1.95, "wide": 0.86, "ink": "gold"}
+  ],
+  "2": [{"t": "DARNLEY FINE ART", "face": "LibreCaslonText", "cap": 0.118, "at": [0, 0], "w": 1.66, "wide": 0.93, "ink": "gold"}],
+  "3": [
+   {"t": "3", "face": "LibreCaslonText", "cap": 0.125, "at": [-1.43, 0], "ink": "gold"},
+   {"t": "STOREY'S LTD", "face": "CormorantGaramond", "cap": 0.235, "at": [-0.18, 0], "w": 2.0, "wide": 0.84, "ink": "gold"},
+   {"t": "www.storeysltd.co.uk", "face": "LibreCaslonText", "cap": 0.043, "at": [1.68, 0.055], "align": "r", "wide": 0.84, "ink": "gold"},
+   {"t": "020 7946 0137", "face": "LibreCaslonText", "cap": 0.043, "at": [1.68, -0.05], "align": "r", "wide": 0.9, "ink": "gold"}
+  ],
+  "4": [{"t": "DARNLEY FINE ART", "face": "LibreCaslonText", "cap": 0.118, "at": [0, 0], "w": 1.66, "wide": 0.93, "ink": "gold"}],
+  "5": [
+   {
+    "t": "Daniel Bexfield",
+    "face": "PinyonScript",
+    "cap": 0.172,
+    "at": [-0.58, 0.012],
+    "w": 1.8,
+    "bold": 0.0022,
+    "ink": "gold",
+    "shade": ["#20261F", 0.009, -0.008],
+    "proud": 0.007
+   },
+   {"t": "Est 1981", "face": "LibreCaslonText", "cap": 0.033, "at": [-1.475, -0.158], "ink": "gold", "shade": ["#20261F", 0.003, -0.003]},
+   {
+    "t": "Fine Antique Silver",
+    "face": "LibreBaskerville",
+    "cap": 0.064,
+    "at": [0.98, 0.052],
+    "w": 0.82,
+    "wide": 0.88,
+    "ink": "gold",
+    "shade": ["#20261F", 0.006, -0.005],
+    "proud": 0.006
+   },
+   {
+    "t": "& Objects of Vertu",
+    "face": "LibreBaskerville",
+    "cap": 0.064,
+    "at": [0.98, -0.066],
+    "w": 0.79,
+    "wide": 0.88,
+    "ink": "gold",
+    "shade": ["#20261F", 0.006, -0.005],
+    "proud": 0.006
+   }
+  ],
+  "6": [
+   {"t": "Tenderbooks", "face": "Arimo", "cap": 0.168, "at": [0, 0], "w": 1.27, "wide": 0.97, "ink": "#B98A2F"},
+   {"ink": "#B98A2F", "d": ["A -1.52 0 0.092 0.092 0 360 Z"], "nib": {"broad": 0.005}, "raised": true},
+   {"t": "6", "face": "Arimo", "cap": 0.105, "at": [-1.52, 0], "ink": "#B98A2F", "track": -0.02},
+   {"ink": "#B98A2F", "d": ["A 1.52 0 0.092 0.092 0 360 Z"], "nib": {"broad": 0.005}, "raised": true},
+   {"t": "6", "face": "Arimo", "cap": 0.105, "at": [1.52, 0], "ink": "#B98A2F", "track": -0.02}
+  ],
+  "7": [
+   {"t": "BRYARS & BRYARS", "face": "LibreCaslonText", "cap": 0.182, "at": [0, 0], "w": 2.07, "wide": 0.8, "ink": "gold", "shade": ["#10211B", 0.008, -0.007]},
+   {"ink": "gold", "d": ["A -1.27 0 0.08 0.08 0 360 Z"], "nib": {"broad": 0.007}, "raised": true},
+   {"t": "7", "face": "LibreCaslonText", "cap": 0.082, "at": [-1.27, 0], "ink": "gold", "track": -0.02},
+   {"ink": "gold", "d": ["A 1.27 0 0.08 0.08 0 360 Z"], "nib": {"broad": 0.007}, "raised": true},
+   {"t": "7", "face": "LibreCaslonText", "cap": 0.082, "at": [1.27, 0], "ink": "gold", "track": -0.02}
+  ],
+  "8": [{"t": "SOTHERAN’S", "face": "block", "cap": 0.175, "at": [0, 0], "w": 1.35, "ink": "pale gold"}],
+  "9": [
+   {"t": "MARK SULLIVAN & SON", "face": "LibreBaskerville", "cap": 0.158, "at": [0, 0.052], "w": 2.63, "wide": 0.97, "ink": "gold", "swap": {"&": "Goudy1911"}},
+   {"t": "ANTIQUES & DECORATIVES", "face": "LibreBaskerville", "cap": 0.074, "at": [0, -0.102], "w": 1.4, "wide": 0.86, "ink": "gold", "swap": {"&": "Goudy1911"}}
+  ],
+  "10": [
+   {"t": "Serhat Ahmet", "face": "serhat", "cap": 0.232, "at": [-0.72, 0.006], "w": 1.72, "ink": "gold"},
+   {"t": "Fine European", "face": "LibreBaskerville", "cap": 0.088, "at": [1.12, 0.066], "w": 0.8, "wide": 0.8, "ink": "gold"},
+   {"t": "Porcelain", "face": "LibreBaskerville", "cap": 0.088, "at": [1.12, -0.068], "w": 0.52, "wide": 0.8, "ink": "gold"}
+  ],
+  "11": [{"t": "LIBERTY JOY ARCHIVE", "face": "ArimoB", "cap": 0.118, "at": [0, 0], "w": 2.12, "wide": 1.12, "slant": 14, "ink": "white"}],
+  "12": [
+   {"t": "Christopher St. James", "face": "CormorantGaramond", "cap": 0.148, "at": [-0.17, 0.058], "w": 1.77, "wide": 0.9, "small": 0.76, "ink": "pale gold"},
+   {"t": "SPECIALIST IN FILM", "face": "CormorantGaramond", "cap": 0.058, "at": [-1.1, -0.088], "align": "l", "w": 0.7, "wide": 0.92, "ink": "pale gold"},
+   {"scrawl": [-0.355, -0.088, 1.12, 0.056], "ink": "pale gold"},
+   {"t": "12", "face": "LibreCaslonText", "cap": 0.175, "at": [1.33, 0.0], "wide": 0.78, "ink": "#DCC9A6"}
+  ],
+  "13": [
+   {"t": "LONDON MEDAL COMPANY", "face": "LibreBaskervilleB", "cap": 0.128, "at": [0, 0], "w": 2.46, "wide": 0.9, "ink": "pale gold"},
+   {"ink": "pale gold", "d": ["M -1.27 0.13 L 1.27 0.13"], "nib": {"broad": 0.007, "blunt": true}, "raised": true},
+   {"ink": "pale gold", "d": ["M -1.27 -0.13 L 1.27 -0.13"], "nib": {"broad": 0.007, "blunt": true}, "raised": true}
+  ],
+  "14": [
+   {"t": "Alice Through The Looking Glass", "face": "LibreCaslonItalic", "cap": 0.188, "at": [-0.03, 0.012], "w": 3.12, "wide": 0.93, "lower": 0.92, "ink": "pale gold"},
+   {"ink": "pale gold", "d": ["A 1.585 -0.04 0.018 0.018 0 360 Z"], "nib": {"broad": 0.003}},
+   {"t": "R", "face": "ArimoB", "cap": 0.017, "at": [1.585, -0.04], "ink": "pale gold"}
+  ],
+  "15": [
+   {"t": "sworders", "face": "LibreCaslonText", "cap": 0.262, "at": [-0.45, -0.006], "w": 1.34, "wide": 1.02, "ink": "pale gold"},
+   {"t": "EST. 1782", "face": "block light", "cap": 0.06, "at": [0.215, 0.145], "align": "r", "w": 0.415, "ink": "pale gold"},
+   {"t": "FINE ART", "face": "block light", "cap": 0.07, "at": [0.325, 0.01], "align": "l", "w": 0.5, "ink": "pale gold"},
+   {"t": "AUCTIONEERS", "face": "block light", "cap": 0.07, "at": [0.325, -0.1], "align": "l", "w": 0.77, "ink": "pale gold"},
+   {"t": "15", "face": "block light", "cap": 0.07, "at": [-1.35, 0.135], "ink": "pale gold"},
+   {"t": "15", "face": "block light", "cap": 0.07, "at": [1.33, 0.135], "ink": "pale gold"}
+  ],
+  "16": [
+   {"t": "MARCHPANE", "face": "CormorantSC", "cap": 0.228, "at": [0, 0], "w": 2.18, "slant": 11, "ink": "gold", "inline": ["#143A35", 0.0062, 0.0042]},
+   {"t": "16", "face": "LibreCaslonText", "cap": 0.105, "at": [-1.5, 0], "slant": 8, "ink": "gold"},
+   {"t": "16", "face": "LibreCaslonText", "cap": 0.105, "at": [1.5, 0], "slant": 8, "ink": "gold"}
+  ],
+  "17": [
+   {"t": "FIRST EDITION", "face": "CormorantGaramond", "cap": 0.152, "at": [-0.62, -0.008], "w": 1.52, "wide": 1.0, "ink": "bronze"},
+   {"t": "by", "face": "IMFellItalic", "cap": 0.105, "at": [0.32, -0.02], "ink": "bronze"},
+   {"t": "Goldsboro Books", "face": "CormorantSC", "cap": 0.092, "at": [0.9, -0.022], "w": 0.9, "wide": 0.84, "ink": "bronze"}
+  ],
+  "18": [{"t": "EMANUEL VON BAEYER", "face": "block bold", "cap": 0.178, "at": [0, 0], "w": 3.1, "ink": "pale gold", "shade": ["#2C2417", 0.0035, -0.0035]}],
+  "19": [
+   {"t": "WATKINS BOOKS", "face": "watkins", "cap": 0.14, "at": [-0.02, 0], "w": 1.7, "wide": 0.815, "ink": "gold"},
+   {"ink": "gold", "d": ["A 2.17 -0.01 0.082 0.082 0 360 Z"], "nib": {"broad": 0.007}, "raised": true},
+   {"t": "19", "face": "LibreBaskervilleB", "cap": 0.074, "at": [2.17, -0.01], "ink": "gold", "track": -0.02},
+   {"art": "striding figure", "size": 0.234, "at": [-1.95, 0.022], "raised": true},
+   {"t": "1893", "face": "LibreCaslonText", "cap": 0.031, "at": [-1.95, -0.138], "ink": "gold", "track": 0.03}
+  ],
+  "20": [
+   {"t": "COLIN NARBETH & SON LTD", "face": "narbeth", "cap": 0.1725, "at": [0, 0], "w": 2.7, "ink": "gold"},
+   {"t": "20", "face": "LibreCaslonText", "cap": 0.115, "at": [-1.6, 0], "ink": "gold"},
+   {"t": "20", "face": "LibreCaslonText", "cap": 0.115, "at": [1.6, 0], "ink": "gold"}
+  ],
+  "21": [
+   {"t": "WATKINS BOOKS", "face": "watkins", "cap": 0.14, "at": [0.02, 0], "w": 1.7, "wide": 0.815, "ink": "gold"},
+   {"ink": "gold", "d": ["A -2.3 -0.01 0.082 0.082 0 360 Z"], "nib": {"broad": 0.007}, "raised": true},
+   {"t": "21", "face": "LibreBaskervilleB", "cap": 0.074, "at": [-2.3, -0.01], "ink": "gold", "track": -0.02},
+   {"art": "striding figure", "size": 0.234, "at": [2.08, 0.022], "raised": true},
+   {"t": "1893", "face": "LibreCaslonText", "cap": 0.031, "at": [2.08, -0.138], "ink": "gold", "track": 0.03}
+  ],
+  "22": [{"t": "PANTER & HALL", "face": "Cinzel", "cap": 0.205, "at": [0, 0], "w": 2.2, "ink": "gold"}],
+  "23": [{"t": "GB", "face": "goldsboro", "cap": 0.245, "at": [0, 0.012], "ink": "gold", "track": -0.06}],
+  "24": [{"t": "PANTER & HALL", "face": "Cinzel", "cap": 0.205, "at": [0, 0], "w": 2.2, "ink": "gold"}],
+  "25": [{"t": "GOLDSBORO BOOKS", "face": "goldsboro", "cap": 0.258, "at": [0.12, 0.012], "w": 3.3, "ink": "gold"}],
+  "27": [{"t": "GB", "face": "goldsboro", "cap": 0.245, "at": [0.1, 0.012], "ink": "gold", "track": -0.06}]
+ },
+ "signs": [
+  {
+   "name": "Darnley Fine Art, east",
+   "no": 2,
+   "pier": "N0",
+   "shape": "board",
+   "size": [0.46, 0.62],
+   "z": 2.53,
+   "out": 0.18,
+   "bar": 3.25,
+   "bracket": "wavy",
+   "paint": "#1F3A2C",
+   "swing": 1.1,
+   "tilt": 0.3,
+   "items": [
+    {"t": "DARNLEY", "face": "LibreCaslonText", "cap": 0.06, "at": [0, 0.072], "w": 0.335, "wide": 0.84, "ink": "gold"},
+    {"t": "FINE ART", "face": "LibreCaslonText", "cap": 0.06, "at": [0, -0.03], "w": 0.335, "wide": 0.84, "ink": "gold"}
+   ]
+  },
+  {
+   "name": "Darnley Fine Art",
+   "no": 4,
+   "pier": "N1",
+   "shape": "board",
+   "size": [0.83, 0.61],
+   "z": 2.58,
+   "out": 0.05,
+   "bar": 3.27,
+   "bracket": "scrolled",
+   "paint": "#1B2A22",
+   "swing": -1.3,
+   "tilt": -0.35,
+   "items": [
+    {"t": "DARNLEY", "face": "LibreCaslonText", "cap": 0.098, "at": [0, 0.082], "w": 0.61, "wide": 0.9, "ink": "gold"},
+    {"t": "FINE ART", "face": "LibreCaslonText", "cap": 0.098, "at": [0, -0.082], "w": 0.61, "wide": 0.9, "ink": "gold"}
+   ]
+  },
+  {
+   "name": "Darnley Fine Art, west",
+   "no": 4,
+   "pier": "N2",
+   "shape": "board",
+   "size": [0.4, 0.54],
+   "z": 2.24,
+   "out": 0.48,
+   "bar": 2.85,
+   "bracket": "hooked",
+   "paint": "#1F3A2C",
+   "swing": 1.8,
+   "tilt": 0.5,
+   "items": [
+    {"t": "DARNLEY", "face": "LibreCaslonText", "cap": 0.052, "at": [0, 0.062], "w": 0.29, "wide": 0.84, "ink": "gold"},
+    {"t": "FINE ART", "face": "LibreCaslonText", "cap": 0.052, "at": [0, -0.03], "w": 0.29, "wide": 0.84, "ink": "gold"}
+   ]
+  },
+  {
+   "name": "Tenderbooks",
+   "no": 6,
+   "pier": "N3",
+   "shape": "plate",
+   "size": [0.9, 0.6],
+   "z": 2.42,
+   "out": 0.03,
+   "bar": 3.12,
+   "bracket": "twisted",
+   "paint": "#DEDCD4",
+   "swing": -0.9,
+   "tilt": 0.25,
+   "items": [{"t": "t", "face": "LibreCaslonItalic", "cap": 0.46, "at": [0.0, 0.03], "ink": "black"}]
+  },
+  {
+   "name": "Sotheran's",
+   "no": 8,
+   "pier": "N4",
+   "shape": "board",
+   "size": [0.78, 0.61],
+   "z": 2.5,
+   "out": 0.03,
+   "bar": 3.22,
+   "bracket": "twisted",
+   "paint": "#5F2030",
+   "swing": 1.4,
+   "tilt": -0.3,
+   "items": [
+    {"art": "flourish", "size": 1.0},
+    {"ink": "white", "d": ["M -.093 -.078 L -.089 .055"], "nib": {"broad": 0.017, "ends": [1, 0.5]}},
+    {"t": "Sotheran’s", "face": "LibreBaskerville", "cap": 0.092, "at": [-0.016, -0.032], "w": 0.555, "wide": 0.93, "ink": "white"},
+    {"t": "LONDON", "face": "block light", "cap": 0.026, "at": [-0.012, -0.148], "w": 0.165, "ink": "white"},
+    {"t": "EST.", "face": "block light", "cap": 0.015, "at": [-0.285, -0.15], "track": 0.06, "ink": "white"},
+    {"t": "1761", "face": "block light", "cap": 0.015, "at": [0.265, -0.15], "track": 0.06, "ink": "white"}
+   ]
+  },
+  {
+   "name": "Serhat Ahmet",
+   "no": 10,
+   "pier": "N5",
+   "shape": "stadium",
+   "size": [0.37, 0.6],
+   "z": 2.26,
+   "out": 0.21,
+   "bar": 3.05,
+   "bracket": "twisted",
+   "chain": true,
+   "paint": "#0E0E10",
+   "swing": -1.6,
+   "tilt": 0.4,
+   "items": [{"art": "sa", "size": 0.6}]
+  },
+  {
+   "name": "Alice Through The Looking Glass",
+   "no": 14,
+   "pier": "N6",
+   "shape": "disc",
+   "size": [0.5, 0.5],
+   "z": 2.61,
+   "out": 0.2,
+   "bar": 3.37,
+   "reach": 1.38,
+   "bracket": "twisted",
+   "chain": true,
+   "paint": "#DAD8D0",
+   "swing": 1.2,
+   "tilt": -0.4,
+   "items": [{"art": "cat", "size": 0.246, "inks": {"ground": "#DAD8D0"}}]
+  },
+  {
+   "name": "Marchpane",
+   "no": 16,
+   "pier": "N8",
+   "shape": "plate",
+   "size": [0.81, 0.85],
+   "z": 2.03,
+   "out": 0.03,
+   "side": -0.075,
+   "bar": 2.95,
+   "bracket": "plain",
+   "paint": "#17130F",
+   "swing": 0.8,
+   "tilt": 0.25,
+   "items": [
+    {"ink": "#7E1A18", "fill": ["M -.405 .388 L .405 .388 L .405 .425 L -.405 .425 Z"]},
+    {"art": "marchpane", "size": 0.805},
+    {"t": "MARCHPANE", "face": "LibreCaslonText", "cap": 0.066, "at": [0, 0.326], "w": 0.69, "slant": 12, "wide": 1.05, "ink": "white"},
+    {"t": "CHILDREN’S BOOKS", "face": "LibreCaslonText", "cap": 0.05, "at": [0, -0.373], "w": 0.735, "slant": 10, "wide": 0.9, "ink": "white"}
+   ]
+  },
+  {
+   "name": "Colin Narbeth and Coin Heritage",
+   "no": 20,
+   "pier": "N10",
+   "shape": "plate",
+   "size": [0.79, 0.59],
+   "z": 2.27,
+   "out": 0.03,
+   "bar": 3.0,
+   "bracket": "twisted",
+   "paint": "#2F5C45",
+   "swing": -1.2,
+   "tilt": -0.3,
+   "items": [
+    {
+     "ink": "#5F8E6B",
+     "d": [
+      "M -.335 .268 L .335 .268 S .345 .245 .368 .235 L .368 -.235 S .345 -.245 .335 -.268 L -.335 -.268 S -.345 -.245 -.368 -.235 L -.368 .235 S -.345 .245 -.335 .268 Z"
+     ],
+     "nib": {"broad": 0.004}
+    },
+    {"t": "Coins", "face": "LibreBaskervilleB", "cap": 0.094, "at": [0, 0.165], "w": 0.37, "ink": "#D9932C", "shade": ["#A02C1C", -0.0045, -0.006]},
+    {"t": "Banknotes", "face": "LibreBaskervilleB", "cap": 0.094, "at": [0, 0], "w": 0.67, "ink": "#D9932C", "shade": ["#A02C1C", -0.0045, -0.006]},
+    {"t": "Medals", "face": "LibreBaskervilleB", "cap": 0.094, "at": [0, -0.165], "w": 0.46, "ink": "#D9932C", "shade": ["#A02C1C", -0.0045, -0.006]},
+    {
+     "ink": "#4FA05F",
+     "fill": ["A -0.24 0.165 .009 .009 0 360 Z", "A 0.24 0.165 .009 .009 0 360 Z", "A -0.285 -0.165 .009 .009 0 360 Z", "A 0.285 -0.165 .009 .009 0 360 Z"]
+    }
+   ]
+  },
+  {
+   "name": "Panter & Hall",
+   "no": 22,
+   "pier": "N11",
+   "shape": "plate",
+   "size": [0.6, 0.57],
+   "z": 2.6,
+   "out": 0.15,
+   "bar": 3.27,
+   "bracket": "wired",
+   "paint": "#100F0F",
+   "swing": 1.5,
+   "tilt": 0.3,
+   "items": [
+    {"t": "PANTER", "face": "Cinzel", "cap": 0.102, "at": [-0.245, 0.15], "align": "l", "w": 0.49, "wide": 0.88, "ink": "#D8CDB6"},
+    {"t": "& HALL", "face": "Cinzel", "cap": 0.102, "at": [-0.245, 0.0], "align": "l", "w": 0.49, "wide": 0.9, "ink": "#D8CDB6"},
+    {"t": "GALLERY", "face": "Cinzel", "cap": 0.086, "at": [-0.245, -0.148], "align": "l", "w": 0.49, "wide": 0.9, "ink": "#CDBFA6"}
+   ]
+  },
+  {
+   "name": "Storey's",
+   "no": 1,
+   "pier": "S1",
+   "shape": "board",
+   "size": [0.89, 0.63],
+   "z": 2.51,
+   "out": 0.08,
+   "bar": 3.25,
+   "bracket": "scrolled",
+   "paint": "#5F2226",
+   "swing": -1.0,
+   "tilt": 0.3,
+   "items": [
+    {"t": "STOREY'S LTD", "face": "CormorantGaramond", "cap": 0.098, "at": [0, 0.188], "w": 0.7, "wide": 0.8, "ink": "gold"},
+    {"scrawl": [-0.1, 0.108, 0.2, 0.022], "ink": "gold"},
+    {"t": "ORIGINAL PRINTS,", "face": "CormorantGaramond", "cap": 0.058, "at": [0, 0.038], "w": 0.62, "wide": 0.84, "ink": "gold"},
+    {"t": "ENGRAVINGS & MAPS", "face": "CormorantGaramond", "cap": 0.058, "at": [0, -0.05], "w": 0.7, "wide": 0.8, "ink": "gold"},
+    {"t": "Tel: 020 7946 0137", "face": "LibreCaslonText", "cap": 0.038, "at": [0, -0.14], "w": 0.46, "wide": 0.92, "ink": "gold"},
+    {"t": "www.storeysltd.co.uk", "face": "LibreCaslonText", "cap": 0.038, "at": [0, -0.215], "w": 0.46, "wide": 0.84, "ink": "gold"}
+   ]
+  },
+  {
+   "name": "Daniel Bexfield",
+   "no": 5,
+   "pier": "S2",
+   "shape": "board",
+   "size": [0.86, 0.63],
+   "z": 2.57,
+   "out": 0.24,
+   "bar": 3.29,
+   "tip": 3.36,
+   "bracket": "forked",
+   "paint": "#5C6B5E",
+   "swing": 1.3,
+   "tilt": -0.35,
+   "items": [
+    {"t": "Daniel Bexfield", "face": "PinyonScript", "cap": 0.082, "at": [0, 0.165], "w": 0.7, "bold": 0.0011, "ink": "gold", "shade": ["#262C22", 0.0035, -0.0035]},
+    {
+     "t": "Fine Antique Silver",
+     "face": "LibreBaskerville",
+     "cap": 0.046,
+     "at": [0, 0.035],
+     "w": 0.55,
+     "wide": 0.88,
+     "ink": "gold",
+     "shade": ["#262C22", 0.0035, -0.0035]
+    },
+    {
+     "t": "& Objects of Vertu",
+     "face": "LibreBaskerville",
+     "cap": 0.046,
+     "at": [0, -0.038],
+     "w": 0.53,
+     "wide": 0.88,
+     "ink": "gold",
+     "shade": ["#262C22", 0.0035, -0.0035]
+    },
+    {"ink": "gold", "d": ["M -0.31 -0.1 L -0.055 -0.1"], "nib": {"broad": 0.0035, "blunt": true}},
+    {"ink": "gold", "d": ["M 0.055 -0.1 L 0.31 -0.1"], "nib": {"broad": 0.0035, "blunt": true}},
+    {"ink": "gold", "fill": ["A 0 -.100 .006 .006 0 360 Z"]},
+    {"t": "Tel: 020 7946 0181", "face": "LibreBaskerville", "cap": 0.032, "at": [0, -0.16], "w": 0.39, "wide": 0.88, "ink": "gold", "shade": ["#262C22", 0.0035, -0.0035]},
+    {
+     "t": "www.bexfield.co.uk",
+     "face": "LibreBaskerville",
+     "cap": 0.032,
+     "at": [0, -0.218],
+     "w": 0.39,
+     "wide": 0.88,
+     "ink": "gold",
+     "shade": ["#262C22", 0.0035, -0.0035]
+    }
+   ]
+  },
+  {
+   "name": "Bryars & Bryars",
+   "no": 7,
+   "pier": "S3",
+   "shape": "disc",
+   "size": [0.82, 0.82],
+   "z": 2.49,
+   "out": 0.15,
+   "bar": 3.39,
+   "tip": 3.42,
+   "bracket": "forked",
+   "paint": "#C8AE70",
+   "sheen": true,
+   "swing": -1.4,
+   "tilt": 0.3,
+   "items": [
+    {"art": "unicorn", "size": 0.41, "times": 5, "turn": 4, "inks": {"ground": "#C8AE70"}},
+    {"ink": "black", "d": ["A 0 0 0.166 0.166 0 360 Z"], "nib": {"broad": 0.007}},
+    {"t": "BB", "face": "LibreCaslonText", "cap": 0.138, "at": [-0.004, 0], "track": -0.17, "ink": "black"}
+   ]
+  },
+  {
+   "name": "Mark Sullivan",
+   "no": 9,
+   "pier": "S4",
+   "shape": "board",
+   "size": [0.8, 0.65],
+   "z": 2.5,
+   "out": 0.2,
+   "bar": 3.24,
+   "tip": 3.3,
+   "bracket": "forked",
+   "paint": "#26394F",
+   "swing": 1.0,
+   "tilt": 0.35,
+   "fitted": false,
+   "note": "The board was up in October 2024; in July 2026 only the empty rods were seen. Set fitted to true to put it back.",
+   "items": [
+    {"t": "MARK", "face": "LibreBaskerville", "cap": 0.108, "at": [0, 0.165], "w": 0.41, "ink": "#DCCFA8"},
+    {"t": "SULLIVAN", "face": "LibreBaskerville", "cap": 0.108, "at": [0, -0.005], "w": 0.63, "wide": 0.93, "ink": "#DCCFA8"},
+    {"t": "ANTIQUES", "face": "LibreBaskerville", "cap": 0.108, "at": [0, -0.175], "w": 0.65, "wide": 0.93, "ink": "#DCCFA8"}
+   ]
+  },
+  {
+   "name": "Liberty Joy Archive",
+   "no": 11,
+   "pier": "S5",
+   "shape": "plate",
+   "size": [0.67, 0.86],
+   "z": 2.52,
+   "out": 0.33,
+   "bar": 3.46,
+   "bracket": "crest",
+   "paint": "#D6D3C8",
+   "swing": -1.7,
+   "tilt": -0.3,
+   "items": [
+    {"art": "suit", "size": 0.86, "at": [0, 0.02]},
+    {"t": "LIBERTY JOY ARCHIVE", "face": "ArimoB", "cap": 0.015, "at": [0, -0.365], "w": 0.36, "wide": 1.1, "ink": "black"}
+   ]
+  },
+  {
+   "name": "London Medal Company",
+   "no": 13,
+   "pier": "S6",
+   "shape": "disc",
+   "size": [0.78, 0.78],
+   "z": 2.2,
+   "out": 0.21,
+   "bar": 3.29,
+   "bracket": "forked",
+   "ribbon": true,
+   "rim": "black",
+   "paint": "#DEDCD4",
+   "swing": 0.9,
+   "tilt": 0.2,
+   "items": [
+    {"art": "soldier", "size": 0.375, "inks": {"ground": "#DEDCD4"}},
+    {"t": "THE LONDON", "face": "LibreBaskervilleB", "cap": 0.066, "at": [0, 0], "arc": [0.332, 90, 1], "w": 0.72, "wide": 0.92, "ink": "red"},
+    {"t": "MEDAL COMPANY LTD", "face": "LibreBaskervilleB", "cap": 0.066, "at": [0, 0], "arc": [0.332, 270, -1], "w": 1.26, "wide": 0.92, "ink": "red"}
+   ]
+  },
+  {
+   "name": "Chelsea Military Antiques",
+   "no": 13,
+   "pier": "S7",
+   "shape": "plate",
+   "size": [0.63, 0.66],
+   "z": 2.47,
+   "out": 0.24,
+   "bar": 3.23,
+   "tip": 3.27,
+   "bracket": "forked",
+   "paint": "#DEDCD4",
+   "swing": -1.1,
+   "tilt": -0.3,
+   "items": [
+    {"ink": "black", "d": ["M -0.315 0.215 L 0.315 0.215"], "nib": {"broad": 0.01, "blunt": true}},
+    {"ink": "black", "d": ["M -0.315 0.11 L 0.315 0.11"], "nib": {"broad": 0.01, "blunt": true}},
+    {"ink": "black", "d": ["M -0.315 0.005 L 0.315 0.005"], "nib": {"broad": 0.01, "blunt": true}},
+    {"t": "CHELSEA", "face": "LibreBaskervilleB", "cap": 0.078, "at": [0, 0.27], "w": 0.575, "ink": "red"},
+    {"t": "MILITARY", "face": "LibreBaskervilleB", "cap": 0.078, "at": [0, 0.163], "w": 0.575, "ink": "red"},
+    {"t": "ANTIQUES", "face": "LibreBaskervilleB", "cap": 0.078, "at": [0, 0.058], "w": 0.575, "ink": "red"},
+    {"art": "soldier", "size": 0.25, "at": [0, -0.166], "inks": {"ground": "#DEDCD4"}}
+   ]
+  },
+  {
+   "name": "Sworders",
+   "no": 15,
+   "pier": "S8",
+   "shape": "board",
+   "size": [0.8, 0.57],
+   "z": 2.61,
+   "out": 0.2,
+   "bar": 3.27,
+   "bracket": "scrolled",
+   "paint": "#22201E",
+   "swing": 1.2,
+   "tilt": 0.25,
+   "items": [
+    {"t": "EST. 1782", "face": "block light", "cap": 0.022, "at": [0.275, 0.118], "align": "r", "w": 0.175, "ink": "pale gold"},
+    {"t": "sworders", "face": "LibreCaslonText", "cap": 0.108, "at": [-0.004, 0.046], "w": 0.558, "ink": "pale gold"},
+    {"t": "FINE ART AUCTIONEERS", "face": "block light", "cap": 0.032, "at": [0, -0.062], "w": 0.555, "ink": "pale gold"}
+   ]
+  },
+  {
+   "name": "First Edition",
+   "no": 17,
+   "pier": "S9",
+   "shape": "board",
+   "size": [0.68, 0.6],
+   "z": 2.5,
+   "out": 0.16,
+   "bar": 3.2,
+   "tip": 3.24,
+   "bracket": "clamped",
+   "paint": "#1B1B1E",
+   "swing": -1.2,
+   "tilt": 0.3,
+   "items": [
+    {"art": "gb", "size": 1.0},
+    {"t": "Est.", "face": "LibreCaslonText", "cap": 0.03, "at": [-0.2, -0.135], "ink": "bronze"},
+    {"t": "1999", "face": "LibreCaslonText", "cap": 0.03, "at": [-0.192, -0.19], "ink": "bronze"},
+    {"ink": "bronze", "d": ["M -0.235 -0.222 L -0.15 -0.222"], "nib": {"broad": 0.0025, "blunt": true}}
+   ]
+  },
+  {
+   "name": "Watkins Books",
+   "no": 19,
+   "pier": "S10",
+   "shape": "framed",
+   "size": [1.09, 0.76],
+   "z": 2.4,
+   "out": 0.18,
+   "bar": 3.27,
+   "bracket": "forked",
+   "tip": 3.3,
+   "paint": "#DCD8CC",
+   "panel": "#16293F",
+   "swing": 1.0,
+   "tilt": -0.25,
+   "items": [
+    {"art": "striding figure", "size": 0.262, "at": [-0.32, 0.1]},
+    {"t": "1893", "face": "LibreCaslonText", "cap": 0.042, "at": [-0.32, -0.08], "ink": "gold", "track": 0.02},
+    {"t": "WATKINS", "face": "watkins", "cap": 0.092, "at": [0.095, 0.165], "w": 0.575, "wide": 0.72, "ink": "gold"},
+    {"t": "BOOKS", "face": "watkins", "cap": 0.118, "at": [0.095, 0.012], "w": 0.575, "wide": 0.84, "ink": "gold"},
+    {"ink": "gold", "d": ["M -0.375 -0.13 L 0.385 -0.13"], "nib": {"broad": 0.005, "blunt": true}},
+    {"t": "020 7946 0119", "face": "LibreCaslonText", "cap": 0.076, "at": [0.005, -0.205], "w": 0.76, "wide": 1.05, "ink": "gold"}
+   ]
+  }
+ ],
+ "bare": [
+  {"name": "Empty rod, no. 1", "pier": "S0", "bracket": "rod", "bar": 3.26, "reach": 0.62},
+  {"name": "Empty scrolled bracket, no. 18", "pier": "N9", "bracket": "scrolled", "bar": 3.3, "reach": 0.72},
+  {"name": "Empty strut, no. 24", "pier": "N12", "bracket": "strut", "bar": 3.38, "reach": 0.62},
+  {"name": "Small scroll bracket, no. 7", "pier": "S4", "bracket": "corner", "bar": 2.6, "reach": 0.27, "side": 0.19},
+  {"name": "Small scroll bracket, no. 9", "pier": "S5", "bracket": "corner", "bar": 2.6, "reach": 0.27, "side": 0.14}
+ ],
+ "tubes": [{"pier": "S2", "turn": 26}, {"pier": "S4", "turn": -14}, {"pier": "S8", "turn": 8}],
+ "glass": [
+  {
+   "no": 9,
+   "pane": "window",
+   "z": 2.13,
+   "items": [
+    {"t": "Mark Sullivan", "face": "UnifrakturCook", "cap": 0.118, "at": [0, 0.055], "w": 1.52, "wide": 1.12, "ink": "gold"},
+    {"t": "Antiques & Decoratives", "face": "LibreCaslonItalic", "cap": 0.06, "at": [0.02, -0.095], "w": 1.08, "wide": 0.95, "ink": "gold"}
+   ]
+  },
+  {"no": 24, "pane": "window", "z": 2.5, "items": [{"t": "PANTER & HALL", "face": "Cinzel", "cap": 0.13, "at": [0, 0], "w": 2.12, "ink": "#8E171B"}]},
+  {"no": 22, "pane": "window", "z": 2.5, "items": [{"t": "PANTER & HALL", "face": "Cinzel", "cap": 0.13, "at": [0, 0], "w": 2.12, "ink": "#8E171B"}]},
+  {"no": 22, "pane": "window", "z": 0.91, "items": [{"t": "www.panterandhall.com", "face": "Arimo", "cap": 0.036, "at": [0, 0], "w": 0.72, "ink": "#C9C4B6"}]},
+  {"no": 15, "pane": "window", "z": 1.62, "items": [{"t": "www.sworder.co.uk", "face": "Arimo", "cap": 0.058, "at": [0, 0], "w": 0.6, "ink": "#DEDCD4"}]},
+  {"no": 23, "pane": "window", "z": 1.72, "items": [{"t": "www.goldsborobooks.com", "face": "Goudy1911", "cap": 0.046, "at": [0, 0], "w": 0.8, "ink": "gold"}]},
+  {"no": 25, "pane": "window", "z": 1.72, "items": [{"t": "www.goldsborobooks.com", "face": "Goudy1911", "cap": 0.046, "at": [0, 0], "w": 0.88, "ink": "gold"}]},
+  {"no": 4, "pane": "fanlight", "items": [{"t": "4", "face": "LibreCaslonText", "cap": 0.12, "at": [0, 0], "ink": "#D8D2C0"}]},
+  {
+   "no": 10,
+   "pane": "fanlight",
+   "items": [
+    {"ink": "gold", "d": ["A 0 0 0.078 0.078 0 360 Z"], "nib": {"broad": 0.005}, "raised": true},
+    {"t": "10", "face": "LibreCaslonText", "cap": 0.066, "at": [0, 0], "ink": "gold", "track": -0.02}
+   ]
+  },
+  {"no": 14, "pane": "fanlight", "items": [{"t": "14", "face": "LibreCaslonText", "cap": 0.13, "at": [0, 0], "ink": "#B8431F"}]},
+  {
+   "no": 17,
+   "pane": "fanlight",
+   "items": [{"t": "17", "face": "LibreBaskervilleB", "cap": 0.135, "at": [0, 0], "wide": 0.86, "ink": "#D8D2C0", "shade": ["#17130F", 0.008, -0.006]}]
+  },
+  {"no": 19, "pane": "fanlight", "items": [{"t": "19", "face": "LibreBaskervilleB", "cap": 0.12, "at": [0, 0], "wide": 0.9, "ink": "gold"}]},
+  {
+   "no": 20,
+   "pane": "fanlight",
+   "items": [
+    {"t": "Cecil", "face": "Arimo", "cap": 0.042, "at": [0, 0.135], "ink": "#23211E", "track": 0.06},
+    {"t": "Court", "face": "Arimo", "cap": 0.042, "at": [0, 0.065], "ink": "#23211E", "track": 0.06},
+    {"t": "COLLECTORS", "face": "Arimo", "cap": 0.036, "at": [0, -0.03], "ink": "#23211E", "track": 0.06},
+    {"t": "CENTRE", "face": "Arimo", "cap": 0.036, "at": [0, -0.105], "ink": "#23211E", "track": 0.06}
+   ]
+  },
+  {"no": 21, "pane": "fanlight", "items": [{"t": "21", "face": "LibreBaskervilleB", "cap": 0.12, "at": [0, 0], "wide": 0.9, "ink": "gold"}]},
+  {"no": 22, "pane": "fanlight", "items": [{"t": "22", "face": "LibreCaslonItalic", "cap": 0.15, "at": [0, 0], "ink": "#C9BE9F"}]},
+  {"no": 23, "pane": "fanlight", "items": [{"t": "23", "face": "LibreCaslonText", "cap": 0.16, "at": [0, 0], "wide": 0.86, "ink": "#A98F4B"}]},
+  {"no": 25, "pane": "fanlight", "items": [{"t": "25", "face": "LibreCaslonText", "cap": 0.16, "at": [0, 0], "wide": 0.86, "ink": "#A98F4B"}]},
+  {"no": 27, "pane": "fanlight", "items": [{"t": "27", "face": "LibreCaslonText", "cap": 0.16, "at": [0, 0], "wide": 0.86, "ink": "#A98F4B"}]},
+  {
+   "no": 6,
+   "pane": "door",
+   "z": 1.72,
+   "items": [
+    {"ink": "#D8D2C0", "d": ["A 0 0 0.055 0.055 0 360 Z"], "nib": {"broad": 0.004}, "raised": true},
+    {"t": "6", "face": "Arimo", "cap": 0.058, "at": [0, 0], "ink": "#D8D2C0", "track": -0.02}
+   ]
+  },
+  {"no": 12, "pane": "door", "z": 1.9, "items": [{"t": "12", "face": "LibreCaslonText", "cap": 0.075, "at": [0, 0], "ink": "#DCC9A6"}]},
+  {
+   "no": 15,
+   "pane": "door",
+   "z": 1.74,
+   "items": [
+    {"t": "OPENING HOURS", "face": "Arimo", "cap": 0.015, "at": [-0.13, 0.1], "align": "l", "ink": "#DEDCD4"},
+    {"t": "Monday", "face": "Arimo", "cap": 0.013, "at": [-0.13, 0.055], "align": "l", "ink": "#DEDCD4"},
+    {"t": "11-6", "face": "Arimo", "cap": 0.013, "at": [0.03, 0.055], "align": "l", "ink": "#DEDCD4"},
+    {"t": "Tuesday", "face": "Arimo", "cap": 0.013, "at": [-0.13, 0.029], "align": "l", "ink": "#DEDCD4"},
+    {"t": "11-6", "face": "Arimo", "cap": 0.013, "at": [0.03, 0.029], "align": "l", "ink": "#DEDCD4"},
+    {"t": "Wednesday", "face": "Arimo", "cap": 0.013, "at": [-0.13, 0.0030000000000000027], "align": "l", "ink": "#DEDCD4"},
+    {"t": "11-6", "face": "Arimo", "cap": 0.013, "at": [0.03, 0.0030000000000000027], "align": "l", "ink": "#DEDCD4"},
+    {"t": "Thursday", "face": "Arimo", "cap": 0.013, "at": [-0.13, -0.023], "align": "l", "ink": "#DEDCD4"},
+    {"t": "11-6", "face": "Arimo", "cap": 0.013, "at": [0.03, -0.023], "align": "l", "ink": "#DEDCD4"},
+    {"t": "Friday", "face": "Arimo", "cap": 0.013, "at": [-0.13, -0.048999999999999995], "align": "l", "ink": "#DEDCD4"},
+    {"t": "11-6", "face": "Arimo", "cap": 0.013, "at": [0.03, -0.048999999999999995], "align": "l", "ink": "#DEDCD4"}
+   ]
+  }
+ ],
+ "cheek": [
+  {
+   "name": "Banknotes strip",
+   "no": 20,
+   "at": [0.255, 3.02],
+   "size": [0.2, 1.24],
+   "paint": "#DEDCD4",
+   "items": [
+    {"t": "B", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, 0.515], "wide": 1.05, "ink": "#141416"},
+    {"t": "A", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, 0.386], "wide": 1.05, "ink": "#141416"},
+    {"t": "N", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, 0.257], "wide": 1.05, "ink": "#141416"},
+    {"t": "K", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, 0.128], "wide": 1.05, "ink": "#141416"},
+    {"t": "N", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, -0.0010000000000000009], "wide": 1.05, "ink": "#141416"},
+    {"t": "O", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, -0.13], "wide": 1.05, "ink": "#141416"},
+    {"t": "T", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, -0.259], "wide": 1.05, "ink": "#141416"},
+    {"t": "E", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, -0.388], "wide": 1.05, "ink": "#141416"},
+    {"t": "S", "face": "LibreBaskervilleB", "cap": 0.088, "at": [0, -0.517], "wide": 1.05, "ink": "#141416"}
+   ]
+  },
+  {
+   "name": "Coins strip",
+   "no": 20,
+   "at": [0.24, 2.1],
+   "size": [0.165, 0.52],
+   "paint": "#DEDCD4",
+   "items": [
+    {"t": "C", "face": "LibreBaskervilleB", "cap": 0.07, "at": [0, 0.198], "wide": 1.05, "ink": "#141416"},
+    {"t": "O", "face": "LibreBaskervilleB", "cap": 0.07, "at": [0, 0.099], "wide": 1.05, "ink": "#141416"},
+    {"t": "I", "face": "LibreBaskervilleB", "cap": 0.07, "at": [0, 0.0], "wide": 1.05, "ink": "#141416"},
+    {"t": "N", "face": "LibreBaskervilleB", "cap": 0.07, "at": [0, -0.09900000000000003], "wide": 1.05, "ink": "#141416"},
+    {"t": "S", "face": "LibreBaskervilleB", "cap": 0.07, "at": [0, -0.198], "wide": 1.05, "ink": "#141416"}
+   ]
+  },
+  {
+   "name": "Coin dealer panel",
+   "no": 20,
+   "at": [0.505, 2.1],
+   "size": [0.33, 0.5],
+   "paint": "#14231C",
+   "items": [
+    {"scrawl": [-0.11, 0.165, 0.22, 0.036], "ink": "gold"},
+    {"scrawl": [-0.12, 0.085, 0.24, 0.026], "ink": "gold"},
+    {"t": "BUY", "face": "CormorantGaramond", "cap": 0.066, "at": [0, -0.005], "ink": "#D9932C"},
+    {"scrawl": [-0.12, -0.095, 0.24, 0.026], "ink": "gold"},
+    {"scrawl": [-0.09, -0.16, 0.18, 0.026], "ink": "gold"}
+   ]
+  },
+  {
+   "name": "Books, maps and prints",
+   "no": 7,
+   "note": "Last seen in November 2019; newer photographs do not show this wall.",
+   "at": [0.62, 2.015],
+   "items": [
+    {"t": "BOOKS", "face": "LibreCaslonText", "cap": 0.07, "at": [0, 0.168], "track": 0.05, "ink": "gold"},
+    {"t": "MAPS", "face": "LibreCaslonText", "cap": 0.07, "at": [0, 0.056], "track": 0.05, "ink": "gold"},
+    {"t": "&", "face": "LibreCaslonText", "cap": 0.07, "at": [0, -0.056], "track": 0.05, "ink": "gold"},
+    {"t": "PRINTS", "face": "LibreCaslonText", "cap": 0.07, "at": [0, -0.168], "track": 0.05, "ink": "gold"}
+   ]
+  }
+ ],
+ "notice": {
+  "pier": "S2",
+  "at": [0.015, 2.05],
+  "size": [0.33, 0.43],
+  "sheet": [0.2, 0.285],
+  "lines": [
+   ["HARRY POTTER", "LibreBaskervilleB", 0.015, 0.113, 0.152],
+   ["Has NOTHING To Do", "LibreBaskerville", 0.012, 0.0895, 0.15, [4, 11]],
+   ["With This Street", "LibreBaskerville", 0.012, 0.068, 0.114],
+   ["-o-o-o-o-o-o-", "LibreBaskerville", 0.0055, 0.047, 0.031],
+   ["J.K. Rowling", "LibreBaskerville", 0.015, 0.022, 0.108],
+   ["DID NOT", "LibreBaskervilleB", 0.0128, -0.003, 0.072, [0, 7]],
+   ["Get Inspiration", "LibreBaskerville", 0.0126, -0.025, 0.104],
+   ["From This Street", "LibreBaskerville", 0.0126, -0.046, 0.118],
+   ["(Forbes: 24th May 2020)", "LibreCaslonItalic", 0.0058, -0.061, 0.072],
+   ["-o-o-o-o-o-o-", "LibreBaskerville", 0.0055, -0.076, 0.031],
+   ["*(Ask Your Tour Guide", "LibreBaskerville", 0.0112, -0.097, 0.146],
+   ["for your money back)", "LibreBaskerville", 0.0112, -0.117, 0.134]
+  ]
+ },
+ "fittings": [
+  {"kind": "alarm ess", "no": 4, "spot": "cheek", "at": [0.3, 2.98]},
+  {"kind": "alarm ess", "no": 8, "spot": "cheek", "at": [0.34, 2.96]},
+  {"kind": "alarm ess", "no": 10, "spot": "cheek", "at": [0.36, 2.86]},
+  {"kind": "alarm ess", "no": 18, "spot": "cheek", "at": [0.34, 2.95]},
+  {"kind": "alarm white", "no": 24, "spot": "cheek", "at": [0.45, 2.72]},
+  {"kind": "alarm white", "no": 15, "spot": "cheek", "at": [0.4, 2.72]},
+  {"kind": "alarm hexagon", "no": 3, "spot": "cheek", "at": [0.5, 2.68]},
+  {"kind": "alarm yellow", "pier": "S10", "at": [0, 2.79]},
+  {"kind": "camera", "no": 4, "spot": "cheek", "at": [0.62, 2.74], "turn": 18},
+  {"kind": "camera", "no": 8, "spot": "cheek", "at": [0.66, 2.82], "turn": 14},
+  {"kind": "camera", "no": 24, "spot": "jamb", "at": [0.05, 3.62], "turn": -20},
+  {"kind": "letter plate", "no": 4, "spot": "riser", "at": [0.16]},
+  {"kind": "letter plate", "no": 12, "spot": "riser", "at": [0.16]},
+  {"kind": "letter plate", "no": 5, "spot": "riser", "at": [1.45]},
+  {"kind": "roundel", "pier": "S3", "at": [0, 2.79], "note": "Only the first lines could be read."}
+ ],
+ "art": {
+  "unicorn": {
+   "size": 100,
+   "parts": [
+    {
+     "ink": "black",
+     "fill": [
+      "M -24.9 37.3 S -27.1 42 -32.9 47.1 -36.5 55.1 -36.2 64.2 -32.9 74.4 -25.6 82.4 -16.5 85.3 L -9.3 86.7 L -8.2 84.5 L -3.8 85.3 S -0.9 82 0.5 76.2 3.1 68.9 4 66.4 2.7 63.8 0.2 63.5 L -2.4 64.9 S -4.5 66.4 -6 66 -7.1 63.5 -6.4 58.4 -3.5 49.6 0.2 41.6 L 2.7 37.3 S -10.4 40.2 -24.9 37.3 Z"
+     ]
+    },
+    {"ink": "black", "d": ["M -1.6 82.7 L 23.8 84.5"], "nib": {"broad": 1.7, "ends": [1, 0.12]}},
+    {
+     "ink": "black",
+     "d": [
+      "M -24.9 35.5 S -28.5 43.1 -32.2 48.2 -37.3 51.1 -44.5 51.8 -54.4 50.4 -60.9 46 -66 38.7",
+      "M -27.5 33.6 S -30.4 38 -34 42 -39.8 44.9 -45.3 42.7 -49.6 37.6 -51.1 32.9"
+     ],
+     "nib": {"broad": 5.4, "ends": [1, 0.45]}
+    },
+    {"ink": "black", "d": ["M -65.3 39.8 L -66.7 37.3", "M -50.7 34.4 L -51.5 31.5"], "nib": {"broad": 5.2, "blunt": true}},
+    {
+     "ink": "ground",
+     "d": [
+      "M -10.4 83.5 S -18.4 80.5 -25.6 73.6 -30.7 63.5 -31.8 53.6",
+      "M -13.6 82.7 S -22.4 78 -28.9 68.9 -32.9 58.4 -32.9 51.8",
+      "M -8.9 80.5 S -15.8 75.1 -21.3 66.4 -24.9 55.5 -25.6 48.2",
+      "M -11.1 76.9 S -18.4 68.2 -22.4 57.6 -23.8 48.2 -23.8 44.2",
+      "M -20.2 80.5 S -28.5 75.1 -33.6 65.6 -35.1 56.9 -34.7 53.3",
+      "M -10.4 70.7 S -15.5 62.7 -18 53.6 -19.5 45.3 -19.8 41.6"
+     ],
+     "nib": {"broad": 1.15, "ends": [0.2, 0.2]}
+    },
+    {
+     "ink": "ground",
+     "d": ["M -5.6 60.5 S -7.8 56.9 -9.3 52.2", "M -3.8 55.8 S -6.4 52.9 -8.2 48.2", "M -2.4 68.2 L -0.5 67.5"],
+     "nib": {"broad": 1.3, "ends": [0.3, 0.2]}
+    },
+    {"ink": "ground", "fill": ["A -4.5 79.5 1 0.8 0 360 Z"]},
+    {"ink": "ground", "d": ["M 1.6 83.5 L 2.7 82.4", "M 5.6 83.8 L 6.7 82.7", "M 9.6 84.2 L 10.5 83.1", "M 13.6 84.4 L 14.4 83.5"], "nib": {"broad": 0.55}},
+    {"ink": "ground", "d": ["M -26.4 37.3 S -29.3 42 -31.8 45.3", "M -31.5 47.1 S -34.4 46 -36.2 44.2"], "nib": {"broad": 0.9, "ends": [0.3, 0.3]}}
+   ]
+  },
+  "cat": {
+   "size": 100,
+   "parts": [
+    {"ink": "black", "d": ["A 0 0 87.1 87.1 0 360 Z", "A 0 0 83.3 83.3 0 360 Z", "A 0 0 79.5 79.5 0 360 Z"], "nib": {"broad": 1.05}, "tol": 0.0006},
+    {
+     "ink": "black",
+     "d": [
+      "M -25.4 36.3 S -30.3 44.2 -33.6 54.3 -37.7 58.4 -42.6 59.5 -47.2 56.2 -51.6 50.2 -54.3 40.1 -56.5 26.5 -58.1 12.9",
+      "M -58.1 12.9 S -61.6 6.1 -66.8 1.8 -70.1 -6.1 -71.2 -17 -71.7 -26.5 -67.3 -35.5 -60.3 -44.5 -53.2 -52.7 -47.8 -56.5",
+      "M 33.9 34.1 S 43.7 41.8 51.3 49.4 56.7 52.4 60.3 49.1 63.5 38.8 66.3 26.5 64.4 16.7 60.3 11.3",
+      "M 60.3 11.3 S 58.6 2.6 62.2 -8.8 65.2 -19.7 61.1 -28.4 56.2 -36.3 52.4 -44.8 45.9 -52.7",
+      "M 41.8 -55.4 S 30.9 -59.5 20 -62.7 11.8 -68.4 -0.4 -71.2 -14 -72 -26.3 -70.1 -35.8 -65.7 -42.6 -58.6 -46.7 -53.2",
+      "M -24.4 35.2 S -16.7 37.4 -7.2 38 5 37.7 18.6 37.4 33.6 33.9"
+     ],
+     "nib": {"broad": 0.75, "ends": [0.6, 0.6]}
+    },
+    {
+     "ink": "black",
+     "d": ["M -58.1 12.9 S -61.6 6.1 -66.8 1.8 -70.1 -6.1 -71.2 -17 -71.7 -26.5 -67.3 -35.5 -60.3 -44.5 -53.2 -52.7 -47.8 -56.5"],
+     "nib": {"broad": 0.75},
+     "fur": [5.2, 1.9, 160]
+    },
+    {"ink": "black", "d": ["M 60.3 11.3 S 58.6 2.6 62.2 -8.8 65.2 -19.7 61.1 -28.4 56.2 -36.3 52.4 -44.8 45.9 -52.7"], "nib": {"broad": 0.75}, "fur": [6, 1.5, 24]},
+    {
+     "ink": "black",
+     "d": ["M 41.8 -55.4 S 30.9 -59.5 20 -62.7 11.8 -68.4 -0.4 -71.2 -14 -72 -26.3 -70.1 -35.8 -65.7 -42.6 -58.6 -46.7 -53.2"],
+     "nib": {"broad": 0.8},
+     "fur": [5.6, 1.5, -145]
+    },
+    {"ink": "black", "d": ["M -19.5 37.1 L 28.2 36.1"], "nib": {"broad": 0.65}, "fur": [4, 2.6, -70]},
+    {"ink": "black", "fill": ["O -46.7 56.2 -42.6 46.7 -41 37.1 -42.6 27.9 -47.8 20.5 -51.6 25.4 -51.3 37.4 -48.8 48.3"]},
+    {
+     "ink": "ground",
+     "d": ["M -45.9 52.4 L -47.2 36.1", "M -44.2 45.6 L -46.7 29.3", "M -48 42.9 L -49.4 26.5", "M -42.6 38.8 L -45.9 24.4"],
+     "nib": {"broad": 0.8, "ends": [0.2, 0.2]}
+    },
+    {"ink": "black", "d": ["M -38.8 45.6 S -36.9 40.1 -38.2 32 -42.6 23.8 -45.9 19.5", "M -33.1 29.8 S -35.2 24.4 -40.4 19.5"], "nib": {"broad": 0.6, "ends": [0.3, 0.3]}},
+    {
+     "ink": "black",
+     "d": [
+      "M 49.9 40.1 S 45.3 34.7 42.6 26.5 44.2 17 48.3 8",
+      "M 51.8 39.3 S 47.2 32 45.6 24.4 46.4 16.2 49.1 10.2",
+      "M 53.7 37.4 S 49.9 29.3 48.6 21.1 49.4 12.9",
+      "M 55.4 32 S 52.4 25.4 51.3 18.4 51.3 12.9",
+      "M 55.4 23.8 S 54 18.4 53.2 14.3",
+      "M 43.7 29.3 L 47.5 30.3",
+      "M 43.1 24.4 L 48.6 26",
+      "M 43.9 19.5 L 49.9 21.4",
+      "M 45.3 14.6 L 51.3 16.7"
+     ],
+     "nib": {"broad": 1.3, "ends": [0.3, 0.3]}
+    },
+    {"ink": "black", "fill": ["M -40.4 -11.8 S -35.2 -7.8 -27.1 -6.7 -19.5 -9.7 -15.9 -17.3 -19.5 -15.1 -23.3 -13.2 L -23.3 -13.2 S -30.3 -11.8 -35 -15.1 -40.4 -11.8 Z"]},
+    {"ink": "black", "d": ["A -26.5 -16.7 7.2 7.2 0 360 Z"], "nib": {"broad": 1.7}},
+    {"ink": "black", "fill": ["A -26.8 -16.5 4.5 4.5 0 360 Z"]},
+    {"ink": "ground", "fill": ["A -25.7 -13.7 1.5 1.5 0 360 Z"]},
+    {"ink": "black", "fill": ["M 32.5 -18.6 S 27.3 -12.4 20 -10.7 11.3 -14 7.5 -20.8 11.6 -18.6 15.4 -16.2 L 15.4 -16.2 S 21.9 -13.7 28.2 -16.5 32.5 -18.6 Z"]},
+    {"ink": "black", "d": ["A 18.9 -21.6 7.2 6.8 0 360 Z"], "nib": {"broad": 1.7}},
+    {"ink": "black", "fill": ["A 18.9 -21.6 4.5 4.5 0 360 Z", "M 12.9 -22.4 S 8.6 -25.2 4.5 -27.9 8 -28.4 13.2 -26.3 Z"]},
+    {"ink": "ground", "fill": ["A 20.3 -18.9 1.5 1.5 0 360 Z"]},
+    {"ink": "black", "d": ["M -35.8 -5.6 S -27.6 -2.3 -19.5 -4.8", "M 13.2 -9.7 S 22.7 -6.9 31.2 -12.9"], "nib": {"broad": 0.6, "ends": [0.2, 0.2]}},
+    {"ink": "black", "fill": ["M -16.5 -38.2 S -7.8 -36.6 1.8 -38.5 -1.5 -42.6 -5.3 -45.9 -9.7 -46.9 -12.9 -45 -16.5 -38.2 Z"]},
+    {"ink": "ground", "d": ["M -11.3 -40.1 L -9.1 -43.7", "M -2.6 -39.9 L -4.8 -42.9"], "nib": {"broad": 0.9, "ends": [0.3, 0.3]}},
+    {"ink": "black", "d": ["M -8.8 -46.1 L -9.1 -51.8"], "nib": {"broad": 1.6}},
+    {
+     "ink": "black",
+     "fill": [
+      "M -43.7 -42 S -37.7 -49.4 -26 -54 -16.7 -53.5 -9.1 -52.1 -0.4 -54 6.7 -54.6 15.9 -51.8 24.1 -50.5 L 24.1 -50.5 S 15.9 -53.7 10.5 -55.1 2.3 -59.5 -8 -61.6 -19.5 -60 -26.3 -55.6 -37.1 -50.5 -43.7 -42 Z"
+     ]
+    },
+    {
+     "ink": "ground",
+     "fill": [
+      "M -21.6 -55.4 S -14 -54.6 -9.1 -53.7 -1.8 -54.8 3.9 -55.4 -1 -57.8 -8 -58.4 -16.7 -57.6 -21.6 -55.4 Z",
+      "M -16.7 -59.2 S -8.6 -60.5 0.4 -58.6 L 0.4 -58.6 S -7.2 -59.5 -16.7 -59.2 Z"
+     ]
+    },
+    {
+     "ink": "black",
+     "d": ["M -16.7 -54.8 L -16.2 -57.3", "M -12.4 -54.3 L -12.1 -57.8", "M -8 -54 L -7.9 -58.1", "M -3.7 -54.6 L -3.9 -57.8", "M 0.1 -54.8 L -0.4 -57"],
+     "nib": {"broad": 0.6}
+    },
+    {"ink": "black", "d": ["M 22.7 -50.5 S 33.6 -51.3 47.2 -55.9", "M -43.7 -42 S -45 -40.1 -45.9 -38"], "nib": {"broad": 1.2, "ends": [1, 0.3]}},
+    {
+     "ink": "black",
+     "d": [
+      "M -75.8 -22.7 S -52.1 -22.4 -26.3 -31.4",
+      "M -77.4 -31.4 S -49.4 -29.8 -24.4 -36.3",
+      "M -67.1 -40.4 S -49.4 -36.1 -30.1 -39",
+      "M -61.9 -45 S -46.7 -42 -30.1 -43.1",
+      "M 60.5 -31.7 S 36.3 -31.2 14.3 -39",
+      "M 61.4 -39.9 S 40.4 -38.8 15.6 -43.1",
+      "M 56.5 -47.8 S 40.4 -45.6 18.4 -47.2"
+     ],
+     "nib": {"broad": 1.0, "ends": [0.25, 1]}
+    },
+    {
+     "ink": "black",
+     "d": [
+      "M -38.5 -44.5 L -19.5 -43.7",
+      "M -33.1 -47.8 L -16.7 -46.9",
+      "M -27.6 -40.1 L -18.1 -40.7",
+      "M -24.9 -50.5 L -12.7 -49.7",
+      "M 1 -44.2 L 15.9 -44.5",
+      "M -0.4 -47.8 L 15.9 -48.3",
+      "M 2.3 -41 L 14.6 -41.5",
+      "M -3.1 -50.5 L 9.1 -50.7"
+     ],
+     "nib": {"broad": 0.75},
+     "fur": [3.4, 1.15, -80]
+    },
+    {
+     "ink": "black",
+     "d": [
+      "M -8 32 L -7.2 26.3",
+      "M 9.1 35.5 L 5.9 27.1",
+      "M 1.8 23 L 0.7 12.9",
+      "M -2 29.3 L -1.5 24.9",
+      "M -10.5 17 L -9.7 15.1",
+      "M -5.6 2.6 L -4.2 -2",
+      "M -4.8 -15.1 L -9.1 -20",
+      "M 24.6 15.1 L 26.8 11.3",
+      "M -39.3 6.1 L -38.5 4.2",
+      "M -29 0.1 L -24.9 -1",
+      "M -61.4 -2 L -55.9 -4.2",
+      "M -63.3 -14 L -60 -15.1"
+     ],
+     "nib": {"broad": 1.05, "ends": [0.3, 0.3]}
+    }
+   ]
+  },
+  "soldier": {
+   "size": 100,
+   "parts": [
+    {
+     "ink": "black",
+     "fill": [
+      "M -50.4 19.7 L 55.2 19.7 L 55.2 14.4 L -50.4 14.4 Z",
+      "M -50.4 9 L 55.2 9 L 55.2 4.2 L -50.4 4.2 Z",
+      "M -50.4 -6.3 L 55.2 -6.3 L 55.2 -9.7 L -50.4 -9.7 Z",
+      "M -50.4 -11.5 L 55.2 -11.5 L 55.2 -15.3 L -50.4 -15.3 Z",
+      "M -50.4 -17.1 L 55.2 -17.1 L 55.2 -20.7 L -50.4 -20.7 Z",
+      "M -53.1 21.4 L -49.1 21.4 L -47.7 -24.4 L -51.6 -24.4 Z",
+      "M 53.1 21.7 L 57.2 21.7 L 57.4 -22.8 L 53.3 -22.8 Z",
+      "A -52.6 21.9 3.1 3.1 0 360 Z",
+      "A 55.3 21.9 3 3 0 360 Z",
+      "A -50.9 1.2 3.6 3.6 0 360 Z",
+      "A 55.5 1.2 3.4 3.4 0 360 Z"
+     ]
+    },
+    {
+     "ink": "black",
+     "d": [
+      "M -49.9 -21.9 S -54.5 -27.8 -54.2 -33.4 -50.3 -39.6 -46.9 -45.7 -47.9 -50.3 -50.8 -51.3",
+      "M 56.2 -21.1 S 62.1 -27.5 61.6 -33.4 58.2 -39.6 56.4 -45.8 57.6 -49.1 60.1 -49.6"
+     ],
+     "nib": {"broad": 3.9, "ends": [1, 0.8]}
+    },
+    {
+     "ink": "black",
+     "d": ["M -43.6 -23.6 L -42.8 -45.3", "M 51.1 -22.1 L 52.1 -43.6", "M -42.4 -24.4 S -41.6 -21.7 -37.4 -21.1", "M 50.1 -23.6 S 48.4 -21.6 44.1 -20.9"],
+     "nib": {"broad": 2.6, "blunt": true}
+    },
+    {
+     "ink": "black",
+     "fill": [
+      "M -12.2 56.5 S -10.2 59.6 -5.4 61.3 1.9 62.5 L 3.7 61.8 S 4.4 59.6 3.6 54.8 L 5.3 49.6 L 4.4 47.2 S 4.4 44.3 5.3 42.4 8.5 40.1 13.6 39 17.1 36.7 18.5 32.4 18.8 26.5 19.7 19.7 20 11.2 19.4 4.4 L 26.7 -4.6 S 27.2 -11.7 24.8 -20.7 22.2 -27.8 20.5 -37.2 L 18.3 -40.6 S 19.5 -46.5 22.6 -50.9 25.3 -55.5 24.4 -59.1 20.4 -60.3 16.6 -58.4 13.1 -54.5 10.7 -50.9 10.5 -44.8 11.5 -40.6 L 9.7 -38.2 S 10.2 -29.5 10.4 -20.7 L -6.3 -20.7 S -5.9 -29.5 -4.8 -36.8 -3.1 -42.3 -3.6 -47.4 L -7.1 -49.6 S -11.9 -52.8 -16.6 -55 -20.4 -54.2 -20.7 -52 -17.8 -49.1 -14.3 -44.7 -12.7 -40.7 L -15.1 -38.2 S -16.6 -32.6 -20.4 -22.6 -22.8 -13.4 -24.1 -5.8 L -16.1 1.7 L -21.2 7.6 S -20.9 18 -18 26.5 -16.3 33.1 -14.3 35.1 -10 38 -5.4 39.7 L -5.1 43.1 S -6.8 46.3 -8.1 50.1 L -10 53.5 Z"
+     ]
+    },
+    {"ink": "black", "d": ["M -0.7 -19.4 L 4.1 -54.7"], "nib": {"broad": 2.4, "blunt": true}},
+    {
+     "ink": "ground",
+     "fill": [
+      "M -6.8 47.5 S -5.4 48.9 -3.6 48.4 -1.9 47.2 L -2.2 45.8 S -4.2 46.2 -5.9 45.2 Z",
+      "M -1.2 50.1 S 0.8 51.1 2.5 50.1 2.9 46.9 2.4 44.3 0.5 42.4 -1.5 42.1 L -0.5 44.3 S 0.7 46 0.2 47.7 Z",
+      "M -4.6 43.8 S -2.9 44.3 -1.2 43.6 -1.9 42.4 -3.9 42.4 Z"
+     ]
+    },
+    {
+     "ink": "ground",
+     "fill": [
+      "M -4.1 11.5 S -2.4 15.3 0.5 17.3 5.1 17.7 8.1 15.3 8.5 12.9 L 7 11.2 S 6.5 12.9 4.2 13.8 1.7 13.9 0.7 12.9 -0.2 10.7 0 8.5 L -1.9 9.3 S -2.7 10.4 -4.1 11.5 Z",
+      "M 1.2 12.4 S 3.6 13.2 5.8 12.4 6.5 10.4 4.2 9 1.5 8.1 0.8 8.7 Z"
+     ]
+    },
+    {"ink": "black", "d": ["M 2.5 15.6 S 5.1 15.6 7.3 14.3", "M 2.2 13.8 S 4.8 14.3 6.8 12.9"], "nib": {"broad": 0.7, "ends": [0.4, 0.4]}},
+    {"ink": "ground", "d": ["M -2 8.5 S -1.2 -0.7 -0.3 -13.2", "M -7.3 -16.1 L -1 -16.1", "M 1.4 -15.8 L 9.5 -15.8"], "nib": {"broad": 0.8}},
+    {
+     "ink": "ground",
+     "d": ["M -17.3 26.5 L -15.8 27.3", "M -17.8 24.6 L -16.1 25.5", "M -18.3 22.6 L -16.6 23.4", "M 3.9 30.9 L 7.8 30.9", "M 0.8 36.7 L 1 21.4"],
+     "nib": {"broad": 0.75}
+    },
+    {"ink": "ground", "fill": ["A -9.2 9.8 1 1.2 0 360 Z"]}
+   ]
+  },
+  "sa": {
+   "size": 100,
+   "parts": [
+    {"ink": "gold", "d": ["M -23.4 21.1 A 0.2 21.1 23.7 23.7 180 0 L 23.9 -21.1 A 0.2 -21.1 23.7 23.7 0 -180 Z"], "nib": {"broad": 3.3}, "tol": 0.0008},
+    {
+     "ink": "gold",
+     "d": [
+      "M 6.9 18.5 S 10.2 20.5 10.5 25.3 6.7 30.6 0.1 31.6 -7.3 29.4 -9.2 24.2 -7 17.6 0.9 12.3 10.2 6.6 15.7 -0.4 16.8 -6.5 14.1 -12.7 7.6 -17.9 -0.1 -20.1 -7.7 -18.5 -14.1 -13.4 -17 -6.9 -16.1 -1.3 -11.2 3.5",
+      "M -15.5 -35.4 L 0 -0.1 L 15.9 -37.2"
+     ],
+     "nib": {"broad": 3.3},
+     "tol": 0.0008
+    }
+   ]
+  },
+  "suit": {
+   "size": 100,
+   "parts": [
+    {
+     "ink": "black",
+     "d": [
+      "M 1.6 42.7 S 3.4 41.8 3 39.7 1.2 39.2 0.8 36.7 0.6 33.4",
+      "M -3.2 32.4 S -7.8 30.1 -10.8 27.1 -12.6 23.1 -12.9 18.5 -11.4 11.4",
+      "M 1 33.1 S 4.5 30.7 6.5 28 7.5 22.4 7.1 15.9 5.3 10.7",
+      "M -3.2 32.4 S -1.8 30.7 -1.2 28.2 L -0.5 25.6 S 0.3 28.9 1 33.1",
+      "M -4.4 31.5 S -5.6 28.2 -4.7 25 -1.9 19.8 -1.3 14.6 -1.8 9.7",
+      "M 2.5 32 S 3.6 28.9 3 25 0.5 19.8 -1.2 14.6",
+      "M -11.4 11.4 S -7.1 9.7 -1.8 9.7",
+      "M 5.3 10.7 S 2.6 9.3 -1.6 9.3",
+      "M -9.1 25.6 S -7.8 19.8 -8.6 14.6 -9.1 10.7",
+      "M 3.6 25.6 S 2.6 19.8 3.1 14.6 3.6 10.2",
+      "M -10.4 9.7 S -9.1 6.8 -10.8 2.9 -12.9 -2.3 -13.2 -8.8 -12.6 -15.3 -11.3 -21.1 -10 -25.8",
+      "M -3.1 8.1 S -2.5 4.2 -4.2 -2.3 -4.7 -8.8 -3.8 -14 -4.5 -19.8 -6.1 -25.9",
+      "M 4.3 9.7 S 3.6 6.8 4.9 1.6 6.2 -4.9 6.9 -9.4 6.5 -14.6 4.5 -19.8 3 -26.3",
+      "M -2.5 8.1 S -1.3 0.3 1.9 -6.2 1 -12.7 -0.6 -19.2 -1.7 -27.6",
+      "M -10 -25.8 S -8.1 -26.7 -6.1 -25.9",
+      "M -1.7 -27.6 S 1 -28 3 -26.3"
+     ],
+     "nib": {"broad": 0.62, "ends": [0.5, 0.4]},
+     "tol": 0.0006
+    },
+    {"ink": "black", "d": ["M -1.3 27.7 S -0.3 22.4 -1 17.2 -1.6 13.3"], "nib": {"broad": 1.6, "ends": [0.7, 0.3]}},
+    {"ink": "black", "d": ["M 0 10.7 L 0.3 9.7", "M -7.8 19.8 L -6.5 19.4", "M 1.9 19.8 L 3.4 20.2"], "nib": {"broad": 0.9}},
+    {
+     "ink": "black",
+     "d": ["M -9.6 -26.7 S -9.1 -28.6 -7.3 -29 -4.9 -28.2 -5.6 -26.7", "M -1.7 -28.2 S -4.2 -31.9 -3.9 -33.1 0 -33.2 3 -31.9 5.6 -31.2 6.5 -30.5 4.5 -28.9 3 -27.2"],
+     "nib": {"broad": 0.8, "ends": [0.5, 0.5]}
+    }
+   ]
+  },
+  "striding figure": {
+   "size": 100,
+   "parts": [
+    {"ink": "gold", "d": ["M -28.9 50 L 29 50 L 29 -50 L -28.9 -50 Z"], "nib": {"broad": 1.5}},
+    {"ink": "gold", "d": ["M -22.5 29.6 A -8.7 29.6 13.8 15.8 180 40"], "nib": {"broad": 2.0, "ends": [1, 0.3]}},
+    {"ink": "gold", "fill": ["A -6.2 31 3.9 4.1 0 360 Z", "A -6.4 44.5 2.3 1.5 0 360 Z"]},
+    {"ink": "gold", "d": ["M -7.4 43.2 L -6.9 34.6", "M -22.5 29.1 S -16.8 31.2 -9.6 31", "M -3.1 32.8 S 1.2 34.1 4.8 33.9"], "nib": {"broad": 1.2}},
+    {
+     "ink": "gold",
+     "fill": [
+      "M -23.2 26.2 S -22.3 28.3 -19.5 28.5 -15 25.1 -6 23 2.2 24.8 6.5 29.6 L 9.8 36.1 S 11.9 36.8 13.4 35.3 L 9.2 26.2 L 12.6 18.7 L 17.5 24.8 L 20.5 39.5 L 24.5 40.5 L 24.5 18.3 L 17.8 17.9 L 13.2 7.2 S 11.6 7.2 11 8.8 L 4.8 18.8 S 2.6 14.5 1.9 8.3 L -11.6 8.3 S -12.3 15.4 -15.3 19 L -16.1 16 L -22.9 15.8 L -22.2 19.7 S -23.6 23.5 -23.2 26.2 Z"
+     ]
+    },
+    {
+     "ink": "gold",
+     "d": ["M -11.7 7.9 S -13.5 -2.5 -13.7 -13.6", "M 1.3 7.9 S 2.6 -2.5 4.8 -14.2", "M -13.7 -14 L 4.8 -14", "M 2.8 -4.3 S -2.4 -9.7 -5.5 -12.9"],
+     "nib": {"broad": 1.8}
+    },
+    {
+     "ink": "gold",
+     "fill": [
+      "M -14.4 -14.5 L -6 -14.5 S -8.2 -24 -9.4 -34.8 -10.3 -45.2 L -3.3 -48.3 L -3.3 -50.6 L -15.9 -50.6 S -17 -36.6 -16.2 -27.6 -14.4 -14.5 Z",
+      "M -2.6 -14.5 L 5.7 -14.5 S 6.9 -25.8 10 -36.6 12.8 -45.2 L 20.9 -48.4 L 20.9 -50.6 L 9.2 -50.6 S 5.7 -37.5 2.2 -27.6 -2.6 -14.5 Z"
+     ]
+    }
+   ]
+  },
+  "marchpane": {
+   "size": 100,
+   "parts": [
+    {"ink": "#D9A01E", "fill": ["M -49 31.7 L 49 31.7 L 49 -38.8 L -49 -38.8 Z"]},
+    {
+     "ink": "#3A1A0C",
+     "d": [
+      "M -47.7 29 L -46.5 27.9",
+      "M -40.4 28.3 L -38.9 27.3",
+      "M -10.2 27.2 L -8.4 26.2",
+      "M -2.8 28 L -1.3 27.5",
+      "M 3.7 29.6 L 5 28.8",
+      "M 9.3 27.8 L 10.6 26.8",
+      "M 18.3 27 L 19.3 26.3",
+      "M 27 27.9 L 27.8 26.3",
+      "M 30.6 30.2 L 32.1 29.3",
+      "M 37.5 28.1 L 38.1 27.1",
+      "M 48.1 29.2 L 48.7 27.6",
+      "M -45.7 22.8 L -44.7 21.5",
+      "M -42.1 23.7 L -40.7 22.9",
+      "M -3.3 21.1 L -2.2 20.4",
+      "M 1.2 23.7 L 2.9 23.2",
+      "M 12.2 24.4 L 13.4 22.6",
+      "M 18.8 23.9 L 19.7 22.8",
+      "M 23.2 24.6 L 24.6 23.1",
+      "M 30.3 23.7 L 31.2 22.9",
+      "M 39.1 21.5 L 39.9 20.7",
+      "M 44.2 24 L 45.4 22.3",
+      "M -47.2 17.5 L -45.8 16.7",
+      "M -2.9 14.9 L -2.4 13.7",
+      "M 2.9 17.8 L 4.1 17",
+      "M 9.1 17.9 L 9.5 16.5",
+      "M 17.5 16 L 18.8 14.9",
+      "M 24.5 15.9 L 26.2 15.3",
+      "M 32.6 15.2 L 33.9 14.2",
+      "M 40.3 14.9 L 41.7 14.5",
+      "M 44.8 15.3 L 46 14.3",
+      "M -48.1 10.1 L -47.2 8.6",
+      "M -40.9 10.1 L -40.1 9.1",
+      "M -2.4 8.5 L -1.3 7.1",
+      "M 4.2 8.2 L 5.4 6.9",
+      "M 11.5 9.6 L 13 8.7",
+      "M 30.5 11.9 L 31.1 10.1",
+      "M 41.7 8.6 L 42.1 7.3",
+      "M 45.2 9.3 L 45.8 8.2",
+      "M -45.3 4.2 L -43.8 3.4",
+      "M -41.2 4.6 L -40.1 4.1",
+      "M -34.1 2.9 L -33.2 1.2",
+      "M -19.9 1.7 L -18.9 1",
+      "M -11.5 4.6 L -10.7 3.3",
+      "M -6.5 4.3 L -4.5 3.6",
+      "M 2.9 2.2 L 3.9 1",
+      "M 11 2.9 L 13 2.2",
+      "M 30.3 4.7 L 31.8 4.2",
+      "M 41 3.6 L 41.4 2.4",
+      "M 48.7 4.7 L 49.2 3.4",
+      "M -46.3 -3.3 L -45.9 -4.9",
+      "M -38.1 -1.2 L -37.5 -2.7",
+      "M -32.7 -4.9 L -31.2 -6",
+      "M -25.3 -2.6 L -23.8 -3.2",
+      "M -19.2 -3.7 L -18.2 -4.5",
+      "M -10.2 -4.7 L -9.3 -5.8",
+      "M -4.9 -4.8 L -3.5 -6",
+      "M 1.7 -4.2 L 2.2 -5.5",
+      "M 34 -2.5 L 34.4 -4",
+      "M 40.9 -1.8 L 41.4 -3.3",
+      "M 44 -2.2 L 45.4 -2.8",
+      "M -44.7 -11.2 L -44.2 -12.6",
+      "M -38.6 -10 L -37.7 -12",
+      "M -31.2 -10.7 L -30.1 -11.5",
+      "M -25.6 -8.7 L -24.9 -9.8",
+      "M -19.6 -10.8 L -18.5 -11.2",
+      "M -13.7 -7.9 L -11.9 -8.5",
+      "M -4.9 -8 L -3.8 -9.1",
+      "M 1 -8 L 2.3 -8.8",
+      "M 30.4 -8.2 L 32.1 -9.5",
+      "M 41.2 -7.9 L 42.3 -9.5",
+      "M 48.3 -10.6 L 49.1 -11.5",
+      "M -47.9 -17.2 L -47.1 -19.1",
+      "M -40.4 -16.9 L -39.6 -18.3",
+      "M -33.2 -15.9 L -32.4 -16.7",
+      "M -27.6 -17.9 L -26.4 -18.9",
+      "M -17.8 -15.9 L -16.9 -17.3",
+      "M -13.3 -14.4 L -12 -15.1",
+      "M 40.5 -17.3 L 42.1 -18.1",
+      "M 45.6 -14.7 L 47.4 -15.6",
+      "M -46.8 -22.9 L -45.2 -23.6",
+      "M -38.5 -21.2 L -36.7 -22.2",
+      "M -33.4 -21.9 L -32.8 -23.7",
+      "M -26.3 -21.9 L -25.3 -22.6",
+      "M 45.3 -22 L 47.1 -23.2"
+     ],
+     "nib": {"broad": 1.15, "ends": [0.5, 0.5]}
+    },
+    {"ink": "#D8DAD2", "fill": ["A -24 20.4 15.8 6.2 0 360 Z"]},
+    {
+     "ink": "black",
+     "fill": [
+      "M -29.8 15.3 S -31.7 17 -33.9 18.9 -33 21 -31.1 20.2 -28.4 17.9 -26.7 16.3 -25.6 17.6 -24.7 20.2 -24 22.4 -22.4 21.5 -22.1 18.9 -21.5 16.9 L -19.8 17.9 S -20.6 20.2 -18.9 21.9 -16.9 23.4 -15.4 22.8 -15.1 20.2 -13.4 18.4 -14 15.7 -16.1 14.3 L -15.1 12.5 L -17.1 12.5 S -18.9 10.7 -20.2 8.7 -22.1 4.2 -25.1 2.9 -28.5 4.8 -30.1 8.7 -30.2 12.5 -29.8 15.3 Z"
+     ]
+    },
+    {
+     "ink": "black",
+     "d": ["M -29.7 12.5 S -33 10.7 -35.8 9.9 -38.4 11.5", "M -17.6 13 S -15.6 9.3 -14 6.3 -11.6 4", "M -27.9 4.8 S -28.4 2.2 -30.1 0.8", "M -23.3 4 S -22.1 1.9 -20.2 1.1"],
+     "nib": {"broad": 2.0, "ends": [1, 0.35]}
+    },
+    {
+     "ink": "#D8DAD2",
+     "d": ["M -31.1 19.2 S -28.4 16.9 -26.5 15.3", "M -25.7 18.9 S -24.7 16.3 -23.3 15.1", "M -20.4 17.2 S -19.4 15.7 -18.3 14.8", "M -16.6 21 S -15.6 18.9 -14.4 17.9"],
+     "nib": {"broad": 1.15, "ends": [0.3, 0.3]}
+    },
+    {"ink": "black", "fill": ["M -49 -34.3 L -33 -27.5 L -3.5 -15.4 L 12.5 -10.6 L 30.4 -10.6 L 49 -36.3 L 49 -38.8 L -49 -38.8 Z"]},
+    {
+     "ink": "#D8DAD2",
+     "fill": [
+      "M -40.6 -10.6 L -24.2 -10.6 L -29 -12.9 L -47.1 -12.9 Z",
+      "M -9.2 -10.6 L 4.7 -10.6 L 2.8 -12.9 L -12.4 -12.9 Z",
+      "M 18 -10.6 L 30.7 -10.6 L 31.3 -12.9 L 17.4 -12.9 Z",
+      "M -67.7 -12.9 L -47.1 -12.9 L -55.6 -16 L -78.8 -16 Z",
+      "M -29 -12.9 L -12.4 -12.9 L -16.9 -16 L -35.4 -16 Z",
+      "M 2.8 -12.9 L 17.4 -12.9 L 16.5 -16 L 0.2 -16 Z",
+      "M 31.3 -12.9 L 45.3 -12.9 L 47.9 -16 L 32.2 -16 Z",
+      "M -55.6 -16 L -35.4 -16 L -44.2 -20.2 L -67.5 -20.2 Z",
+      "M -16.9 -16 L 0.2 -16 L -3.3 -20.2 L -22.9 -20.2 Z",
+      "M 16.5 -16 L 32.2 -16 L 33.5 -20.2 L 15.4 -20.2 Z",
+      "M -94 -20.2 L -67.5 -20.2 L -83.7 -26 L -114.9 -26 Z",
+      "M -44.2 -20.2 L -22.9 -20.2 L -31.2 -26 L -56.2 -26 Z",
+      "M -3.3 -20.2 L 15.4 -20.2 L 13.9 -26 L -8.1 -26 Z",
+      "M 33.5 -20.2 L 51.4 -20.2 L 56.2 -26 L 35.1 -26 Z",
+      "M -83.7 -26 L -56.2 -26 L -68.3 -31.7 L -99.8 -31.7 Z",
+      "M -31.2 -26 L -8.1 -26 L -13 -31.7 L -39.6 -31.7 Z",
+      "M 13.9 -26 L 35.1 -26 L 36.7 -31.7 L 12.4 -31.7 Z",
+      "M -135.8 -31.7 L -99.8 -31.7 L -119.6 -38.8 L -161.2 -38.8 Z",
+      "M -68.3 -31.7 L -39.6 -31.7 L -49.7 -38.8 L -83 -38.8 Z",
+      "M -13 -31.7 L 12.4 -31.7 L 10.6 -38.8 L -18.9 -38.8 Z",
+      "M 36.7 -31.7 L 61.1 -31.7 L 67 -38.8 L 38.8 -38.8 Z"
+     ],
+     "in": ["M -49 -34.3 L -33 -27.5 L -3.5 -15.4 L 12.5 -10.6 L 30.4 -10.6 L 49 -36.3 L 49 -38.8 L -49 -38.8 Z"]
+    },
+    {
+     "ink": "black",
+     "fill": [
+      "M 15.7 -17 S 17.6 -8 19.6 -4.2 17 -1 17.6 3.5 20.2 6.7 24 7 27.5 4.2 27.9 -1 27.6 -6.7 L 30.4 -10.6 S 27 -15.7 25.3 -22.1 24.7 -29.8 L 9.3 -31.7 S 10.6 -23.4 15.7 -17 Z"
+     ]
+    },
+    {
+     "ink": "#D8DAD2",
+     "fill": [
+      "M 16.3 -0.1 S 18.3 -1 19 0.1 L 20.1 -0.7 L 19.4 -2.1 L 22.1 -6.2 L 20.8 -7.2 S 18 -5.1 17.4 -2.9 Z",
+      "M 7.4 -8 S 9.9 -5.4 14.4 -8.1 L 15.7 -11.2 S 12.5 -13.9 8.3 -13.1 6.1 -10.6 7.4 -8 Z",
+      "M 9.3 -30.4 S 17 -31.1 24 -28.4 L 25.1 -29.3 L 24.4 -31 S 17 -31.7 9.9 -31.2 Z"
+     ]
+    },
+    {"ink": "#7A1512", "fill": ["M 15.1 -22.8 S 18.9 -20.8 24 -22.1 L 24 -27.9 S 17.6 -29.8 11.9 -29.2 S 12.5 -25.3 15.1 -22.8 Z"]},
+    {"ink": "#D8DAD2", "d": ["M 7.8 -26.6 S 9.3 -24 11.9 -23 15.7 -22.5"], "nib": {"broad": 1.8, "ends": [0.4, 0.8]}}
+   ]
+  },
+  "flourish": {
+   "size": 100,
+   "parts": [
+    {
+     "ink": "white",
+     "d": [
+      "M -10.3 -6.8 S -10.4 -0.5 -9.4 5.8 -6.1 11.4 -1.7 14.4 2.6 14.9 4.8 12.3 4.5 7.7 2.4 5.1 1.2 7.1 3.1 11.1 8.7 14.3 14.6 13.7 18.5 9.6 18 4.3 14 0.7 6.8 0.3 -1.3 3.9 -8.7 9 -15.6 10.8 -20.2 10.3 -23.1 7.1 -23 3.3 -20 0.6 -16.3 1.4 -14.3 4 -15 6.2"
+     ],
+     "nib": {"broad": 1.1},
+     "tol": 0.0007
+    }
+   ]
+  },
+  "gb": {
+   "size": 100,
+   "parts": [
+    {
+     "ink": "bronze",
+     "d": [
+      ["M 4 4.6 S 7.4 5 10.4 2.7 11.6 -0.6 10.7 -4.1 7.8 -6.9 5.6 -8.4", {"broad": 2.6}],
+      ["M 5.4 -8.6 S 9.7 -8.7 12.7 -11.5 13.8 -15.6 13.1 -19.8 10.6 -23.3 5.4 -23.9", {"broad": 2.7}],
+      ["M 3.4 -8.7 L 2.5 -24.2", {"broad": 2.6, "blunt": true}],
+      ["M -2.5 -13.2 S 0.6 -11.9 3.7 -8.9", {"broad": 2.0, "ends": [0.4, 1]}],
+      ["M -2 -24.7 S 2.2 -24.6 7.1 -24.1", {"broad": 1.5, "ends": [0.8, 1]}],
+      ["M 5.6 3.6 S 3.7 2.6 3.9 0.2 5.6 -2.5", {"broad": 1.2, "fine": 1.0}]
+     ],
+     "nib": {"broad": 2.6, "fine": 1.0, "angle": 4}
+    },
+    {
+     "ink": "bronze",
+     "d": [
+      ["M 2.3 14.6 S 1.9 17.8 1.4 20.7", {"broad": 1.3, "ends": [0.9, 1]}],
+      ["M 1.7 20.3 S -1.6 22.6 -5.2 22.7 -9.9 20 -13.9 15.3 -15.3 8.9 -14.3 2.1 -11 -4.1 -6.3 -7 -1.6 -6.7 1.4 -3.8", {"broad": 2.6}],
+      ["M 1.2 3.5 L 1.9 -4.2", {"broad": 2.9, "blunt": true}],
+      ["M -3.5 4.5 L 4.4 4.4", {"broad": 1.4, "ends": [0.7, 1]}]
+     ],
+     "nib": {"broad": 2.6, "fine": 1.0, "angle": 4}
+    }
+   ]
+  }
+ }
+}

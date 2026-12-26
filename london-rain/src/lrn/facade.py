@@ -1,5 +1,10 @@
-"""The storeys above the shops: white glazed brick, terracotta quoins, paired
-and triple sashes, spandrels, cornice, attic, chimneys, pipes and wires.
+"""The storeys above the shops: glazed brick, terracotta quoins, sashes in
+stone frames, spandrels, cornice, attic, dormers, gables, chimneys and pipes.
+
+The two blocks are different buildings and nothing lines up across the court:
+the north floors sit half a metre higher, only the north has gables, dormers
+and downpipes, only the south has red string bands and window bays that stand
+proud of the wall. Heights and widths follow the facade survey.
 """
 import math
 
@@ -8,41 +13,36 @@ from . import mats as M
 from .core import Mesh, R, S, T, bezier, coll, instance, rng
 from .shopfront import collar, mould
 
-# storeys: window sill line and head line above the paving (metres), measured
-# from two panoramas and the 2016 elevation, good to a few centimetres
-FLOORS = [
-    dict(sill=4.56, head=6.46),          # first floor
-    dict(sill=7.64, head=9.74),          # second
-    dict(sill=10.99, head=12.93),        # third, up to the main cornice
-]
-CORNICE = (13.23, 13.95)
-ATTIC = dict(sill=14.30, head=16.30)
-PARAPET = 16.95
-LIGHT_W, MULL, QUOIN = .66, .21, .25
-REVEAL = .17
-
-# window groups along each side in court x: (centre, lights). Filled from the
-# survey when available, otherwise by the observed rhythm.
-GROUPS = {'N': None, 'S': None}
+QUOIN, REVEAL = .23, .125
+STOREYS = {
+    'S': dict(floors=[dict(sill=4.31, head=6.46), dict(sill=7.64, head=9.74), dict(sill=10.91, head=12.93)], cornice=(13.25, 13.77), base=3.99, proud=.11, bands=(5.83, 9.10)),
+    'N': dict(floors=[dict(sill=5.09, head=6.99), dict(sill=8.21, head=10.21), dict(sill=11.39, head=13.45)], cornice=(13.70, 14.15), base=4.56, proud=.012, bands=()),
+}
+RIDGE = 20.0
 
 
-def group_width(n):
-    return n * LIGHT_W + (n - 1) * MULL
+def _group(no, off, lw, mulls):
+    b = L.BAY[no]
+    return dict(no=no, x=b['cx'] + off, lw=lw, mulls=mulls, n=len(mulls) + 1, w=lw * (len(mulls) + 1) + sum(mulls))
 
 
 def groups(side):
-    """Window groups of one side, east to west: [(court x, lights), ...]."""
-    if GROUPS[side]:
-        return GROUPS[side]
-    P = L.PIERS[side]; out = []
-    if side == 'S':
-        # (lights, offset from the shop centre towards the west)
-        rhythm = [(2, .25), (3, .45), (2, 0), (2, 0), (3, .45), (2, -.30), (2, 0), (2, 0), (3, .45), (3, 0), (3, 0), (2, -.1), (2, 0), (2, 0)]
-    else:
-        rhythm = [(2, 0)] * (len(P) - 1)
-    for i in range(len(P) - 1):
-        n, o = rhythm[i % len(rhythm)]
-        out.append((.5 * (P[i] + P[i + 1]) - o, n))
+    """Window groups of one side, east to west. `off` is measured from the
+    centre of the shop below; the four-light groups straddle a pier."""
+    if side == 'N':
+        wide = {22, 20, 14, 12, 6, 4}
+        return [_group(no, 0.0, .90 if no in wide else .77, [.19]) for no in range(2, 25, 2)]
+    two, three, four = (.75, [.19]), (.67, [.225, .225]), (.65, [.19, .56, .19])
+    rows = [(1, -.52, two), (3, .38, three), (5, .27, two), (7, -.38, two), (9, -.45, three), (11, .28, two), (13, -.54, two), (15, .02, two), (17, .05, two), (19, 1.64, two), (21, 2.76, four), (23, 1.67, four), (25, -.02, two), (27, -.16, two)]
+    return [_group(no, off, *k) for no, off, k in rows]
+
+
+def lights(g, sign=1):
+    """Left edges of the lights of a group, in the local frame of its wall."""
+    x = sign * g['x'] - g['w'] / 2; out = []
+    for i in range(g['n']):
+        out.append(x)
+        x += g['lw'] + (g['mulls'][::sign][i] if i < g['n'] - 1 else 0)
     return out
 
 
@@ -108,8 +108,8 @@ def back_mesh(w, h, kind, name, r):
 
 KINDS = ['venetian', 'venetian', 'blind', 'net', 'dark', 'dark', 'dark', 'net']
 # Christmas night: a handful of flats with someone in. (side, group index from the east, floor)
-LIT = {('S', 3, 1): 'lit warm', ('S', 8, 0): 'lit amber', ('S', 11, 2): 'lit warm', ('S', 6, 2): 'lit dim', ('N', 1, 2): 'lit warm', ('N', 5, 1): 'lit amber',
-       ('N', 9, 0): 'lit warm', ('N', 7, 2): 'lit dim', ('S', 1, 2): 'lit pale', ('N', 10, 2): 'lit pale', ('S', 12, 1): 'lit warm', ('N', 3, 3): 'lit dim', ('S', 9, 3): 'lit warm'}
+LIT = {('S', 1, 0): 'lit warm', ('S', 3, 1): 'lit warm', ('S', 8, 0): 'lit amber', ('S', 11, 2): 'lit warm', ('S', 6, 2): 'lit dim', ('N', 1, 2): 'lit warm', ('N', 5, 1): 'lit amber',
+       ('N', 9, 0): 'lit warm', ('N', 7, 2): 'lit dim', ('S', 1, 2): 'lit pale', ('N', 10, 2): 'lit pale', ('S', 12, 1): 'lit warm'}
 
 
 class Sashes:
@@ -130,152 +130,184 @@ class Sashes:
 # --------------------------------------------------------------------------
 def block(side):
     x0, x1 = L.N_BLOCK if side == 'N' else L.S_BLOCK
-    s = 1 if side == 'N' else -1
-    white = M.glazed_brick(); org = M.red_brick(); st = M.stone('Bath stone dressings', '#B79E74', '#6E5B3E', .6)
-    plum = M.red_brick('Plum brick band', a='#6E4636', b='#7C5240', c_='#573629', gloss=.35)
-    dark = M.paint('#2A2622', name='Gutter and cornice paint', rough=.4)
-    W = L.WALL; RV = REVEAL
-    G = groups(side)
-    b = Mesh(f'Upper facade {side}')
-    sash = Sashes()
-    # work in the local "facing the wall" frame so that x runs left to right
-    m = L.side_matrix(side, 0, W)
-    lx = (lambda x: x) if side == 'N' else (lambda x: -x)
-    gs = sorted([(lx(c), n, i) for i, (c, n) in enumerate(G)])
-    a0, a1 = sorted((lx(x0), lx(x1)))
-    levels = FLOORS + [dict(ATTIC, attic=True)]
-    zb = 4.40
-    edges = []
-    for c, n, i in gs:
-        w = group_width(n) / 2 + QUOIN
-        edges.append((c - w, c + w))
-    # piers between groups: white brick from the shop cornice to the main cornice
+    H = STOREYS[side]; FL, CO, PR = H['floors'], H['cornice'], H['proud']
+    white = M.glazed_brick('Glazed brick, north', base='#E0DAC8', bond='english') if side == 'N' else M.glazed_brick('Glazed brick, south', base='#D8CCA8', bond='flemish')
+    org = M.red_brick('Quoin brick, north', a='#A9826A', b='#B99A82', c_='#8F6C56') if side == 'N' else M.red_brick('Quoin brick, south', a='#B97C52', b='#C3946F', c_='#9C623F')
+    st = M.stone('Buff stone dressings', '#C3AC88', '#6E5B3E', .6); grey = M.stone('Sill stone', '#8F8574', '#4E4437', .62)
+    dark = M.stone('Main cornice stone', '#6B5A48', '#3A3027', .6); pale = M.stone('Cornice fillet', '#C9BDA4', '#8C7E66', .6); gut = M.iron('Gutter iron', col='#14161A', rough=.36)
+    b = Mesh(f'Upper facade {side}'); sash = Sashes(); sg = 1 if side == 'N' else -1
+    m = L.side_matrix(side, 0, L.WALL)                              # facing the wall: x runs left to right
+    a0, a1 = sorted((sg * x0, sg * x1))
+    G = sorted(groups(side), key=lambda g: sg * g['x'])
+    span = lambda g: (sg * g['x'] - g['w'] / 2 - QUOIN, sg * g['x'] + g['w'] / 2 + QUOIN)
+    edges = [span(g) for g in G]; order = {g['no']: i for i, g in enumerate(groups(side))}
+    zb = H['base']
     cuts = [a0] + [q for e in edges for q in e] + [a1]
-    for k in range(0, len(cuts), 2):
+    for k in range(0, len(cuts), 2):                                 # glazed-brick piers
         p, q = cuts[k], cuts[k + 1]
         if q - p < .02: continue
-        for za, zb_ in ((zb, CORNICE[0]), (CORNICE[1], PARAPET - .28)):
-            b.quad((p, 0, za), (q, 0, za), (q, 0, zb_), (p, 0, zb_), white, m)
-        for f in FLOORS[:2]:                                    # plum band at meeting-rail height
-            zc = f['sill'] + (f['head'] - f['sill']) * .56
-            b.box(p, q, -.004, .02, zc, zc + .15, plum, m)
-    for (c, n, gi), (e0, e1) in zip(gs, edges):
-        gw = group_width(n)
-        for fi, fl in enumerate(levels):
-            sill, head = fl['sill'], fl['head']; h = head - sill
-            attic = fl.get('attic')
-            top = levels[fi + 1]['sill'] if fi + 1 < len(levels) else PARAPET - .28
-            if fi == 2: top = CORNICE[0]
-            low = zb if fi == 0 else (CORNICE[1] if attic else sill - .12)
-            # quoins
-            for qa, qb in ((e0, e0 + QUOIN), (e1 - QUOIN, e1)):
-                b.box(qa, qb, -.012, RV, low if fi == 0 or attic else sill - .0, head + .02, org, m)
-            # moulded sill
-            ps = [(-.012, sill - .13), (-.05, sill - .115), (-.05, sill - .085), (-.085, sill - .06), (-.105, sill - .05), (-.105, sill - .018), (-.02, sill + .004)]
-            mould(b, ps, e0 - .05, e1 + .05, st, m, back=RV)
-            if fi == 0:
-                b.box(e0, e1, -.010, .05, zb, sill - .13, org, m)
-            # mullions, head
-            xx = c - gw / 2
-            for k in range(n - 1):
-                xm = xx + (k + 1) * LIGHT_W + k * MULL
-                b.bevel_box(xm, xm + MULL, -.010, RV + .02, sill, head, st, .018, m)
-            b.bevel_box(e0 + QUOIN - .001, e1 - QUOIN + .001, -.014, RV + .02, head, head + .17, st, .012, m)
-            b.box(e0, e0 + QUOIN, -.012, RV, head + .0, head + .17, org, m); b.box(e1 - QUOIN, e1, -.012, RV, head, head + .17, org, m)
-            # reveals
-            for k in range(n):
-                xa = xx + k * (LIGHT_W + MULL)
-                b.box(xa - .012, xa + .012, .0, RV, sill, head, st, m); b.box(xa + LIGHT_W - .012, xa + LIGHT_W + .012, .0, RV, sill, head, st, m)
+        b.quad((p, 0, zb), (q, 0, zb), (q, 0, CO[0]), (p, 0, CO[0]), white, m)
+        for z in H['bands']: b.box(p, q, -.004, .02, z, z + .151, org, m)
+    q0 = m @ T(0, -PR, 0); back = PR + REVEAL + .02
+    for g, (e0, e1) in zip(G, edges):
+        gi = order[g['no']]; xs = lights(g, sg)
+        for fi, fl in enumerate(FL):
+            sill, head = fl['sill'], fl['head']; top = CO[0] if fi == 2 else FL[fi + 1]['sill']
+            low = zb if fi == 0 else sill - .14
+            for qa, qb in ((e0, e0 + QUOIN), (e1 - QUOIN, e1)): b.box(qa, qb, 0, back, low, head + (.22 if fi < 2 else .0), org, q0)
+            _sill(b, q0, e0 - .05, e1 + .05, sill, back, grey if fi == 0 else st)
+            if fi == 0: b.box(e0, e1, .003, back, zb, sill - .14, org, q0)
+            _frame(b, q0, xs, g, sill, head, back, st, org, sg)
+            b.bevel_box(e0 + (QUOIN - .001 if fi < 2 else 0), e1 - (QUOIN - .001 if fi < 2 else 0), -.003, back + .02, head, head + .22, st, .012, q0)
+            for k, xa in enumerate(xs):
                 kind = LIT.get((side, gi, fi)) or rng('kind', side, gi, fi).choice(KINDS)
-                if kind.startswith('lit') and n == 3 and k == 1 and rng('gap', gi).random() < .3: kind = 'net'
-                sash.put(m @ T(xa + LIGHT_W / 2, RV - .05, sill), LIGHT_W - .024, h, kind, (side, gi, fi, k))
-            # string over the head, then the spandrel with its white panels
-            if not attic:
-                hz = head + .17
-                mould(b, [(-.014, hz), (-.05, hz + .02), (-.05, hz + .045), (-.085, hz + .075), (-.085, hz + .10), (-.01, hz + .125)], e0 - .04, e1 + .04, st, m, back=.10)
-                za, zb2 = hz + .125, (top - .13 if fi < 2 else top)
-                if zb2 - za > .16:
-                    b.box(e0, e1, -.010, .08, za, zb2, org, m)
-                    pw = (e1 - e0 - .12 * (n + 1)) / n
-                    for k in range(n):
-                        pa = e0 + .12 + k * (pw + .12)
-                        if zb2 - za > .34:
-                            b.quad((pa, -.0118, za + .10), (pa + pw, -.0118, za + .10), (pa + pw, -.0118, zb2 - .09), (pa, -.0118, zb2 - .09), white, m)
-                            for q in ((pa, pa + pw, za + .085, za + .10), (pa, pa + pw, zb2 - .09, zb2 - .075), (pa - .015, pa, za + .085, zb2 - .075), (pa + pw, pa + pw + .015, za + .085, zb2 - .075)):
-                                b.box(q[0], q[1], -.022, -.008, q[2], q[3], st, m)
-            else:
-                b.box(e0, e1, -.010, .10, head + .17, PARAPET - .28, org, m)
-    # main cornice and gutter
-    c0, c1 = CORNICE
-    cor = [(-.0, c0), (-.06, c0 + .01), (-.06, c0 + .06), (-.11, c0 + .10), (-.18, c0 + .15), (-.18, c0 + .18), (-.26, c0 + .21), (-.33, c0 + .26), (-.36, c0 + .30), (-.36, c0 + .37), (-.33, c0 + .40), (.02, c1)]
-    mould(b, cor, a0, a1, dark, m, back=.12)
-    # parapet: moulded coping
-    b.box(a0, a1, -.012, .22, PARAPET - .30, PARAPET - .10, st, m)
-    mould(b, [(-.012, PARAPET - .10), (-.07, PARAPET - .08), (-.07, PARAPET - .03), (-.02, PARAPET)], a0, a1, st, m, back=.26)
-    roof(b, side, m, a0, a1, gs, edges, st, white, org)
-    pipes(b, side, m, a0, a1, edges)
+                if kind.startswith('lit') and g['n'] > 2 and k == 1: kind = 'net'
+                sash.put(q0 @ T(xa + g['lw'] / 2, back - .055, sill), g['lw'] - .024, head - sill, kind, (side, gi, fi, k))
+            if fi == 2: continue
+            hz = head + .22                                          # hood, then the spandrel with sunk panels
+            mould(b, [(0, hz), (-.020, hz + .008), (-.020, hz + .022), (-.042, hz + .042), (-.042, hz + .058), (0, hz + .070)], e0 - .04, e1 + .04, st, q0, back=.10)
+            za, zc = hz + .070, top - .14; b.box(e0, e1, .0, back, za, zc, org, q0)
+            pw = (e1 - e0 - .12 * (g['n'] + 1)) / g['n']; p0, p1 = za + .16, zc - .13
+            for k in range(g['n']):
+                pa = e0 + .12 + k * (pw + .12)
+                b.quad((pa, -.0015, p0), (pa + pw, -.0015, p0), (pa + pw, -.0015, p1), (pa, -.0015, p1), white, q0)
+                for r_ in ((pa, pa + pw, p0 - .018, p0), (pa, pa + pw, p1, p1 + .018), (pa - .018, pa, p0 - .018, p1 + .018), (pa + pw, pa + pw + .018, p0 - .018, p1 + .018)):
+                    b.box(r_[0], r_[1], -.010, .004, r_[2], r_[3], st, q0)
+    # main cornice: dark cove, one pale fillet, cast-iron gutter
+    c0, c1 = CO; k = c1 - c0; p = .28 if side == 'N' else .31
+    mould(b, [(0, c0), (-.03, c0 + .01), (-.03, c0 + .16 * k), (-.07, c0 + .26 * k), (-.13, c0 + .40 * k)], a0, a1, dark, m, back=.14)
+    mould(b, [(-.13, c0 + .40 * k), (-p + .09, c0 + .44 * k), (-p + .09, c0 + .60 * k), (-p + .10, c0 + .64 * k)], a0, a1, pale, m, back=.14)
+    mould(b, [(-p + .10, c0 + .62 * k), (-p + .05, c0 + .66 * k), (-p + .015, c0 + .76 * k), (-p, c0 + .90 * k), (-p, c1), (-p + .03, c1 + .005), (.30, c1 + .02)], a0, a1, gut, m, back=.34)
     b.to_object('UPPER FACADES')
+    r = Mesh(f'Roof and attic {side}')
+    (_attic_north if side == 'N' else _attic_south)(r, m, a0, a1, G, edges, sg, sash, white, st, org, gut)
+    pipes(r, side, m, a0, a1, edges)
+    r.to_object('UPPER FACADES')
 
 
-def roof(b, side, m, a0, a1, gs, edges, st, white, org):
-    """Slate behind the parapet, gablets, chimney stacks with pots."""
-    slate = M.stone('Welsh slate', '#3F444B', '#26292E', .4, 1.5); potm = M.red_brick('Chimney pot clay', a='#9A5B3C', b='#A86848', c_='#7C4630', gloss=.6)
-    stack = M.stock_brick()
-    r = rng('roof', side)
-    P = PARAPET
-    b.quad((a0, .26, P - .25), (a1, .26, P - .25), (a1, 3.4, P + 2.1), (a0, 3.4, P + 2.1), slate, m)
-    b.quad((a0, 3.4, P + 2.1), (a1, 3.4, P + 2.1), (a1, 9.5, P + 1.2), (a0, 9.5, P + 1.2), slate, m)
-    b.quad((a0, 9.5, P + 1.2), (a1, 9.5, P + 1.2), (a1, 9.6, 0), (a0, 9.6, 0), stack, m)
-    for x in (a0, a1):
-        b.add([(x, 0, 4.4), (x, 9.5, 4.4), (x, 9.5, P + 1.2), (x, 3.4, P + 2.1), (x, .1, P)], [(0, 1, 2, 3, 4)], stack, m)
-    # stacks sit on the party walls
-    n = 5
-    for k in range(n):
-        x = a0 + (a1 - a0) * (k + .5 + r.uniform(-.12, .12)) / n
-        w, d, y, zt = r.uniform(.9, 1.5), .62, r.uniform(1.0, 2.0), P + r.uniform(2.2, 3.3)
-        b.box(x - w / 2, x + w / 2, y, y + d, P - .4, zt, stack, m)
-        collar(b, x - w / 2, x + w / 2, y, y + d, [(0, zt - .34), (.05, zt - .30), (.05, zt - .22), (0, zt - .20), (0, zt - .10), (.07, zt - .06), (.07, zt)], stack, m)
-        for q in range(max(2, int(w / .32))):
-            px = x - w / 2 + .18 + q * (w - .36) / max(1, int(w / .32) - 1)
-            b.lathe([(.11, 0), (.10, .05), (.085, .30), (.105, .33), (.105, .38), (.08, .38)], potm, m @ T(px, y + d / 2, zt), seg=12)
-    # small stone gablets over some window groups
-    for (c, nl, gi), (e0, e1) in zip(gs, edges):
-        if (gi + (0 if side == 'S' else 1)) % 4 != 1: continue
-        w = (e1 - e0) / 2 * .72
-        pts = [(c - w, P - .04), (c + w, P - .04), (c + w * .86, P + .42), (c + w * .34, P + .62), (c, P + 1.05), (c - w * .34, P + .62), (c - w * .86, P + .42)]
-        k = len(pts)
-        b.add([(x, -.02, z) for x, z in pts] + [(x, .24, z) for x, z in pts], [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], st, m)
+def _sill(b, q0, x0, x1, z, back, mat):
+    mould(b, [(0, z - .14), (-.028, z - .128), (-.028, z - .100), (-.056, z - .070), (-.075, z - .058), (-.075, z - .022), (-.008, z + .004)], x0, x1, mat, q0, back=back)
+
+
+def _frame(b, q0, xs, g, z0, z1, back, st, quoin, sg):
+    """Stone mullions and reveals between the quoins of one group."""
+    for i, xa in enumerate(xs[:-1]):
+        a, c = xa + g['lw'], xs[i + 1]
+        if c - a > .4:                                               # the brick pier inside a four-light group
+            b.box(a, c, .0, back, z0, z1, quoin, q0)
+            for e in (a, c): b.box(e - .012, e + .012, .01, back, z0, z1, st, q0)
+        else: b.bevel_box(a, c, .002, back + .02, z0, z1, st, .018, q0)
+    for xe in (xs[0], xs[-1] + g['lw']): b.box(xe - .012, xe + .012, .01, back, z0, z1, st, q0)
+
+
+# --------------------------------------------------------------------------
+# roofs
+# --------------------------------------------------------------------------
+def _stack(b, m, x, y, w, d, z0, z1, brick, face, pots, r, string=None):
+    """Chimney stack with a string band, moulded cap and clay pots."""
+    b.box(x - w / 2, x + w / 2, y, y + d, z0, z1 - .30, brick, m)
+    if face is not None: b.box(x - w / 2, x + w / 2, y - .012, y, z0, z1 - .30, face, m)
+    if string: collar(b, x - w / 2, x + w / 2, y, y + d, [(.0, string), (.05, string + .03), (.05, string + .10), (0, string + .13)], brick, m)
+    collar(b, x - w / 2, x + w / 2, y, y + d, [(0, z1 - .34), (.04, z1 - .30), (.04, z1 - .24), (.09, z1 - .18), (.09, z1 - .08), (.05, z1 - .05), (.05, z1)], face or brick, m)
+    n = max(3, int(w / .30))
+    for i in range(n):
+        for j in (0, 1):
+            if r.random() < .12: continue
+            b.lathe([(.115, 0), (.105, .06), (.088, .30), (.108, .33), (.108, .39), (.082, .39)], pots, m @ T(x - w / 2 + .17 + i * (w - .34) / (n - 1), y + d * (.3 + .4 * j), z1) @ R('Y', r.uniform(-2, 2)), seg=12)
+
+
+def _slates(b, m, a0, a1, y0, z0, yr, zr, slate, brick):
+    b.quad((a0, y0, z0), (a1, y0, z0), (a1, yr, zr), (a0, yr, zr), slate, m)
+    b.quad((a0, yr, zr), (a1, yr, zr), (a1, 9.4, zr - 3.2), (a0, 9.4, zr - 3.2), slate, m)
+    b.quad((a0, 9.4, zr - 3.2), (a0, 9.4, 0), (a1, 9.4, 0), (a1, 9.4, zr - 3.2), brick, m)
+    for x, f in ((a0, (4, 3, 2, 1, 0)), (a1, (0, 1, 2, 3, 4))):
+        b.add([(x, 0, 3.9), (x, 9.4, 3.9), (x, 9.4, zr - 3.2), (x, yr, zr), (x, y0, z0)], [f], brick, m)
+
+
+def _attic_north(b, m, a0, a1, G, edges, sg, sash, white, st, org, gut):
+    red = M.wall_brick('Attic brick, north'); stock = M.stock_brick('Stock brick, chimneys'); slate = M.stone('Welsh slate', '#3F444B', '#26292E', .4, 1.5)
+    pots = M.red_brick('Chimney pot clay', a='#B98873', b='#C99A8C', c_='#9A6A58', gloss=.6); pale = M.stone('Gable stone', '#D9CDB4', '#8D8068', .6)
+    r = rng('attic north'); z0 = 14.0
+    b.quad((a0, .34, z0), (a1, .34, z0), (a1, .34, 16.45), (a0, .34, 16.45), red, m)
+    mould(b, [(.34, 16.40), (.20, 16.46), (.20, 16.56), (.12, 16.64), (.12, 16.76), (.18, 16.80)], a0, a1, gut, m, back=.7)
+    _slates(b, m, a0, a1, .30, 16.78, 3.6, RIDGE, slate, stock)
+    gabled = {18, 16, 10, 8}
+    for g, (e0, e1) in zip(G, edges):
+        if g['no'] in gabled: continue
+        two = g['no'] in (22, 14, 6); w = .95 if two else .62; c = (e0 + e1) / 2; xs = [c - w + .06, c + .06] if two else [c - .40]; lw = w - .12 if two else .80
+        for xa, xb in [(c - w - .16, xs[0])] + ([(xs[0] + lw, xs[1])] if two else []) + [(xs[-1] + lw, c + w + .16)]: b.box(xa, xb, -.01, .5, z0, 16.32, pale, m)
+        b.box(c - w - .16, c + w + .16, -.01, .5, z0, 14.42, pale, m)
+        for xa in xs: sash.put(m @ T(xa + lw / 2, .10, 14.42), lw - .02, 1.88, r.choice(['dark', 'net', 'venetian']), ('attic', g['no'], round(xa, 2)))
+        collar(b, c - w - .16, c + w + .16, -.01, 1.6, [(0, 16.30), (.05, 16.36), (.05, 16.52), (.10, 16.58), (.13, 16.66), (.13, 16.76)], pale, m)
+        t = [(c - w - .28, 16.76), (c + w + .28, 16.76), (c + .05, 17.92), (c, 18.02), (c - .05, 17.92)]
+        b.add([(x, -.04, z) for x, z in t] + [(x, .34, z) for x, z in t], [tuple(range(5)), tuple(range(9, 4, -1))] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5) for i in range(5)], pale, m)
+        b.add([(c - w - .16, .3, 14.0), (c - w - .16, 2.2, 16.7), (c - w - .16, .3, 16.7), (c + w + .16, .3, 14.0), (c + w + .16, 2.2, 16.7), (c + w + .16, .3, 16.7)], [(0, 1, 2), (3, 5, 4)], red, m)
+        b.quad((c - w - .28, .3, 16.78), (c, .3, 17.98), (c, 2.4, 18.9), (c - w - .28, 1.6, 18.0), slate, m); b.quad((c, .3, 17.98), (c + w + .28, .3, 16.78), (c + w + .28, 1.6, 18.0), (c, 2.4, 18.9), slate, m)
+    by = {g['no']: e for g, e in zip(G, edges)}
+    for l, rr in ((18, 16), (10, 8)):                                # the two big stone gables
+        x0, x1 = by[l][0] - .10, by[rr][1] + .10; c = (x0 + x1) / 2; h = (x1 - x0) / 2
+        wins = [(by[l][0] + QUOIN + .15, 1.0), (by[rr][1] - QUOIN - 1.15, 1.0)]
+        cuts = [x0, wins[0][0], wins[0][0] + 1.0, wins[1][0], wins[1][0] + 1.0, x1]
+        for i in (0, 2, 4): b.box(cuts[i], cuts[i + 1], -.03, .9, z0, 16.6, pale, m)
+        for xa, lw in wins:
+            b.box(xa, xa + lw, -.03, .9, z0, 14.45, pale, m); sash.put(m @ T(xa + lw / 2, .10, 14.45), lw - .03, 2.12, r.choice(['dark', 'net']), ('gable', l, round(xa, 2)))
+        collar(b, x0, x1, -.03, .9, [(0, 16.55), (.06, 16.62), (.06, 16.72), (.12, 16.80), (.12, 16.90)], pale, m)
+        pts = [(x0, 16.9), (x1, 16.9), (x1, 17.35), (c + h * .78, 17.55), (c + h * .62, 18.2), (c + h * .56, 19.42), (c - h * .56, 19.42), (c - h * .62, 18.2), (c - h * .78, 17.55), (x0, 17.35)]
+        n = len(pts)
+        b.add([(x, -.03, z) for x, z in pts] + [(x, .8, z) for x, z in pts], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], pale, m)
+        collar(b, c - h * .56, c + h * .56, -.03, .8, [(0, 19.36), (.07, 19.42), (.07, 19.50), (.14, 19.58), (.14, 19.68)], pale, m)
+        for k in (-1, 1):                                            # broken curved pediment on the blank centre
+            arcp = [(c + k * (.95 - .72 * math.sin(math.radians(t))), 17.05 + .62 * math.sin(math.radians(t)) ** .8 + .10) for t in range(0, 91, 9)]
+            b.tube([(x, -.07, z) for x, z in arcp], .055, pale, m, seg=8)
+        b.box(c - 1.0, c + 1.0, -.085, 0, 17.02, 17.14, pale, m); b.box(c - .32, c + .32, -.06, 0, 17.2, 18.1, pale, m); b.sphere((c, -.05, 18.22), .13, pale, m, seg=16, rings=10)
+        _stack(b, m, c, 1.1, 1.5, 1.2, 16.5, 20.8, stock, None, pots, r, string=19.9)
+
+
+def _attic_south(b, m, a0, a1, G, edges, sg, sash, white, st, org, gut):
+    stock = M.stock_brick('Stock brick, chimneys'); slate = M.stone('Welsh slate', '#3F444B', '#26292E', .4, 1.5); pots = M.red_brick('Chimney pot clay', a='#B98873', b='#C99A8C', c_='#9A6A58', gloss=.6)
+    r = rng('attic south'); z0 = 13.75; back = .11 + REVEAL
+    b.quad((a0, .06, z0), (a1, .06, z0), (a1, .06, 15.80), (a0, .06, 15.80), white, m)
+    mould(b, [(.06, 15.74), (-.10, 15.78), (-.18, 15.84), (-.24, 15.90), (-.24, 15.97), (-.10, 16.0)], a0, a1, gut, m, back=.5)
+    _slates(b, m, a0, a1, .15, 15.98, 5.4, RIDGE, slate, stock)
+    for g, (e0, e1) in zip(G, edges):
+        xs = lights(g, sg); q0 = m @ T(0, -.02, 0)
+        for qa, qb in ((e0 + .04, xs[0]), (xs[-1] + g['lw'], e1 - .04)): b.box(qa, qb, 0, .9, z0, 16.10, st, q0)
+        _frame(b, q0, xs, g, 14.05, 16.07, .14, st, org, sg)
+        b.box(e0 + .04, e1 - .04, .0, .5, z0, 14.05, st, q0); b.box(xs[0], xs[-1] + g['lw'], .0, .14, 15.33, 15.45, st, q0)
+        for xa in xs:
+            k = r.choice(['dark', 'dark', 'net', 'venetian'])
+            sash.put(q0 @ T(xa + g['lw'] / 2, .10, 14.05), g['lw'] - .024, 1.28, k, ('attic', g['no'], round(xa, 2))); sash.put(q0 @ T(xa + g['lw'] / 2, .10, 15.45), g['lw'] - .024, .62, 'dark', ('attic up', g['no'], round(xa, 2)))
+        b.box(e0 + .04, e1 - .04, -.005, .9, 16.07, 16.30, st, q0)
+        collar(b, e0 + .04, e1 - .04, -.005, 1.2, [(0, 16.28), (.05, 16.34), (.05, 16.42), (.11, 16.50), (.11, 16.60)], st, q0)
+        b.quad((e0, .0, 16.60), (e1, .0, 16.60), (e1, 2.2, 17.55), (e0, 2.2, 17.55), slate, q0)
+        for x, f in ((e0 + .04, (0, 1, 2)), (e1 - .04, (2, 1, 0))): b.add([(x, .1, 15.9), (x, .1, 16.6), (x, 1.9, 17.4)], [f], stock, q0)
+    mids = [(edges[i][1] + edges[i + 1][0]) / 2 for i in range(len(edges) - 1)]
+    for x in (-20.4, -14.6, -9.5, -3.1, 4.4, 11.8, 15.6, 19.7):       # stacks rise off the wide piers
+        q = min(mids, key=lambda k: abs(k - sg * x)); _stack(b, m, q, -.02, 1.1, 1.2, 15.6, 20.0, stock, st, pots, r, string=18.8)
 
 
 def pipes(b, side, m, a0, a1, edges):
-    """Cast-iron rainwater pipes with hoppers, and a century of cables."""
-    ir = M.iron('Pipe iron', col='#15140F', rough=.36); wire = M.plain('#0C0B0A', .6, name='Cable')
-    r = rng('pipes', side)
-    piers = [(edges[i][1], edges[i + 1][0]) for i in range(len(edges) - 1) if edges[i + 1][0] - edges[i][1] > .75]
-    pick = [piers[int(k * len(piers))] for k in ((.12, .38, .64, .88) if side == 'N' else (.22, .72))]
-    for p, q in pick:
-        x = p + (q - p) * r.choice([.22, .78])
-        z0, z1 = 4.62, CORNICE[0] - .05
-        b.tube([(x, -.075, z0 + .12), (x, -.075, z1 - .35)], .046, ir, m, seg=12)
-        b.tube([(x, -.075, z0 + .12), (x, -.09, z0 + .02), (x, -.18, z0 - .05)], .046, ir, m, seg=12)
-        z = z0 + .5
-        while z < z1 - .5:
-            b.tube([(x, -.075, z), (x, -.075, z + .09)], .060, ir, m, seg=12)
-            b.box(x - .10, x + .10, -.05, .0, z + .02, z + .07, ir, m); z += 1.82
-        b.add([(x - .10, -.17, z1 - .36), (x + .10, -.17, z1 - .36), (x + .10, 0, z1 - .36), (x - .10, 0, z1 - .36), (x - .19, -.26, z1 - .06), (x + .19, -.26, z1 - .06), (x + .19, 0, z1 - .06), (x - .19, 0, z1 - .06)],
-              [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)], ir, m)
-        b.tube([(x, -.17, z1 - .06), (x, -.30, z1 + .06)], .04, ir, m, seg=8)
-    # cables: long lazy horizontals with drops
-    for z in ((6.95, 9.72) if side == 'S' else (7.05,)):
-        x = a0 + r.uniform(.5, 3)
-        pts = []
-        while x < a1 - 1:
-            pts.append((x, -.02 - r.random() * .02, z + r.uniform(-.06, .06))); x += r.uniform(1.0, 2.4)
-        b.tube(pts, .008, wire, m, seg=5)
-        for _ in range(5):
-            q = r.choice(pts); ln = r.uniform(1.2, 2.6)
-            b.tube([q, (q[0] + .02, -.03, q[2] - ln * .5), (q[0] - .01, -.03, q[2] - ln)], .007, wire, m, seg=5)
-            b.bevel_box(q[0] - .05, q[0] + .05, -.07, 0, q[2] - .06, q[2] + .06, wire, .006, m)
+    """Rainwater pipes (north only) and a century of cables."""
+    ir = M.iron('Pipe iron', col='#14161A', rough=.36); wire = M.plain('#0C0B0A', .6, name='Cable'); r = rng('pipes', side)
+    H = STOREYS[side]
+    if side == 'N':
+        for no in (18, 12, 6):                                       # they land on the hoods between 18|20, 12|14, 6|8
+            x = L.BAY[no]['x0'] + .05; z0, z1 = 5.22, H['cornice'][0] - .05
+            b.tube([(x, -.085, z0 + .16), (x, -.085, z1 - .35)], .058, ir, m, seg=14); b.tube([(x, -.085, z0 + .18), (x - .02, -.10, z0 + .06), (x - .06, -.20, z0 - .04)], .058, ir, m, seg=14)
+            z = z0 + .7
+            while z < z1 - .5:
+                b.tube([(x, -.085, z), (x, -.085, z + .10)], .074, ir, m, seg=14)
+                b.box(x - .12, x + .12, -.05, .0, z + .02, z + .08, ir, m); z += 1.83
+            b.add([(x - .10, -.17, z1 - .36), (x + .10, -.17, z1 - .36), (x + .10, 0, z1 - .36), (x - .10, 0, z1 - .36), (x - .19, -.26, z1 - .06), (x + .19, -.26, z1 - .06), (x + .19, 0, z1 - .06), (x - .19, 0, z1 - .06)],
+                  [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)], ir, m)
+    z = 8.05 if side == 'N' else 7.50; p = -H['proud'] - .022
+    x = a0 + r.uniform(.5, 1.5); pts = []
+    while x < a1 - .6:
+        pts.append((x, p - r.random() * .02, z + r.uniform(-.05, .05))); x += r.uniform(1.0, 2.2)
+    b.tube(pts, .008, wire, m, seg=5)
+    for x in ((2.95, -4.5) if side == 'S' else (a0 + 9.0, a0 + 31.0)):
+        q = min(pts, key=lambda t: abs(t[0] - x)); ln = r.uniform(1.6, 2.7)
+        b.tube([q, (q[0] + .02, -.03, q[2] - ln * .5), (q[0] - .01, -.03, q[2] - ln)], .007, wire, m, seg=5); b.bevel_box(q[0] - .05, q[0] + .05, -.07, 0, q[2] - .06, q[2] + .06, wire, .006, m)
 
 
 def build():

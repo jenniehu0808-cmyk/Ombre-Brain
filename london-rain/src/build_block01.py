@@ -13,19 +13,24 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
 
-ORDER = ['street', 'facade', 'shopfront', 'corners', 'rooms', 'interiors_n', 'interiors_s', 'signs', 'lamps', 'xmas', 'secrets', 'rainfall', 'context']
+ORDER = ['street', 'facade', 'shopfront', 'corners', 'rooms', 'interiors_n', 'interiors_s', 'signs', 'lamps', 'xmas', 'leaves', 'secrets', 'rainfall', 'context']
 
 
 def rainfall():
-    from lrn import layout as L, rain as RN
+    from lrn import layout as L, rain as RN, shopfront as SF
     RN.falling_rain((-46, 46, -3.25, 3.25, 0, 17), count=62000, name='Rain, whole court')
     RN.splashes([(-20, 20, -L.FACE + .05, L.FACE - .05, .006)], per_m2=17, name='Splashes on the paving')
     edges = []
     for side, blk in (('N', L.N_BLOCK), ('S', L.S_BLOCK)):
         s = 1 if side == 'N' else -1
-        edges.append(((blk[0], s * (L.FACE - .545), 4.395), (blk[1], s * (L.FACE - .545), 4.395)))
-        edges.append(((blk[0], s * (L.FACE - .13), 3.50), (blk[1], s * (L.FACE - .13), 3.50)))
+        lip = min(SF.CORNICE[side]); board = L.DIM[side]['board'][0]            # cornice nosing, then the foot of the fascia
+        edges.append(((blk[0], s * (L.FACE + lip[0]), lip[1] - .004), (blk[1], s * (L.FACE + lip[0]), lip[1] - .004)))
+        edges.append(((blk[0], s * (L.FACE + board[0] - .02), board[1] - .05), (blk[1], s * (L.FACE + board[0] - .02), board[1] - .05)))
     RN.drips(edges, per_m=5.0, name='Drops along the cornices')
+    from lrn import corners, lamps, xmas
+    RN.drips(corners.drip_edges(), per_m=3.5, name='Drops along the corner shops', seed=4)
+    RN.drips(lamps.drip_edges(), per_m=9, name='Drops on the street furniture', seed=2)
+    RN.drips(xmas.drip_edges(), per_m=6, name='Drops on the Christmas lights', seed=3)
 
 
 def main():

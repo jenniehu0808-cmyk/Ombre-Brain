@@ -15,8 +15,11 @@ from .core import Mesh, R, T, coll, kelvin, link, rng, srgb
 from .shopfront import FY, RD, geom
 
 DEPTH = 3.55                # back wall
-CEIL = 3.62
 DECK = .62                  # depth of the display deck behind the glass
+
+
+def ceiling(no):
+    return L.dim(no)['head'] + .08
 
 
 def group(no):
@@ -53,7 +56,7 @@ def boards(b, x0, x1, y, z0, z1, mat, m, pitch=.115, axis='x'):
 
 
 def room(no, sp):
-    g = geom(no, sp); m = L.bay_matrix(no); r = rng('room', no)
+    g = geom(no, sp); m = L.bay_matrix(no); CEIL = ceiling(no)
     b = Mesh(f'Room {no:02d}')
     h = g['half'] - .06
     wall = M.plain(sp.get('wall', '#D9CDB0'), .7, name=f"Wall paint {sp.get('wall', '#D9CDB0').upper()}", var=.12)
@@ -99,7 +102,7 @@ def track(b, no, x0, x1, y, z, n, aims, watts, temp, r, black=True):
 
 def lighting(no, sp, g):
     """Default lighting by the kind of glow the survey saw after hours."""
-    b = Mesh(f'Light fittings {no:02d}'); r = rng('fit', no)
+    b = Mesh(f'Light fittings {no:02d}'); r = rng('fit', no); CEIL = ceiling(no)
     a, c = g['win'][0], (g['win2'] or g['win'])[1]; cx = (a + c) / 2; w = c - a; k = sp.get('glow', 'warm')
     front = [(cx - w * .3, .55, 1.2), (cx, .6, 1.1), (cx + w * .3, .55, 1.25)]
     wall = [(cx - w * .4, DEPTH - .1, 1.9), (cx + w * .1, DEPTH - .1, 2.0), (cx + w * .5, DEPTH - .1, 1.8)]

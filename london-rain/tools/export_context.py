@@ -161,6 +161,18 @@ for a, b in zip(bridge, bridge[1:]): total += math.dist(a, b); route.append([rou
 hall = court_xy(51.50592, -0.11740); total += math.dist(route[-1], hall); route.append([round(v, 1) for v in hall])
 stops.append(dict(name='Royal Festival Hall', at=route[-1], m=round(total)))
 
+
+def start_in_court(route, stops):
+    """The map has no footway node inside the court, so the router sets off along
+    the next street north. Begin on the court's own axis and count from its middle."""
+    k = next(i for i, p in enumerate(route) if p[0] > 40 and abs(p[1]) < 3)
+    ln = lambda q: sum(math.dist(a, b) for a, b in zip(q, q[1:]))
+    off = ln(route[:k + 1]) - math.dist((0, 0), route[k])
+    return [[-9.2, -.6], [0.0, 0.0]] + route[k:], [dict(s, m=round(s['m'] - off) if s['m'] else 0) for s in stops]
+
+
+route, stops = start_in_court(route, stops); total = stops[-1]['m']
+
 # the Thames: the extract only holds pieces of its banks, so close the shape
 # between the two embankments across the area of interest
 bank = [LineString([pt(k) for k in W[str(m['ref'])]['nodes']]) for m in R['28934']['members'] if m['type'] == 'way' and str(m['ref']) in W and None not in [pt(k) for k in W[str(m['ref'])]['nodes']]]

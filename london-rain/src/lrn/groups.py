@@ -2,7 +2,7 @@
 so the street can be relit afterwards without rendering again.
 
 Group names: 'sky', 'gas 1', 'gas 2', 'swag 1' (east) .. 'swag 5' (west), 'shop 01' .. 'shop 27',
-'flats', 'east end', 'west end', 'city'.
+'flats', 'east end', 'west end', and from the air 'city', 'landmarks', 'walk'.
 """
 import bpy
 
@@ -47,7 +47,9 @@ def name_for(ob, col):
         return 'flats'
     if col in ('CORNER BUILDINGS', 'BEYOND THE COURT'):
         return 'east end' if p.x > 0 else 'west end'
-    if col.startswith('CITY') or col.startswith('WALK'): return 'city'
+    if ob.name.startswith('Walk markers'): return 'walk'
+    if ob.name.startswith(('London Eye', 'Golden Jubilee', 'Royal Festival', 'Landmarks')): return 'landmarks'
+    if col.startswith('CITY'): return 'city'
     return None
 
 
@@ -55,8 +57,7 @@ def _emits(ob):
     if ob.type == 'LIGHT': return True
     if ob.type != 'MESH': return False
     for m in ob.data.materials:
-        if m and m.node_tree and any(n.type == 'EMISSION' or (n.type == 'BSDF_PRINCIPLED' and n.inputs['Emission Strength'].default_value > 0 and not n.inputs['Emission Strength'].is_linked and m.name.startswith('Pavement prism'))
-                                     for n in m.node_tree.nodes):
+        if m and m.node_tree and any(n.type == 'EMISSION' or (n.type == 'BSDF_PRINCIPLED' and (n.inputs['Emission Strength'].is_linked or n.inputs['Emission Strength'].default_value > 0)) for n in m.node_tree.nodes):
             return True
     return False
 

@@ -7,13 +7,15 @@ Nothing is downloaded at build time except the OFL fonts already in `fonts/`.
 
 * **Court frame** (what you model in): x along the court, west (Charing Cross Road) to east
   (St Martin's Lane); y across it, north positive; z up. Metres. Origin mid-court.
-* Pilaster faces are at `|y| = 3.30`, the upper brick wall at `|y| = 3.42`.
+* Pilaster faces are at `|y| = layout.FACE` (3.17), the upper brick wall at `|y| = layout.WALL` (3.27).
+* The two sides are different buildings. Heights live in `layout.DIM['N'|'S']` (`layout.dim(no)` for a
+  shop) and `facade.STOREYS`; bays and piers in `layout.BAY` and `layout.PIERS`.
 * **Shop frame** (`layout.bay_matrix(no)`): standing in the court facing shop `no`,
   +X right, +Y into the building, +Z up, origin on the pilaster face plane at the bay centre.
   Outwards, towards the street, is **-Y**. Even numbers are the north side, odd the south.
-* `shopfront.geom(no)` gives every opening of a shop in that frame: window span `win`,
-  door span `doorx`, `sill`, `head`, recess depth `rd`, door side `door` ('L'/'R').
-* The sloping name board runs from `shopfront.FAS0` to `shopfront.FAS1` (y, z), outward normal
+* `shopfront.geom(no)` gives every opening of a shop in that frame: window span `win` (and `win2` for
+  double fronts), door span `doorx`, `sill`, `head`, `inner`, door side `dside`.
+* `shopfront.board(no)` gives the sloping name board: lower and upper edge (y, z), outward normal
   up and towards the street.
 
 ## Tools

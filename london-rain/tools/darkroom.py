@@ -208,6 +208,19 @@ class Shot:
                 out += (a * density / (4 * math.pi))[..., None] * I * k * tail
         return cv2.resize(out, (self.w, self.h), interpolation=cv2.INTER_CUBIC)
 
+    def haze(self, a, length):
+        """Rain in the air between here and the skyline: fade to the colour of the sky's foot."""
+        sky = np.abs(self.pos).sum(-1) < 1e-6
+        if not sky.any(): return a
+        foot = np.zeros((self.w, 3), np.float32); W = np.zeros(self.w, np.float32)
+        for x in range(self.w):
+            y = np.flatnonzero(sky[:, x])
+            if len(y) > 8: foot[x] = a[y[-14:-2], x].mean(0); W[x] = 1
+        k = max(9, self.w // 12) | 1
+        foot = cv2.GaussianBlur(foot[None], (k * 4 + 1, 1), k)[0] / np.maximum(cv2.GaussianBlur(W[None], (k * 4 + 1, 1), k)[0], 1e-3)[:, None]
+        T = np.exp(-self.depth / length); T[sky] = 1.0
+        return a * T[..., None] + foot[None] * (1 - T[..., None])
+
     def _light_at(self, X, level, floor=.12):
         """Colour of the light reaching points X, summed over lamps."""
         E = np.zeros_like(X)
@@ -331,8 +344,9 @@ def finish(img, view, exposure=.35, kelvin=4100, tint=6, vignette=.28, grain=.01
     return (np.clip(b, 0, 1) * 255 + np.random.default_rng(seed + 1).random((h, w, 1))).clip(0, 255).astype(np.uint8)
 
 
-def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ripple=1.0, seed=1, **k):
+def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ripple=1.0, seed=1, haze=0.0, **k):
     a = s.mix(level)
+    if haze: a = s.haze(a, haze)
     if atlas is not None and ripple: a = s.ripple(a, atlas, t, ripple)
     if mist: a = a + s.mist(level) * mist
     if rain: a = a + s.rain(level, t, rain) + s.splashes(level, t) * min(1.0, rain)
@@ -343,7 +357,7 @@ def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ri
 def parse_levels(txt):
     out = {}
     for p in filter(None, (txt or '').split(',')):
-        k, v = p.split('='); out[k.strip()] = float(v)
+        k, v = p.split('='); out[k.strip().replace('_', ' ')] = float(v)
     return out
 
 
@@ -351,9 +365,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('base'); ap.add_argument('--out'); ap.add_argument('--set', default=''); ap.add_argument('--rain', type=float, default=1.0); ap.add_argument('--mist', type=float, default=1.0)
     ap.add_argument('--exposure', type=float, default=.35); ap.add_argument('--kelvin', type=float, default=4100); ap.add_argument('--glow', type=float, default=.10); ap.add_argument('--threads', type=int, default=0)
-    ap.add_argument('--t', type=float, default=1.55)
+    ap.add_argument('--t', type=float, default=1.55); ap.add_argument('--haze', type=float, default=0.0, help='metres; for views across the city')
     o = ap.parse_args()
     s = Shot(o.base, o.threads)
     print({k: round(float(v.mean()), 5) for k, v in s.g.items()})
-    im = picture(s, View(), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin)
+    im = picture(s, View(), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze)
     cv2.imwrite(o.out or o.base + '.jpg', im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])

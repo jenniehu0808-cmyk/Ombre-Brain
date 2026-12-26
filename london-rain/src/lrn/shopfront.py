@@ -12,16 +12,16 @@ from . import layout as L
 from . import mats as M
 from .core import Mesh, R, S, T, arc, bezier, coll, rng
 
-PW = .64                    # pilaster width
-OPEN = PW / 2 + .015        # opening starts this far in from the party line
+OPEN = .30                  # opening starts this far in from the party line
 FY = .17                    # glass / window frame plane
-MOUTH = 1.16                # width of the doorway recess at the pavement
+MOUTH = 1.17                # width of the doorway recess at the pavement
 DW = .84                    # width of door plus frame
 RD = 1.02                   # recess depth (door plane)
 
-# sloping name board, (y, z) bottom and top of its face
-FAS0, FAS1 = (-.115, 3.655), (-.375, 4.175)
-FLAT_Y = -.30               # face of the continuous Goldsboro board
+
+def board(no):
+    """Bottom and top of the sloping name board of a shop, as (y, z)."""
+    return L.dim(no)['board']
 
 
 def geom(no, spec=None):
@@ -44,7 +44,7 @@ def geom(no, spec=None):
     else:
         win = (xl + MOUTH, xr); dx = (xl, xl + DW); dside = xl; hand = 'L'
     return dict(half=h, xl=xl, xr=xr, door=door, hand=hand, sgn=1 if hand == 'R' else -1, win=win, win2=win2, doorx=dx, dside=dside, fy=FY, rd=RD,
-                sill=L.Z['sill'], head=L.Z['head'], corner=win[1] if hand == 'R' else win[0], inner=dx[0] if hand == 'R' else dx[1])
+                sill=L.dim(no)['sill'], head=L.dim(no)['head'], corner=win[1] if hand == 'R' else win[0], inner=dx[0] if hand == 'R' else dx[1])
 
 
 # --------------------------------------------------------------------------
@@ -98,72 +98,67 @@ def panel(b, x0, x1, z0, z1, y, mat, m=None, depth=.018, border=.045):
 # pilasters and consoles
 # --------------------------------------------------------------------------
 def pilaster(b, side, x, white, m0, hood_mat=None, gilt=None, no=0, bracket=True):
-    """Pilaster, console and round hood on a party line at local x."""
-    z = L.Z; m = m0 @ T(x, 0, 0)
-    h = PW / 2
-    leadm = M.lead()
-    b.bevel_box(-h, h, 0, .55, 0, z['cap0'] + .01, white, .010, m)
-    collar(b, -h, h, 0, .5, [(.045, 0), (.045, .445), (.052, .455), (.052, .478), (.030, .505), (.012, .53), (0, .535)], white, m)
-    collar(b, -h, h, 0, .5, [(0, 2.775), (.016, 2.785), (.022, 2.805), (.016, 2.825), (0, 2.835)], white, m)
-    collar(b, -h, h, 0, .5, [(0, 3.235), (.012, 3.245), (.012, 3.275), (.028, 3.30), (.052, 3.345), (.060, 3.36), (.060, 3.405), (.072, 3.415), (.072, 3.455)], white, m)
-    if not bracket:                                                  # hidden behind a continuous name board
-        return
-    if side == 'S':
-        # a pair of scrolled brackets with a slot of bare timber between them
-        prof = [(.0, 3.455), (-.045, 3.455), (-.052, 3.53)] + bezier((-.052, 3.53), (-.058, 3.80), (-.17, 3.92), (-.29, 4.03), 9)[1:] \
-            + bezier((-.29, 4.03), (-.36, 4.09), (-.415, 4.115), (-.425, 4.165), 5)[1:] + [(-.41, 4.20)]
-        for xa, xb in ((-h - .005, -h + .195), (h - .195, h + .005)):
-            mould(b, prof, xa, xb, white, m, back=.12)
-            collar(b, xa, xb, -.425, .1, [(0, 4.165), (.014, 4.172), (.014, 4.20)], white, m)
-        inner = [(y + .055, zz) for y, zz in prof]
-        mould(b, inner, -h + .195, h - .195, gilt or white, m, back=.12)
-        # hood: stilted half-round, white rim
-        r = .235; z0 = 4.44; st = .09
-        out = [(-r, z0), (-r, z0 + st)] + [(-r * math.cos(math.radians(a)), z0 + st + r * math.sin(math.radians(a))) for a in range(12, 180, 12)] + [(r, z0 + st), (r, z0)]
-        _arch(b, out, -.50, .13, hood_mat or white, m, leadm)
-        ri = [(px * .86, z0 + st + (pz - z0 - st) * .86 if pz > z0 + st else pz) for px, pz in out]
-        ro = [(px * .955, z0 + st + (pz - z0 - st) * .955 if pz > z0 + st else pz) for px, pz in out]
-        for i in range(len(out) - 1):
-            b.quad((ro[i][0], -.504, ro[i][1]), (ri[i][0], -.504, ri[i][1]), (ri[i + 1][0], -.504, ri[i + 1][1]), (ro[i + 1][0], -.504, ro[i + 1][1]), white, m)
-    else:
-        # single fluted console over three little drops
-        h2 = .275
-        curve = bezier((-.055, 3.60), (-.062, 3.86), (-.18, 4.02), (-.36, 4.13), 11)
-        for k in (-1, 0, 1):                                        # guttae
-            b.add([(k * .16 - .055, -.075, 3.515), (k * .16 + .055, -.075, 3.515), (k * .16 + .055, .0, 3.515), (k * .16 - .055, .0, 3.515),
-                   (k * .16 - .022, -.055, 3.605), (k * .16 + .022, -.055, 3.605), (k * .16 + .022, 0, 3.605), (k * .16 - .022, 0, 3.605)],
-                  [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)], gilt or white, m)
-        collar(b, -h2, h2, -.055, .1, [(0, 3.455), (.02, 3.46), (.02, 3.50), (.034, 3.505), (.034, 3.515)], white, m)
-        collar(b, -h2, h2, -.055, .1, [(.022, 3.60), (.022, 3.625), (0, 3.635)], white, m)
-        back = [(y + .038, zz) for y, zz in curve]
-        mould(b, [(-.055, 3.60)] + back[1:-1] + [curve[-1]], -h2 + .01, h2 - .01, gilt or white, m, back=.12)
-        bars = [(-h2, -h2 + .075), (-.125, -.055), (.055, .125), (h2 - .075, h2)]
-        for xa, xb in bars:
-            mould(b, curve, xa, xb, white, m, back=.12)
-        i1, i2 = 2, 9                                               # solid below and above the flutes
-        mould(b, curve[:i1 + 1], -h2, h2, white, m, back=.12); mould(b, curve[i2:], -h2, h2, white, m, back=.12)
-        w = h2 + .012
-        collar(b, -h2, h2, -.36, .1, [(.0, 4.12), (.022, 4.135), (.022, 4.17), (.040, 4.185), (.040, 4.22), (.058, 4.235), (.058, 4.275), (.075, 4.29), (.075, 4.33), (.05, 4.345)], white, m)
-        # block with stepped flanks, then the round hood with its ball
-        y0, y1 = -.47, .13
-        for k in range(4):                                          # flanks only: the face stays plain
-            o = (.0, .022, .040, .022)[k]
-            b.bevel_box(-h2 - o, h2 + o, y0 + .05, y1, 4.345 + k * .072, 4.345 + (k + 1) * .072 - .008, white, .006, m)
-        b.box(-h2, h2, y0 + .02, y1, 4.34, 4.66, white, m)
-        r = h2 + .012; z0 = 4.645
-        out = [(-r, z0 - .02)] + [(-r * math.cos(math.radians(a)), z0 + r * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(r, z0 - .02)]
-        _arch(b, out, y0 + .03, y1, white, m, leadm)
-        # raised arch rim
-        ro = [(-(r + .02) * math.cos(math.radians(a)), z0 + (r + .02) * math.sin(math.radians(a))) for a in range(0, 181, 12)]
-        ri = [(-(r - .045) * math.cos(math.radians(a)), z0 + (r - .045) * math.sin(math.radians(a))) for a in range(0, 181, 12)]
-        n = len(ro)
-        v = [(p, y0 - .012, q) for p, q in ro] + [(p, y0 - .012, q) for p, q in ri] + [(p, y0 + .06, q) for p, q in ro] + [(p, y0 + .06, q) for p, q in ri]
-        F = []
-        for i in range(n - 1):
-            F += [(i, n + i, n + i + 1, i + 1), (i + 1, 2 * n + i + 1, 2 * n + i, i), (n + i, 3 * n + i, 3 * n + i + 1, n + i + 1)]
-        b.add(v, F, white, m)
-        b.sphere((0, y0 + .025, z0 - .0), .098, gilt or white, m, seg=24, rings=14, squash=(1, .80, 1))
-        b.lathe([(.125, 0), (.122, .012), (.104, .014), (.10, 0)], white, m @ T(0, y0 + .03, z0) @ R('X', 90), seg=24, cap=False)
+    """Pier, console and round hood on a party line at local x."""
+    d = L.DIM[side]; m = m0 @ T(x, 0, 0); h = d['shaft'] / 2; k = (d['foot'] - d['shaft']) / 2; p = d['plinth']
+    b.bevel_box(-h, h, 0, .55, 0, d['top'] + .02, white, .010, m)
+    collar(b, -h, h, 0, .5, [(k + .01, 0), (k + .01, p - .085), (k + .017, p - .075), (k + .017, p - .050), (k, p - .028), (.010, p - .006), (0, p)], white, m)
+    (_south_console if side == 'S' else _north_console)(b, m, h, white, hood_mat, gilt, bracket)
+
+
+def _south_console(b, m, h, white, hood_mat, timber, bracket):
+    collar(b, -h, h, 0, .5, [(0, 2.52), (.014, 2.53), (.020, 2.55), (.014, 2.57), (0, 2.58)], white, m)
+    collar(b, -h, h, 0, .5, [(0, 2.965), (.011, 2.975), (.011, 3.000), (.026, 3.022), (.048, 3.062), (.056, 3.075), (.056, 3.118), (.068, 3.128), (.068, 3.162)], white, m)
+    if not bracket: return                                           # hidden behind the continuous name board
+    # a pair of scrolled brackets with a slot of bare timber between them
+    prof = [(.0, 3.160), (-.068, 3.160), (-.072, 3.194), (-.089, 3.257), (-.116, 3.319), (-.154, 3.377), (-.196, 3.433), (-.217, 3.494), (-.226, 3.560), (-.224, 3.643), (-.229, 3.722), (-.229, 3.762)]
+    for xa, xb in ((-h - .004, -h + .180), (h - .180, h + .004)):
+        mould(b, prof, xa, xb, white, m, back=.12)
+        collar(b, xa, xb, -.229, .1, [(0, 3.688), (.012, 3.695), (.012, 3.722), (.022, 3.732), (.022, 3.760)], white, m)
+    mould(b, [(y + .060, z) for y, z in prof], -h + .180, h - .180, timber or white, m, back=.12)
+    # stilted half-round drum standing behind the cornice edge, white rim
+    r, z0, st = .254, 4.02, .126
+    out = [(-r, z0), (-r, z0 + st)] + [(-r * math.cos(math.radians(a)), z0 + st + r * math.sin(math.radians(a))) for a in range(12, 180, 12)] + [(r, z0 + st), (r, z0)]
+    y0 = -.200
+    _arch(b, out, y0, .12, hood_mat or white, m, M.lead())
+    ring = lambda f: [(px * f, z0 + st + (pz - z0 - st) * f if pz > z0 + st else pz) for px, pz in out]
+    ri, ro = ring(.86), ring(.955)
+    for i in range(len(out) - 1):
+        b.quad((ro[i][0], y0 - .004, ro[i][1]), (ri[i][0], y0 - .004, ri[i][1]), (ri[i + 1][0], y0 - .004, ri[i + 1][1]), (ro[i + 1][0], y0 - .004, ro[i + 1][1]), white, m)
+
+
+def _north_console(b, m, h, white, _, bronze, bracket):
+    h2 = .262; bz = bronze or white
+    b.box(-h + .004, h - .004, .004, .55, 3.46, 4.50, white, m)       # the pier carries on behind the console
+    collar(b, -h, h, 0, .5, [(0, 3.415), (.010, 3.425), (.010, 3.445), (.022, 3.455), (.022, 3.475)], white, m)
+    for k in (-1, 0, 1):                                             # three little teeth under the ledge
+        b.add([(k * .155 - .052, -.058, 3.490), (k * .155 + .052, -.058, 3.490), (k * .155 + .052, .0, 3.490), (k * .155 - .052, .0, 3.490),
+               (k * .155 - .020, -.040, 3.585), (k * .155 + .020, -.040, 3.585), (k * .155 + .020, 0, 3.585), (k * .155 - .020, 0, 3.585)],
+              [(0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)], bz, m)
+    collar(b, -h2, h2, -.050, .1, [(.0, 3.578), (.022, 3.588), (.026, 3.612), (.020, 3.632), (0, 3.638)], white, m)
+    curve = [(-.070, 3.630), (-.074, 3.700), (-.077, 3.780), (-.080, 3.860), (-.086, 3.938), (-.095, 4.014), (-.110, 4.080), (-.131, 4.138), (-.150, 4.170), (-.174, 4.198), (-.204, 4.222), (-.246, 4.242), (-.296, 4.258)]
+    mould(b, [curve[0]] + [(y + .034, z) for y, z in curve[1:-1]] + [curve[-1]], -h2 + .01, h2 - .01, bz, m, back=.12)
+    for xa, xb in ((-h2, -h2 + .070), (-.118, -.052), (.052, .118), (h2 - .070, h2)):   # ribs between the flutes
+        mould(b, curve, xa, xb, white, m, back=.12)
+    mould(b, curve[:2], -h2, h2, white, m, back=.12); mould(b, curve[9:], -h2, h2, white, m, back=.12)
+    collar(b, -h2, h2, -.285, .1, [(.010, 4.255), (.026, 4.268), (.026, 4.300), (.040, 4.314), (.040, 4.346), (.055, 4.360), (.055, 4.396), (.068, 4.410), (.068, 4.448), (.046, 4.462), (.046, 4.490)], white, m)
+    # block with stepped flanks under a round hood; a bronze ball in the face
+    y0, y1, zc, r = -.300, .12, 4.885, .272
+    for k in range(5):
+        o = (.0, .020, .036, .020, .0)[k]
+        b.bevel_box(-h2 - o, h2 + o, y0 + .05, y1, 4.485 + k * .078, 4.485 + (k + 1) * .078 - .008, white, .006, m)
+    b.box(-h2, h2, y0 + .015, y1, 4.480, zc + .02, white, m)
+    out = [(-r, zc - .03)] + [(-r * math.cos(math.radians(a)), zc + r * math.sin(math.radians(a))) for a in range(0, 181, 12)] + [(r, zc - .03)]
+    _arch(b, out, y0 + .02, y1, white, m, M.lead())
+    ro = [(-(r + .022) * math.cos(math.radians(a)), zc + (r + .022) * math.sin(math.radians(a))) for a in range(0, 181, 12)]
+    ri = [(-(r - .045) * math.cos(math.radians(a)), zc + (r - .045) * math.sin(math.radians(a))) for a in range(0, 181, 12)]
+    n = len(ro)
+    v = [(p, y0 - .012, q) for p, q in ro] + [(p, y0 - .012, q) for p, q in ri] + [(p, y0 + .06, q) for p, q in ro] + [(p, y0 + .06, q) for p, q in ri]
+    F = []
+    for i in range(n - 1):
+        F += [(i, n + i, n + i + 1, i + 1), (i + 1, 2 * n + i + 1, 2 * n + i, i), (n + i, 3 * n + i, 3 * n + i + 1, n + i + 1)]
+    b.add(v, F, white, m)
+    b.sphere((0, y0 + .022, zc - .070), .132, bz, m, seg=28, rings=16, squash=(1, .72, 1))
+    b.lathe([(.176, 0), (.172, .014), (.150, .016), (.146, 0)], white, m @ T(0, y0 + .016, zc - .070) @ R('X', 90), seg=32, cap=False)
 
 
 def _arch(b, outline, y0, y1, mat, m, topmat):
@@ -180,10 +175,10 @@ def _arch(b, outline, y0, y1, mat, m, topmat):
 # --------------------------------------------------------------------------
 # doors and gates
 # --------------------------------------------------------------------------
-def door(b, x0, x1, y, z0, wood, frm, glass, brass, m, r, panes=1, bead=None, solid=False):
+def door(b, x0, x1, y, z0, wood, frm, glass, brass, m, r, head, bead=None, solid=False):
     """Half-glazed panelled door in its frame, with fanlight above."""
     f = .055
-    ztop = 2.36; zhead = L.Z['head'] - .06
+    ztop = 2.33; zhead = head - .06
     for xa, xb in ((x0, x0 + f), (x1 - f, x1)):
         b.bevel_box(xa, xb, y - .05, y + .05, z0, zhead, frm, .006, m)
     b.bevel_box(x0, x1, y - .06, y + .05, ztop, ztop + .075, frm, .008, m)
@@ -300,20 +295,22 @@ def railing(b, x0, x1, y, iron, m, h=1.74):
 # --------------------------------------------------------------------------
 def shop(no, sp):
     """Build the joinery of one bay (between its piers)."""
-    g = geom(no, sp); m = L.bay_matrix(no); r = rng('shop', no); z = L.Z
+    g = geom(no, sp); m = L.bay_matrix(no); r = rng('shop', no)
     b = Mesh(f'Shopfront {no:02d}')
     wood = M.paint(sp['wood']); frm = M.paint(sp.get('frame', '#DAD8CF')); fas = M.paint(sp.get('fascia', sp['wood']))
     bead = M.gold() if sp.get('bead') else None
     glass = M.shop_glass(); brass = M.gold('Brass', rough=.22, col='#C9A24A'); iron = M.iron(); ceil = M.paint('#CFCCC2', name='Soffit paint', rough=.4, beads=0)
     xl, xr, (d0, d1) = g['xl'], g['xr'], g['doorx']
-    lo, hi = -g['half'], g['half']; sill, head = z['sill'], z['head']; f = .055
+    lo, hi = -g['half'], g['half']; sill, head = g['sill'], g['head']; f = .055
     tr = sp.get('transom')
+    side = L.BAY[no]['side']
     if sp.get('flat_board'):
-        _flat_board(b, lo, hi, fas, wood, m)
+        flat = lambda n: L.shops().get(n, {}).get('flat_board')       # runs on over a pier only where the next shop shares it
+        _flat_board(b, lo if flat(no - 2) else xl, hi if flat(no + 2) else xr, fas, wood, m)
     else:
-        _sloping_board(b, lo, hi, xl, xr, fas, wood, m)
-    _cornice(b, lo, hi, wood, m, r)
-    b.box(xl, xr, -.045, RD + .05, head + .055, head + .10, ceil, m)
+        _sloping_board(b, board(no), xl, xr, head, fas, wood, m)
+    _cornice(b, side, lo, hi, wood, m, r)
+    b.box(xl, xr, .03, RD + .05, head + .055, head + .10, ceil, m)
 
     # --- front windows
     for i, win in enumerate(filter(None, (g['win'], g['win2']))):
@@ -356,7 +353,7 @@ def shop(no, sp):
     tz = M.ground('Terrazzo', '#9A8F73', None, None, micro=.10, film_rough=.10, agg_scale=1.0, spots=False, darken=.55)
     b.box(px[0], px[1], .02, RD + .05, -.02, .028, tz, m)
     b.bevel_box(d0, d1, RD - .10, RD + .06, .0, .075, M.stone('Step stone', '#A39B88', '#5F594C', .5), .01, m)
-    door(b, d0 + (.03 if g['hand'] == 'L' else 0), d1 - (.03 if g['hand'] == 'R' else 0), RD, .075, M.paint(sp.get('doorc', sp['wood'])), wood, glass, brass, m, r, bead=bead, solid=sp.get('door_solid', False))
+    door(b, d0 + (.03 if g['hand'] == 'L' else 0), d1 - (.03 if g['hand'] == 'R' else 0), RD, .075, M.paint(sp.get('doorc', sp['wood'])), wood, glass, brass, m, r, head, bead=bead, solid=sp.get('door_solid', False))
     if g['win2']:                                                    # lining either side of a centred door
         b.box(ix - .0, d0, RD - .03, RD + .03, 0, head, wood, m)
     gt = sp.get('gate'); gx = (min(cx, ds) + .06, max(cx, ds) - .035); gy = FY - .03
@@ -368,34 +365,41 @@ def shop(no, sp):
     return g
 
 
-def _sloping_board(b, lo, hi, xl, xr, fas, wood, m):
+def _sloping_board(b, bd, xl, xr, head, fas, wood, m):
     """Name board leaning out between the consoles, with its mouldings."""
-    a, c = FAS0, FAS1
-    y, z = a
-    mould(b, [(y + .07, z - .155), (y + .03, z - .15), (y + .03, z - .11), (y + .015, z - .10), (y - .003, z - .07), (y - .013, z - .04), (y - .013, z - .01), a], xl - .02, xr + .02, wood, m, back=.12)
-    mould(b, [a, c], xl - .02, xr + .02, fas, m, back=.12)
+    a, c = bd; y, z = a
+    b.box(xl - .02, xr + .02, FY - .06, .30, head + .02, z + .02, wood, m)
+    mould(b, [(y + .040, z - .172), (y + .012, z - .165), (y + .012, z - .125), (y - .002, z - .115), (y - .016, z - .080), (y - .022, z - .045), (y - .022, z - .012), a], xl - .04, xr + .04, wood, m, back=.30)
+    mould(b, [a, c], xl - .04, xr + .04, fas, m, back=.30)
     n = Vector((0, a[1] - c[1], c[0] - a[0])).normalized()
-    for t0, t1, dd in ((.0, .05, .014), (.95, 1.0, .014)):
+    for t0, t1 in ((.0, .055), (.945, 1.0)):
         p, q = [Vector((0, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t)) for t in (t0, t1)]
-        mould(b, [(p.y, p.z), (p.y + n.y * dd, p.z + n.z * dd), (q.y + n.y * dd, q.z + n.z * dd), (q.y, q.z)], xl, xr, wood, m, back=.0)
+        mould(b, [(p.y, p.z), (p.y + n.y * .013, p.z + n.z * .013), (q.y + n.y * .013, q.z + n.z * .013), (q.y, q.z)], xl, xr, wood, m, back=.05)
+
+
+FLAT_Y = -.24               # face of the continuous Goldsboro board
 
 
 def _flat_board(b, lo, hi, fas, wood, m):
-    """One upright board running unbroken across several shops."""
-    z0, z1 = FAS0[1] - .10, FAS1[1] - .02
-    b.box(lo - .001, hi + .001, FLAT_Y, .12, z0, z1, fas, m)
-    for za in (z0, z1 - .05): b.bevel_box(lo - .001, hi + .001, FLAT_Y - .018, FLAT_Y + .01, za, za + .05, wood, .006, m)
+    """One upright board running unbroken across three shops, over the piers."""
+    z0, z1 = 3.17, 3.76
+    b.box(lo - .001, hi + .001, FLAT_Y, .30, z0, z1, fas, m)
+    for za in (z0, z1 - .05): b.bevel_box(lo - .001, hi + .001, FLAT_Y - .016, FLAT_Y + .01, za, za + .05, wood, .006, m)
 
 
-def _cornice(b, lo, hi, wood, m, r):
-    y, z = FAS1; top = z + .243
-    cor = [(y, z), (y - .04, z + .003), (y - .04, z + .030), (y - .063, z + .037), (y - .063, z + .060), (y - .075, z + .087), (y - .107, z + .125), (y - .130, z + .140), (y - .130, z + .170), (y - .157, z + .177), (y - .157, z + .230), (y - .145, top)]
-    mould(b, cor, lo, hi, wood, m, back=.12)
-    leadm = M.lead(); e = y - .170; w = .12                          # lead flashing falling away from the wall
-    b.add([(lo, e, top - .018), (hi, e, top - .018), (hi, e, top + .006), (lo, e, top + .006), (hi, w, top + .115), (lo, w, top + .115), (lo, e + .025, top - .02), (hi, e + .025, top - .02)], [(0, 1, 2, 3), (3, 2, 4, 5), (6, 7, 1, 0)], leadm, m)
+CORNICE = {                 # exposed profile (y, z), bottom to top
+    'S': [(-.171, 3.745), (-.345, 3.752), (-.345, 3.779), (-.358, 3.786), (-.358, 3.812), (-.366, 3.838), (-.382, 3.872), (-.396, 3.886), (-.396, 3.908), (-.408, 3.914), (-.408, 3.958), (-.400, 3.971)],
+    'N': [(-.016, 4.190), (-.040, 4.196), (-.040, 4.226), (-.054, 4.234), (-.056, 4.268), (-.072, 4.306), (-.098, 4.352), (-.116, 4.368), (-.116, 4.400), (-.140, 4.414), (-.140, 4.524), (-.130, 4.539)],
+}
+
+
+def _cornice(b, side, lo, hi, wood, m, r):
+    cor = CORNICE[side]; mould(b, cor, lo, hi, wood, m, back=.30)
+    leadm = M.lead(); e, top = cor[-1][0] - .024, cor[-1][1]; w = .115    # lead flashing falling away from the wall
+    b.add([(lo, e, top - .018), (hi, e, top - .018), (hi, e, top + .006), (lo, e, top + .006), (hi, w, top + .088), (lo, w, top + .088), (lo, e + .025, top - .02), (hi, e + .025, top - .02)], [(0, 1, 2, 3), (3, 2, 4, 5), (6, 7, 1, 0)], leadm, m)
     k = lo + r.uniform(.5, 1.2)
     while k < hi - .2:
-        b.tube([(k, e - .003, top - .003), (k, e + .005, top + .017), (k, w, top + .126)], .011, leadm, m, seg=6); k += r.uniform(1.2, 1.9)
+        b.tube([(k, e - .003, top - .003), (k, e + .005, top + .017), (k, w, top + .099)], .011, leadm, m, seg=6); k += r.uniform(1.2, 1.9)
 
 
 def _corner_fillets(b, x0, x1, z, y, mat, m, rad=.085):
@@ -451,7 +455,7 @@ def rod_grille(b, x0, x1, z0, z1, y, steel, m):
 def awning(b, x0, x1, col, m, r, reach=.30):
     """Scalloped canvas blind, wound in for the night with its valance hanging."""
     cv = M.plain(col, .85, name='Awning canvas', var=.35); ir = M.iron()
-    n = 54; y0, z0, y1, z1 = -.06, 3.60, -.06 - reach, 3.46
+    n = 54; y0, z0, y1, z1 = .02, 3.66, .02 - reach, 3.52
     top, bot, hem = [], [], []
     for i in range(n + 1):
         x = x0 - .05 + (x1 - x0 + .10) * i / n
@@ -474,7 +478,8 @@ def pilasters(specs):
             b = Mesh(f'Pier {side}{i:02d}')
             hood = M.paint(sp.get('hood', '#8E9190'), rough=.35) if side == 'S' else None
             gilt = M.gold('Bronze paint', rough=.38, col='#A07A3E') if side == 'N' else M.paint('#7A5A3A', name='Bare timber, ochre', rough=.55)
-            pilaster(b, side, 0, white, L.side_matrix(side, x), hood, gilt, no, bracket=not specs.get(no, {}).get('flat_board') or i in (0, len(P) - 1))
+            k = (2 if side == 'N' else 1) + 2 * i; shared = all(specs.get(n, {}).get('flat_board') for n in (k - 2, k))     # behind the continuous board
+            pilaster(b, side, 0, white, L.side_matrix(side, x), hood, gilt, no, bracket=not shared)
             b.to_object('SHOPFRONTS')
 
 

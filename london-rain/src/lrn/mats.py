@@ -119,14 +119,23 @@ def _wall_uv(g):
     return g.mixf(side, p.x, p.y), p.z, p, n, g.mixv(side, (1, 0, 0), (0, 1, 0))
 
 
-def _brick(g, along, z, L, H, joint, bond=.5, soft=.0012):
-    """Running bond. Returns mortar mask (1 = joint), per-brick random colour, edge distance."""
+def _brick(g, along, z, L, H, joint, bond='running', soft=.0012):
+    """Brickwork. Returns mortar mask (1 = joint), per-brick random colour and
+    distance to the nearest edge. Bonds: running, flemish (header and stretcher
+    in every course) or english (courses of headers and stretchers in turn)."""
     row = (z / H).floor()
     fz = z - row * H
-    a = along + (row % 2.0) * (L * bond)
-    col = (a / L).floor()
-    fa = a - col * L
-    e = fa.min(L - fa).min(fz.min(H - fz))
+    odd = row % 2.0
+    if bond == 'flemish':
+        P = L * 1.5; a = along + odd * (P * .5)
+        c = (a / P).floor(); f = a - c * P; hd = g.math('LESS_THAN', f, L * .5)
+        ex = g.mixf(hd, (f - L * .5).min(P - f), f.min(L * .5 - f)); col = c * 2.0 + hd
+    elif bond == 'english':
+        w = g.mixf(odd, L, L * .5); a = along + odd * (L * .25)
+        col = (a / w).floor(); f = a - col * w; ex = f.min(w - f)
+    else:
+        a = along + odd * (L * .5); col = (a / L).floor(); f = a - col * L; ex = f.min(L - f)
+    e = ex.min(fz.min(H - fz))
     mortar = 1.0 - e.smooth(joint * .5 - soft, joint * .5 + soft)
     rnd = g.white(g.comb(col, row, 7.0), dims='3D', color=True)
     return mortar, rnd, e
@@ -135,14 +144,15 @@ def _brick(g, along, z, L, H, joint, bond=.5, soft=.0012):
 # --------------------------------------------------------------------------
 # masonry
 # --------------------------------------------------------------------------
-def glazed_brick(name='Glazed brick, cream', base='#E9DDB4', L=.228, H=.0755):
+def glazed_brick(name='Glazed brick, cream', base='#E9DDB4', L=.230, H=.0762, bond='running'):
     def build(nm):
         m, g = material(nm); c = _ctl(g)
         a, z, p, n, tu = _wall_uv(g)
-        mort, rnd, e = _brick(g, a, z, L, H, .0055)
+        mort, rnd, e = _brick(g, a, z, L, H, .0055, bond)
         s1, s2, s3, _ = _atlas(g, a, z, .16)
         f1, f2, f3, _ = _atlas(g, a, z, 2.3, .31)
-        tone = g.ramp(rnd.x, [(0.0, srgb('#C9B98A')), (.18, srgb('#DCCD9C')), (.55, srgb(base)), (.86, srgb('#EFE6C6')), (1.0, srgb('#D8C48A'))])
+        bs = srgb(base)[:3]; sh = lambda k, y=1.0: tuple(min(1.0, c * k * (y if i == 2 else 1.0)) for i, c in enumerate(bs))
+        tone = g.ramp(rnd.x, [(0.0, sh(.68, .80)), (.18, sh(.86, .90)), (.55, sh(1.0)), (.86, sh(1.12, 1.08)), (1.0, sh(.82, .78))])
         soot = s1.smooth(.5, .95)
         col = g.mix(soot * .5 + s3.smooth(.55, .95) * .3, tone, srgb('#8F8157'))
         col = g.mix(f2.smooth(.6, .95) * .25, col, srgb('#A8986A'))        # crazing
@@ -159,7 +169,7 @@ def glazed_brick(name='Glazed brick, cream', base='#E9DDB4', L=.228, H=.0755):
     return _get(name, build)
 
 
-def red_brick(name='Terracotta brick, orange', a='#A9623A', b='#C27C4C', c_='#8B4A2C', gloss=.32, L=.225, H=.0755, mortar='#75604A'):
+def red_brick(name='Terracotta brick, orange', a='#A9623A', b='#C27C4C', c_='#8B4A2C', gloss=.42, L=.230, H=.0762, mortar='#75604A'):
     def build(nm):
         m, g = material(nm); c = _ctl(g)
         u, z, p, n, tu = _wall_uv(g)

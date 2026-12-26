@@ -26,6 +26,8 @@ o = a.parse_args(sys.argv[sys.argv.index('--') + 1:])
 sc = bpy.context.scene; vl = sc.view_layers[0]; r = sc.render
 cam = light.use_camera(o.shot, o.scale)
 if o.res: r.resolution_x, r.resolution_y = [int(v) for v in o.res.split('x')]
+for ob in bpy.data.objects:                      # the string of lamps along the walk belongs to the aerial view
+    if ob.name.startswith('Walk markers'): ob.hide_render = not cam.name.startswith('06')
 if not o.rain:                                   # rain is added in the darkroom, lit by the same lamps
     for n in ('RAIN',):
         c = bpy.data.collections.get(n)

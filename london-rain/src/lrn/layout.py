@@ -23,7 +23,7 @@ WORLD_TO_COURT = COURT_TO_WORLD.inverted()
 
 # --- plan (survey: Street View July 2026 and dated photographs, 2005 to 2026)
 FACE = 3.17                             # |y| of the pilaster faces: 6.34 m between fronts
-WALL = 3.29                             # |y| of the upper brick wall face
+WALL = 3.27                             # |y| of the cream brick wall face
 BASE = {'N': .085, 'S': .035}           # paving height at the foot of each front (the court is a shallow V)
 N_BAYS, S_BAYS = 12, 14                 # even numbers north, odd numbers south, both counted from the east
 _N = (24.02, 4.275)                     # east pier and pitch of the evenly spaced north side
@@ -44,21 +44,18 @@ def from_map(x, y):
     return v.x, v.y
 
 
-# --- shopfront heights
-Z = dict(
-    plinth=.52,                         # top of the pilaster base block
-    band=2.55,                          # thin moulding part-way up the pilaster
-    cap0=3.26, cap1=3.48,               # pilaster capital
-    fascia0=3.56, fascia1=4.20,         # sloping name board
-    cornice0=4.20, cornice1=4.52,       # shop cornice
-    hood=4.98,                          # top of the round console cap
-    sill=.78,                           # shop window sill
-    transom=2.62,                       # transom bar
-    head=3.40,                          # top of the shop window
-)
-PILASTER_W = .40
-RECESS = 1.05                           # depth of the doorway recess
-ROOM = 3.2                              # depth of the modelled shop interior
+# --- shopfront heights above the paving. The two sides are different designs:
+# the north fronts are taller, with one fluted console per pier; the south
+# ones are lower, with paired scrolls and a deep cornice.
+DIM = {
+    'N': dict(sill=.76, head=3.56, plinth=.67, shaft=.50, foot=.56, top=3.46, board=((.070, 3.86), (-.016, 4.19)), cornice=4.539, hood=5.20),
+    'S': dict(sill=.68, head=3.03, plinth=.484, shaft=.56, foot=.62, top=3.16, board=((.024, 3.345), (-.171, 3.745)), cornice=3.971, hood=4.40),
+}
+
+
+def dim(no):
+    """Heights and profile of the side a shop stands on."""
+    return DIM[BAY[no]['side']]
 
 
 def _bays():
