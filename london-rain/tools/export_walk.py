@@ -12,7 +12,7 @@ d = json.load(open(os.path.join(R, 'data', 'context.json')))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, 'page', 'walk.json')
 route = LineString(d['route'])
 x0, y0, x1, y1 = route.bounds
-B = (round(x0 - 130), round(y0 - 90), round(x1 + 90), round(y1 + 120)); area = box(*B)
+B = (round(x0 - 130), round(y0 - 180), round(x1 + 90), round(y1 + 205)); area = box(*B)          # a little taller than wide, like the frame it is drawn in
 
 
 def rings(p, tol):
@@ -23,5 +23,6 @@ def rings(p, tol):
 
 b = [r for i in d['buildings'] if not i['p'] or i['h'] > 8 for r in rings(i['o'], 1.2)]
 w = [r for p in d['water'] for r in rings(p, 1.5)]
-json.dump(dict(box=B, b=b, water=w, route=[[round(x), round(y)] for x, y in route.simplify(1).coords], stops=d['stops']), open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
+stops = [dict(s, name=s['name'].replace("'", '\u2019')) for s in d['stops']]          # the page sets its apostrophes curly
+json.dump(dict(box=B, b=b, water=w, route=[[round(x), round(y)] for x, y in route.simplify(1).coords], stops=stops), open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
 print(len(b), 'buildings', len(w), 'water', os.path.getsize(out) // 1024, 'KB')
