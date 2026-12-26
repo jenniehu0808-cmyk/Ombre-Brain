@@ -14,6 +14,7 @@ import os
 
 import bpy
 import numpy as np
+from mathutils import Vector as V3
 
 from . import layout as L
 from . import mats as M
@@ -175,8 +176,31 @@ def _seat(x, y, rx, ry):
     return T(x, y, up + .0012) @ R('Y', -math.degrees(math.atan(sx))) @ R('X', math.degrees(math.atan(sy)))
 
 
-def cover_round(b, x, y, rad, iron, inlay=None, ribs=True):
+def _apron(b, m, outline, top, mat, reach=.085):
+    """Asphalt dressed up to the rim of a cover: however the road falls away, no edge stands proud of it.
+    outline: points and outward directions in the frame of the cover, (u, v, du, dv)."""
+    r = rng('apron', round(m.translation.x, 2), round(m.translation.y, 2)); n = len(outline); v = []
+    for t in (0.0, .35, .7, 1.0):
+        for u, w, du, dw in outline:
+            a = m @ V3((u - du * .004, w - dw * .004, top)); k = reach * t * (1 if t < .5 else r.uniform(.85, 1.2)); q = m @ V3((u + du * k, w + dw * k, 0))
+            f = t * t * (3 - 2 * t); v.append((q.x if t else a.x, q.y if t else a.y, a.z * (1 - f) + (z_at(q.x, q.y) + .0007) * f))
+    b.add(v, [(j * n + k, (j + 1) * n + k, (j + 1) * n + (k + 1) % n, j * n + (k + 1) % n) for j in range(3) for k in range(n)], mat, smooth=True)
+
+
+def _round(rad, n=40): return [(rad * math.cos(a), rad * math.sin(a), math.cos(a), math.sin(a)) for a in [2 * math.pi * k / n for k in range(n)]]
+
+
+def _oblong(hx, hy, n=9):
+    """Outline of a rectangle, corners included, with diagonal directions at the corners."""
+    e = [(-1 + 2 * k / n) for k in range(n)]; q = .7071
+    side = lambda k: q if k == 0 else 0.0
+    return ([(hx, hy * t, 1 - side(k) * .4142 if k == 0 else 1, -side(k)) for k, t in enumerate(e)] + [(-hx * t, hy, side(k), 1 - side(k) * .4142 if k == 0 else 1) for k, t in enumerate(e)]
+            + [(-hx, -hy * t, -(1 - side(k) * .4142 if k == 0 else 1), side(k)) for k, t in enumerate(e)] + [(hx * t, -hy, -side(k), -(1 - side(k) * .4142 if k == 0 else 1)) for k, t in enumerate(e)])
+
+
+def cover_round(b, x, y, rad, iron, inlay=None, ribs=True, bed=None):
     m = _seat(x, y, rad, rad)
+    if bed: _apron(b, m, _round(rad + .03), .0014, bed)
     b.lathe([(rad + .03, -.004), (rad + .03, .002), (rad + .004, .0025), (rad + .002, -.003)], iron, m, seg=48, cap=False)
     b.lathe([(rad, -.004), (rad, .0015), (rad * .93, .0028), (rad * .90, .0008)], iron, m, seg=48, cap=False)
     b.lathe([(rad * .90, -.01), (rad * .90, .0008), (0, .0008)], inlay or iron, m, seg=48)
@@ -188,9 +212,10 @@ def cover_round(b, x, y, rad, iron, inlay=None, ribs=True):
                 b.box(-.011, .011, -.022, .022, 0, .0034, iron, m @ T(rad * rr * math.cos(a), rad * rr * math.sin(a), 0) @ R('Z', math.degrees(a)))
 
 
-def cover_rect(b, x, y, lx, ly, iron, infill, ang=0.0, studs=True):
+def cover_rect(b, x, y, lx, ly, iron, infill, ang=0.0, studs=True, bed=None):
     m = _seat(x, y, lx / 2, ly / 2) @ R('Z', ang)
     f = .035
+    if bed: _apron(b, m, _oblong(lx / 2 + f, ly / 2 + f), .0014, bed)
     for a0, a1, c0, c1 in ((-lx / 2 - f, lx / 2 + f, -ly / 2 - f, -ly / 2), (-lx / 2 - f, lx / 2 + f, ly / 2, ly / 2 + f),
                            (-lx / 2 - f, -lx / 2, -ly / 2, ly / 2), (lx / 2, lx / 2 + f, -ly / 2, ly / 2)):
         b.bevel_box(a0, a1, c0, c1, -.01, .0022, iron, .0015, m)
@@ -281,19 +306,18 @@ def build():
         t = 2 * math.pi * k / 46; f = 1.16 + .13 * math.sin(3 * t + 1) + .08 * math.sin(7 * t) + r.uniform(-.05, .05); ring.append((hx + ha * f * math.cos(t), hy + hb * f * math.sin(t), r.uniform(.007, .021) * (1 + .5 * math.sin(2 * t))))
     b2 = [(px + w_ * math.cos(2 * math.pi * k / 46), py + w_ * math.sin(2 * math.pi * k / 46)) for k, (px, py, w_) in enumerate(ring)]
     c.add([(p, q, z_at(p, q) + .0006) for p, q, _ in ring] + [(p, q, z_at(p, q) + .0022) for p, q in b2], [(k, 46 + k, 46 + (k + 1) % 46, (k + 1) % 46) for k in range(46)], lip, smooth=True)
-    x, y = at(3.46, 3.74); cover_round(c, x, y, .150, pale, pale, ribs=False)
+    x, y = at(3.46, 3.74); cover_round(c, x, y, .150, pale, pale, ribs=False, bed=smooth)
     crown = [(-.045, -.030), (.045, -.030), (.052, .022), (.026, -.002), (0, .034), (-.026, -.002), (-.052, .022)]
     c.prism_z([(x - v, y + u) for u, v in crown], z_at(x, y), z_at(x, y) + .0034, iron)
-    x, y = at(-2.32, 2.74); cover_rect(c, x, y, .50, .70, iron, south)
-    for k in (-1, 1): c.box(x + k * .325 - .02, x + k * .325 + .02, y - .40, y + .40, z_at(x, y) - .01, z_at(x, y) + .003, iron)
-    x, y = at(-1.24, 2.65); cover_rect(c, x, y, .15, .15, iron, iron, studs=False)
-    x, y = at(-3.99, 3.56); cover_round(c, x, y, .18, pale, cement, ribs=False)
-    x, y = at(10.48, 4.25); cover_round(c, x, y, .16, pale, pale, ribs=False)
-    x, y = at(14.68, 2.65); cover_rect(c, x, y, .55, .55, cement, cement, studs=False); cover_round(c, x, y, .245, iron, cement, ribs=False); c.lathe([(.028, 0), (.026, .004), (0, .005)], iron, T(x, y, z_at(x, y)), seg=20)
-    x, y = at(13.07, 3.93); cover_rect(c, x, y, .20, .20, iron, iron, ang=45, studs=False)
-    x, y = at(-38.55, .62); cover_round(c, x, y, .165, iron)
-    x, y = at(-36.0, -.19); cover_round(c, x, y, .150, pale, cement, ribs=False)
-    x, y = at(-32.38, -1.62); cover_rect(c, x, y, .72, .84, iron, iron, studs=False)
+    x, y = at(-2.32, 2.74); cover_rect(c, x, y, .50, .70, iron, south, bed=smooth)
+    x, y = at(-1.24, 2.65); cover_rect(c, x, y, .15, .15, iron, iron, studs=False, bed=tar)
+    x, y = at(-3.99, 3.56); cover_round(c, x, y, .18, pale, cement, ribs=False, bed=smooth)
+    x, y = at(10.48, 4.25); cover_round(c, x, y, .16, pale, pale, ribs=False, bed=smooth)
+    x, y = at(14.68, 2.65); cover_rect(c, x, y, .55, .55, cement, cement, studs=False, bed=smooth); cover_round(c, x, y, .245, iron, cement, ribs=False); c.lathe([(.028, 0), (.026, .004), (0, .005)], iron, T(x, y, z_at(x, y)), seg=20)
+    x, y = at(13.07, 3.93); cover_rect(c, x, y, .20, .20, iron, iron, ang=45, studs=False, bed=smooth)
+    x, y = at(-38.55, .62); cover_round(c, x, y, .165, iron, bed=smooth)
+    x, y = at(-36.0, -.19); cover_round(c, x, y, .150, pale, cement, ribs=False, bed=smooth)
+    x, y = at(-32.38, -1.62); cover_rect(c, x, y, .72, .84, iron, iron, studs=False, bed=smooth)
     for k in range(14): c.box(x - .33, x + .33, y - .38 + k * .056, y - .36 + k * .056, z_at(x, y), z_at(x, y) + .006, iron)
     gx, gy = GULLY; z = z_at(gx, gy) - .003                      # the one drain
     c.bevel_box(gx - .12, gx + .12, gy - .11, gy + .11, z - .02, z + .002, iron, .002)
