@@ -72,7 +72,7 @@ def anchor(g, piers):
     return {'flats': (4.0, -3.3, 8.6), 'east end': (30.0, 2.9, 2.2), 'west end': (-34.0, 2.9, 2.2), 'sky': (60.0, -1.4, 29.0)}.get(g)
 
 
-def owners(s, names, piers):
+def owners(s, names, piers, lv):
     """Index map: which light would you be touching here?"""
     x, y, z = [s.pos[..., i] for i in range(3)]
     ix = {n: i + 1 for i, n in enumerate(names)}
@@ -109,6 +109,12 @@ def owners(s, names, piers):
         if n.startswith(('gas', 'swag')) and (own == ix[n]).any():
             d = cv2.distanceTransform((own != ix[n]).astype(np.uint8), cv2.DIST_L2, 5); m = d < halo; out[m] = ix[n]; halo[m] = d[m]
     own[own != out] = 0                                   # not where a sign or a lamp hangs in front
+    # the wet road belongs, spot by spot, to the lamp that would shine there most
+    road = (s.nrm[..., 2] > .8) & (z < .25) & (s.depth < 300) & (out == 0); best = np.full(out.shape, 1e-4, np.float32); who = np.zeros_like(out)
+    for n in names:
+        if n in ('city', 'landmarks', 'walk'): continue
+        a = cv2.GaussianBlur(s.g[n] @ LUMA * np.float32(lv.get(n, lv.get('*', 1.0))), (0, 0), .005 * s.w); m = a > best; best[m] = a[m]; who[m] = ix[n]
+    out[road] = who[road]
     return out, own
 
 
@@ -224,7 +230,7 @@ def main():
     order = [g for note in sc['order'] for g in note]; boost = look.get('dark_boost', 1.1)
     names = sorted(s.g, key=lambda n: order.index(n) if n in order else -1 if n == 'sky' else 99)
     table = Table(); table.write(path('agx.png'))
-    own, mine = [cv2.resize(m, (W, H), interpolation=cv2.INTER_NEAREST) for m in owners(s, names, piers)]
+    own, mine = [cv2.resize(m, (W, H), interpolation=cv2.INTER_NEAREST) for m in owners(s, names, piers, lv)]
     pos = cv2.resize(s.pos, (W, H), interpolation=cv2.INTER_NEAREST)
     layers = {}; total = 0; art = {}
     for i, n in enumerate(names):

@@ -103,7 +103,7 @@ class Shot:
         bases = base.split('+'); base = bases[0]
         self.meta = json.load(open(base + '.json'))
         self.w, self.h = self.meta['res']
-        z = '+'.join([base] + [os.path.basename(q) for q in bases[1:]]) + '.v3.npz'
+        z = '+'.join([base] + [os.path.basename(q) for q in bases[1:]]) + '.v4.npz'
         if cache and os.path.exists(z) and os.path.getmtime(z) > max(os.path.getmtime(q + '.exr') for q in bases):
             f = np.load(z)
             self.pos, self.puddle, self.nrm = f['pos'].astype(np.float32), f['puddle'].astype(np.float32), f['nrm'].astype(np.float32)
@@ -142,7 +142,7 @@ class Shot:
         pixel, and the sparkle of wet grit close to the camera."""
         x, y, z = [self.pos[..., i] for i in range(3)]
         if name.startswith('swag'):
-            m = (np.abs(y) < 3.02) & (z > 4.7) & (z < 6.7); la, ld = a.max(-1), d.max(-1)
+            m = (np.abs(y) < np.where(z < 5.35, 2.78, 3.02)) & (z > 4.7) & (z < 6.7)     # the garlands, but not the heads of the piers beside them; la, ld = a.max(-1), d.max(-1)
             d = np.where((m & (la > 2.2 * ld + .02))[..., None], a, d)
         g = np.clip((self.nrm[..., 2] - .75) / .15, 0, 1) * (np.abs(z) < .3) * np.clip((16 - np.linalg.norm(self.pos - np.array(self.meta['pos'], np.float32), axis=-1)) / 8, 0, 1) * .22
         return d + (np.minimum(a, d * 4 + .01) - d) * g[..., None]

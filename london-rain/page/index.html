@@ -159,7 +159,8 @@ footer{padding:34px var(--gut) 44px;font-size:14.5px;line-height:1.7;color:var(-
  h1,#tell{width:min(100% - 2*var(--gut),var(--w));justify-self:center}
  h1{grid-area:3/1;margin-top:15px}
  #tell{grid-area:4/1;margin-top:7px;min-height:14em}
- .sing h1{display:none}
+ .sing h1,.told h1{display:none}
+ .told #tell{margin-top:12px;min-height:calc(14em + 41px)}
  .sing #tell{margin-top:12px}
  .rhyme{font-size:clamp(19px,5vw,27px);line-height:1.36}
  #roll{padding-top:36px}
@@ -326,7 +327,7 @@ $('snd').onclick=e=>{e.currentTarget.textContent='声音：'+(sound.flip()?'开'
 const kind=g=>g.startsWith('gas')?'gas':g.startsWith('swag')?'swag':/flats|end/.test(g)?'flat':g==='shop 20'?'tube':'shop';
 const lamps=Object.keys(W.lights).filter(k=>k!=='sky').map(name=>({name,...W.lights[name],kind:kind(name),on:false,v:0,from:0,since:0,pan:0,tags:[]})),by=Object.fromEntries(lamps.map(l=>[l.name,l]));
 let last=null,place='',met=false,run=null,can=false,gone=false,notes=[];     // last: the one whose story is up, place: where it was touched. met: somebody is here. can: lamps can be lit. gone: they never will be
-const say=(...n)=>$('say').replaceChildren(...n);
+const say=(...n)=>$('say').replaceChildren(...n),tell=(...n)=>{say(...n);$('stage').classList.add('told')};      // told: on a phone the story takes the title's place
 const story=(l,where)=>[el('b',l.n),el('p',l.t),...(where&&l.w?[el('small',l.w)]:[])];
 const tag=(b,l)=>{if(!gone)b.setAttribute('aria-pressed',l.on);l.tags.push(b);return b};
 const tally=()=>{const k=lamps.filter(l=>l.on).length,n=lamps.length-k;$('count').textContent=!k?'':n?`亮了 ${k} 盏，还有 ${n} 盏`:'全亮了。';$('off').hidden=!k||!met||!!run};
@@ -336,7 +337,7 @@ const noteOf=l=>Math.max(0,notes.findIndex(n=>n.includes(l)));
 /* a lit light first tells its story; only a second tap in the same place puts it out */
 function touch(l,from=''){meet();stop();sound.wake();
   if(l.on&&l===last&&from===place)set(l,false);else{set(l,true);sound.bell(noteOf(l),0,l.pan,l.kind)}
-  last=l;place=from;$('say').setAttribute('aria-live',from?'off':'polite');say(...story(l,true));tally()}
+  last=l;place=from;$('say').setAttribute('aria-live',from?'off':'polite');tell(...story(l,true));tally()}
 $('off').onclick=()=>{stop();last=null;lamps.forEach(l=>set(l,false));say(el('p',W.dark));$('play').focus({preventScroll:true})};
 
 /* the same switches as a list, the notes opening under them */
@@ -488,15 +489,17 @@ const project=([x,y,z])=>{const m=M.pv,f=i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12],w=f
 const asp=()=>M.size[0]/M.size[1];
 view.addEventListener('click',e=>{if(!pro)return;const r=view.getBoundingClientRect(),x=within(0,(e.clientX-r.left)/r.width,.9999),y=within(0,(e.clientY-r.top)/r.height,.9999);
   const k=own?((y*own.height|0)*own.width+(x*own.width|0))*4:0,name=own&&own.data[k+2]?M.layers[own.data[k+2]-1].name:'',wet=own&&own.data[k]>20;
-  if(wet&&!name)return road(x,y);
+  if(wet)return road(x,y,name);
   const far=l=>Math.hypot(l.at[0]-x,(l.at[1]-y)/asp()),near=lamps.filter(l=>l.at&&l.ring).sort((a,b)=>far(a)-far(b))[0];
   let l=by[name]||by[mate[name]];if(!l&&near&&(name!=='sky'||far(near)<.06))l=near;
-  if(l)touch(l);else if(name==='sky'){meet();stop();last=null;sound.wake();say(...story(W.lights.sky))}});
-/* a finger on the wet road: a drop, a ring, and the lamp whose reflection is nearest */
-function road(x,y){meet();sound.wake();sound.drop(x*1.6-.8);
+  if(l)touch(l);else if(name==='sky'){meet();stop();last=null;sound.wake();tell(...story(W.lights.sky))}});
+/* a finger on the wet road: a drop, a ring, and the lamp whose light lies there. One that burns already only tells its story */
+function road(x,y,name){meet();sound.wake();sound.drop(x*1.6-.8);
   const n=[x*2-1,1-y*2],m=M.inv,f=i=>m[i]*n[0]+m[i+4]*n[1]+m[i+8]+m[i+12],D=[0,1,2].map(i=>f(i)/f(3)-M.eye[i]),k=-M.eye[2]/D[2],P=[M.eye[0]+D[0]*k,M.eye[1]+D[1]*k];
   if(!calm&&D[2]<0){drops.push({x:P[0],y:P[1],t:null,s:within(.8,Math.hypot(P[0]-M.eye[0],P[1]-M.eye[1],M.eye[2])/3,9)});if(drops.length>4)drops.shift()}
   if(run)return;
+  const mine=by[name]||by[mate[name]];
+  if(mine||name==='sky'){setTimeout(()=>{if(run)return;if(!mine||mine.on){last=null;tell(...story(mine||W.lights.sky,true))}else touch(mine)},130);return}
   const off=l=>{const q=l.p&&project([l.p[0],l.p[1],-l.p[2]]);return q&&l.at?Math.hypot(q[0]-x,(q[1]-y)/asp()):50+(l.p?Math.hypot(l.p[0]-P[0],l.p[1]-P[1]):99)};
   const l=lamps.filter(q=>!q.on).sort((a,b)=>off(a)-off(b))[0];if(l)setTimeout(()=>{if(!l.on&&!run)touch(l)},130)}
 
