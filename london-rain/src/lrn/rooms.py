@@ -61,7 +61,7 @@ def room(no, sp):
     h = g['half'] - .06
     wall = M.plain(sp.get('wall', '#D9CDB0'), .7, name=f"Wall paint {sp.get('wall', '#D9CDB0').upper()}", var=.12)
     floor = M.wood(sp.get('floor', 'Dark oak') if isinstance(sp.get('floor'), str) else 'Dark oak')
-    white = M.plain('#DEDACB', .75, name='Ceiling paint', var=.1); skirt = M.plain('#BDB6A2', .5, name='Skirting')
+    cc = sp.get('ceil', '#DEDACB'); white = M.plain(cc, .75, name='Ceiling paint ' + cc.upper(), var=.1); skirt = M.plain('#BDB6A2', .5, name='Skirting')
     y0 = FY + .05
     b.quad((-h, y0, .06), (h, y0, .06), (h, DEPTH, .06), (-h, DEPTH, .06), floor, m)
     b.quad((-h, y0, CEIL), (-h, DEPTH, CEIL), (h, DEPTH, CEIL), (h, y0, CEIL), white, m)
@@ -127,12 +127,12 @@ def lighting(no, sp, g):
         lamp(no, 'table lamp', (cx - w * .3, 1.35, 1.55), 9, 2500, size=.09)
         track(b, no, a + .1, c - .1, 1.2, CEIL - .02, 4, wall, 6, 3600, r, black=False)
     elif k == 'mixed':
-        lamp(no, 'sill strip', (cx, FY + .12, g['sill'] + .05), 13, 5200, 'AREA', aim=(cx, .9, 1.5), size=(w * .85, .03))
+        lamp(no, 'sill strip', (cx, FY + .12, g['sill'] + .05), 3, 3000, 'AREA', aim=(cx, .9, 1.5), size=(w * .85, .03))
         lamp(no, 'globe', (cx - w * .25, 1.7, 2.75), 34, 2650, size=.14)
-        b.sphere((cx - w * .25, 1.7, 2.75), .135, M.glow('Opal globe', temp=2650, strength=16, sample=False, camera=6), L.bay_matrix(no), seg=24, rings=14)
+        b.sphere((cx - w * .25, 1.7, 2.75), .135, M.glow('Opal globe', temp=2650, strength=16, sample=False, camera=2.6), L.bay_matrix(no), seg=24, rings=14)
         b.tube([(cx - w * .25, 1.7, 2.9), (cx - w * .25, 1.7, CEIL)], .006, M.plain('#101012', .4, name='Track light, black'), L.bay_matrix(no), seg=6)
         track(b, no, a + .3, c - .3, .75, 2.98, 5, front, 5, 3000, r)
-        lamp(no, 'doorway', ((g['doorx'][0] + g['doorx'][1]) / 2, .55, 3.34), 6, 4300, size=.06)
+        lamp(no, 'doorway', ((g['doorx'][0] + g['doorx'][1]) / 2, .55, 3.34), 1.2, 2700, size=.06)
     elif k == 'shuttered':
         lamp(no, 'behind the shutter', (cx, 1.7, 2.7), 60, 3000, 'AREA', aim=(cx, .3, 1.6), size=(1.8, 1.0))
     elif k == 'night':

@@ -32,7 +32,7 @@ LAMPS = (
 )
 GLOBE_Z = 4.545                         # middle of the mantle cluster
 MANTLES = 6
-GAS_WATTS, GAS_KELVIN = 320, 2400
+GAS_WATTS, GAS_KELVIN = 320, 2800
 REFLECTOR = 380                         # radiance of the lit enamel dish round the burner
 ARM_Y = .2285                           # the two lantern arms stand this far either side
 
@@ -566,7 +566,7 @@ def reflector():
     """Enamel dish round the burner. It throws back the third of the light that
     goes upwards, which is what reaches the ground close to the column."""
     b = Mesh('Gas lamp reflector')
-    dish, rim = lit_enamel('Lantern reflector, lit', 2450, REFLECTOR, .95), lit_enamel('Lantern reflector, rim', 2350, REFLECTOR * .6, .42)
+    dish, rim = lit_enamel('Lantern reflector, lit', 2800, REFLECTOR, .34), lit_enamel('Lantern reflector, rim', 2700, REFLECTOR * .6, .16)
     b.lathe([(.0745, 4.6260), (.1000, 4.6290), (.1240, 4.6325)], dish, seg=36, cap=False)
     b.lathe([(.1240, 4.6325), (.1420, 4.6345), (.1490, 4.6290), (.1500, 4.6310), (.1495, 4.6400)], rim, seg=36, cap=False)
     return shared(b)
@@ -669,7 +669,11 @@ def gas_lamps():
         way = R('Z', 0 if q['looks'] > 0 else 180)
         roundel(q).to_object(c, m @ way @ T(0, 0, q['sign_z']) @ R('X', rng('sign', q['no']).uniform(-2.5, 2.5)))
         numeral(q).to_object(c, m @ way, auto_smooth=None)
-        point_light(f"L gas lamp {q['no']}, {q['end']}", m @ Vector((0, 0, GLOBE_Z)), GAS_WATTS, GAS_KELVIN, .05, c)
+        light = point_light(f"L gas lamp {q['no']}, {q['end']}", m @ Vector((0, 0, GLOBE_Z)), GAS_WATTS, GAS_KELVIN, .05, c)
+        # a few centimetres from the mantles the white enamel would burn out and swallow the globe
+        own = bpy.data.collections.get('Not lit by the gas lamps') or bpy.data.collections.new('Not lit by the gas lamps'); own.objects.link(shade)
+        for k in own.collection_objects: k.light_linking.link_state = 'EXCLUDE'
+        light.light_linking.receiver_collection = own
 
 
 # --------------------------------------------------------------------------
@@ -1081,7 +1085,7 @@ def wall_lanterns():
     hang(*coach_lantern('Lantern, no. 12 doorway', .050, .074, .150, False), L.bay_matrix(12) @ T(g['dside'] - s * .030, .52, 2.46) @ R('Z', -90 * s) @ R('Y', 1.0), 16, 2400)
     # no. 16: on the pier west of the shop, over the hanging sign
     b, glow = picture_lantern(); m = L.bay_matrix(16) @ T(-geom(16)['half'] + .085, 0, 2.955) @ R('Y', -.7)
-    hang(b, glow + Vector((0, -.03, 0)), m, 14, 2300, .05).visible_shadow = False
+    hang(b, glow + Vector((0, -.03, 0)), m, 6, 2400, .05).visible_shadow = False
 
 
 # --------------------------------------------------------------------------

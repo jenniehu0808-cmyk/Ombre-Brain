@@ -559,7 +559,7 @@ def bend(p, u, way):
 def ink(name, vinyl=False):
     """Paint named in signs.json, or given there as a hex colour."""
     p = data()['paints'].get(name, name)
-    if isinstance(p, dict): return M.gold('Gold leaf' if name == 'gold' else f'Gold leaf, {name}', p.get('rough', .36), p['gold'])
+    if isinstance(p, dict): return M.gold('Gilt lettering' if name == 'gold' else f'Gilt lettering, {name}', p.get('rough', .50), p['gold'], metal=.35)
     return M.plain(p, .35, name=f'Lettering film {p.upper()}', var=.04) if vinyl else M.paint(p)
 
 

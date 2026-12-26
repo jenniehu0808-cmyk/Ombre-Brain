@@ -21,7 +21,7 @@ def moon_direction():
     return Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
 
 
-def sky(strength=1.0, moon=1.0):
+def sky(strength=.065, moon=2.1):
     sc = bpy.context.scene
     w = bpy.data.worlds.new('Rain cloud over the West End'); sc.world = w
     if w.node_tree is None: w.use_nodes = True
@@ -58,11 +58,11 @@ def sky(strength=1.0, moon=1.0):
 # name: (position, target, lens mm, (width, height), exposure, f-stop, focus target or None)
 CAMERAS = {
     '01 East, towards the moon': ((-9.2, -.60, 1.52), (12.0, .26, 1.56), 25, (1440, 1800), 0.0, 5.6, (4.0, 0, 1.5)),        # level, so the walls stand upright
-    '02 Look down': ((-8.98, -.33, 1.50), (-6.18, -.30, .0), 40, (1440, 1800), 0.0, 5.6, (-6.4, -.3, 0)),          # same spot, head bowed: chandelier and moon in one puddle
+    '02 Look down': ((-8.98, -.33, 1.50), (-6.27, -.30, .0), 65, (1440, 1800), 0.0, 8.0, (2.83, -.2, -5.04)),          # same spot, head bowed: chandelier and moon in one puddle
     '03 West, towards the bookshops': ((11.2, .55, 1.50), (-10.0, -.25, 2.90), 24, (1920, 1200), 0.0, 5.6, (2.0, 0, 1.4)),
-    '04 Marchpane window': ((-7.75, -1.42, 1.48), (-8.10, 3.4, 1.80), 31, (1440, 1800), 0.0, 2.8, (-8.0, 3.36, 1.6)),
-    '05 Look up': ((-5.40, -.35, 1.40), (2.51, .0, 5.72), 45, (1440, 1800), 0.0, 4.0, (2.4, 0, 5.4)),
-    '06 The walk, from the air': ((-235, 14, 205), (300, -186, 84), 23, (1440, 1800), 0.0, 8.0, None),
+    '04 Marchpane window': ((-7.75, -1.42, 1.48), (-8.42, 3.4, 1.80), 29.5, (1440, 1800), 0.0, 2.8, (-8.0, 3.36, 1.6)),
+    '05 Look up': ((-5.70, .25, 1.40), (2.51, .05, 5.29), 45, (1440, 1800), 0.0, 4.0, (2.4, 0, 5.4)),
+    '06 The walk, from the air': ((-235, 14, 205), (300, -186, 99), 20.5, (1440, 1800), 0.0, 8.0, None),
     '09 Under the second gas lamp': ((12.2, .92, 1.52), (15.62, -.22, 2.78), 24, (1440, 1800), 0.0, 4.0, (15.4, -.2, 2.2)),
     # the two sides unrolled: flat, to scale, seen from the middle of the court. A negative lens is the width of an orthographic view in metres.
     '07 North side, unrolled': ((-1.60, .82, 3.12), (-1.60, 3.20, 2.77), -54.0, (6480, 744), 0.0, 8.0, None),
@@ -73,7 +73,7 @@ CAMERAS = {
 def cameras():
     c = coll('CAMERAS')
     for name, (p, t, lens, res, ex, f, foc) in CAMERAS.items():
-        cd = bpy.data.cameras.new(name); cd.clip_start = .02; cd.clip_end = 3000
+        cd = bpy.data.cameras.new(name); cd.clip_start = .02; cd.clip_end = 6000            # the City stands three kilometres off
         if lens < 0: cd.type = 'ORTHO'; cd.ortho_scale = -lens
         else: cd.lens = lens
         cd.sensor_width = 36; cd.sensor_fit = 'AUTO'
@@ -107,6 +107,6 @@ def render_settings(samples=128, threads=0):
     r.use_persistent_data = True; r.film_transparent = False
     if threads: r.threads_mode = 'FIXED'; r.threads = threads
     v = sc.view_settings
-    v.view_transform = 'AgX'; v.look = 'AgX - Medium High Contrast'; v.exposure = .35
-    v.use_white_balance = True; v.white_balance_temperature = 4100; v.white_balance_tint = 6
+    v.view_transform = 'AgX'; v.look = 'AgX - High Contrast'; v.exposure = 1.9
+    v.use_white_balance = True; v.white_balance_temperature = 3700; v.white_balance_tint = -6
     r.fps = 24; sc.frame_start = 1; sc.frame_end = 240; sc.frame_set(37)

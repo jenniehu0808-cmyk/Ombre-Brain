@@ -271,7 +271,8 @@ def walk_line(first=0):
         L_ = (c - a).length
         while nxt <= run + L_:
             q = a.lerp(c, (nxt - run) / L_ if L_ else 0); z = 9.8 if 748 < nxt < 1066 else 1.2      # up on the bridge deck
-            b.sphere((q.x, q.y, z), .55, done if nxt < 50 else todo, seg=8, rings=6); nxt += 11.0
+            if nxt > 46: b.sphere((q.x, q.y, z), .55, todo, seg=8, rings=6)            # the finished block shines by itself
+            nxt += 11.0
         run += L_
     return b.to_object('WALK (route markers)', auto_smooth=None)
 

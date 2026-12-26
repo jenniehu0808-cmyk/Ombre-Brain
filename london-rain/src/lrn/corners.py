@@ -156,7 +156,7 @@ def brick(name, a, b, c, mortar='#7A6856', gloss=.55, length=.225, height=.0725,
         col = g.mix(ctl['Wetness'] * .38, col, col * .45)
         nb = g.bump(edge.smooth(0.0, .007) * .003 + f1 * .0012 + rnd.y * .0008, 1.0, 1.0, n)
         g.surface(g.principled(Base_Color=col, Roughness=g.mixf(mort, gloss + rnd.y * .12, .9), IOR=1.5, Normal=nb,
-                               Coat_Weight=ctl['Wetness'] * .5, Coat_Roughness=.16, Coat_IOR=1.33))
+                               Coat_Weight=ctl['Wetness'] * .12, Coat_Roughness=.45, Coat_IOR=1.33))
         return m
     return M._get(name, build)
 
@@ -2414,8 +2414,9 @@ def street_lamps():
         instance(post, C, matrix=q)
         ob = instance(bowl, C, matrix=q @ T(0, 0, LAMP_Z))
         ob.visible_shadow = ob.visible_glossy = ob.visible_diffuse = False
-        lamp(C, f"L Street lamp {'east' if x > 0 else 'west'} {i % 4 + 1}", 'POINT', LAMP_WATTS * r.uniform(.92, 1.06),
-            LAMP_KELVIN + r.uniform(-90, 160), (x, y, LAMP_Z - .06), .13)
+        name, w, t = f"L Street lamp {'east' if x > 0 else 'west'} {i % 4 + 1}", LAMP_WATTS * r.uniform(.92, 1.06), LAMP_KELVIN + r.uniform(-90, 160)
+        a = lamp(C, name, 'POINT', w, t, (x, y, LAMP_Z - .06), .13); a.visible_glossy = False
+        b = lamp(C, name + ', in the wet', 'POINT', w * .28, t, (x, y, LAMP_Z - .06), .13); b.visible_diffuse = False      # what the road and the glass see of it: a lamp round the corner, not a floodlight
 
 
 # --------------------------------------------------------------------------

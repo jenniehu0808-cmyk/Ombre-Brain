@@ -82,7 +82,7 @@ class Film:
         a = s.mix(L); a = s.ripple(a, self.atlas, t, 1.0)
         a = a + s.mist(L) * k['mist'] + s.rain(L, t + 20, k['rain'], sky=k['rain_sky']) + s.splashes(L, t + 20)
         a = D.bloom(a, k['glow'])
-        im = D.finish(a, self.v, exposure=ex, kelvin=k['kelvin'], tint=k.get('tint', 6), seed=n, vignette=k.get('vignette', .28), grain=k.get('grain', .012))
+        im = D.finish(a, self.v, exposure=ex, kelvin=k['kelvin'], tint=k.get('tint', -6), saturation=k.get('saturation', 1.12), seed=n, vignette=k.get('vignette', .28), grain=k.get('grain', .012))
         f = min(1.0, t / 1.6) * min(1.0, (self.total - t) / 1.8)
         return (im * np.clip(f, 0, 1)).astype(np.uint8)
 

@@ -773,10 +773,10 @@ def hook(b, m):
     b.tube([(0, .01, .765), (0, .02, .795), (.012, .02, .810), (.006, .02, .825)], .003, G.finish('brass'), m, seg=5)
 
 
-def tailors_stand(b, m, h=1.15, neck=.76):
+def tailors_stand(b, m, h=1.15, neck=.76, rise=.0):
     """Turned pole and tripod foot of a dummy with its hem at height h, and the wooden cap on the neck."""
     wd, z = G.finish('oak'), h + neck
-    b.lathe([(.030, .10), (.022, .16), (.016, .20), (.016, h - .06), (.024, h - .02), (.024, h + .02)], wd, m, seg=14)
+    b.lathe([(.030, .10), (.022, .16), (.016, .20), (.016, h - .06), (.024, h - .02), (.024, h + .02 + rise)], wd, m, seg=14)
     b.lathe([(.056, z), (.060, z + .006), (.054, z + .022), (.020, z + .034), (.013, z + .044), (.020, z + .062), (0, z + .070)], wd, m, seg=20)
     G.tint(b, '#CDBE9E')
     b.lathe([(.053, z - .06), (.053, z + .002)], G.finish('cloth'), m, seg=20, cap=False)
@@ -823,7 +823,8 @@ def liberty_joy(s):
     """Two dressed stands in the window, suits on pegs along white boarded walls, red lacquer chairs, one red frame."""
     b, room, r, up = s.front, s.room, s.r, .47
     for x, y, t, kw in ((-.02, .56, 14, dict(kind='jacket', cloth='#D9CDB2', shirt='#C2A25E')), (.70, .60, -9, dict(kind='waistcoat', cloth='#22232B', tie='#7A1E2A'))):
-        tailors_stand(b, s.at(x, y, None, t), up)
+        low = kw['kind'] == 'waistcoat'; tailors_stand(b, s.at(x, y, None, t), up, rise=.16 if low else 0)
+        if low: G.tint(b, '#CDBE9E'); b.lathe([(.05, up + .055), (.118, up + .075), (.128, up + .13), (.122, up + .24)], G.finish('cloth'), s.at(x, y, None, t) @ S(1, .72, 1), seg=24, cap=False); b.color = None      # the calico form under a short garment
         garment(b, s.at(x, y, s.deck + up, t), **kw)
     chain = [(.205 * math.cos(a), .128 * math.sin(a), .335 + .012 * math.sin(5 * a)) for a in [i * math.pi / 12 for i in range(24)]]
     b.tube(chain, .006, G.finish('gilt'), s.at(.70, .60, s.deck + up, -9), seg=6, closed=True)
@@ -1444,7 +1445,7 @@ def goldsboro_27(s):
     s.slab(room, .55, 1.05, 3.05, 3.50, 1.35, 2.55, M.plain('#5E5A1E', .5, name='Panel, olive'))
     s.slab(room, .55, 1.05, 3.05, 3.50, FLOOR, 1.35, M.plain('#14192A', .5, name='Panel, navy'))
     globe_lamps(s, ((-.95, 1.6, 2.25), (-.30, 2.2, 2.25)), 0)
-    s.window_strip(4, 3600)
+    s.window_strip(6, 3600)
 
 
 # --------------------------------------------------------------------------

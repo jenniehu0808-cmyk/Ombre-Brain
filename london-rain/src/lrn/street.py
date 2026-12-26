@@ -41,6 +41,7 @@ HOLLOWS = [
 # cast slabs whose extents were measured, (shop, x0, x1), and their lens fields
 SLABS = {4: ((15.63, 17.79), (17.91, 20.2)), 6: ((11.16, 15.45),), 8: ((7.26, 11.07),), 10: ((2.49, 4.74), (4.74, 6.90)), 12: ((-1.72, .39), (.39, 2.39)), 14: ((-5.87, -2.09),), 16: ((-10.4, -6.15),),
          17: ((-6.64, -3.24),), 15: ((-2.74, .48),), 13: ((1.09, 4.61),), 11: ((4.76, 6.31), (6.31, 8.36)), 9: ((8.55, 11.9),), 7: ((12.71, 15.89),), 5: ((16.5, 19.83),)}
+CORNER_SLABS = {'N': ((24.62, 27.90), (28.25, 31.70), (32.05, 35.45)), 'S': ((27.95, 30.95), (31.30, 34.25), (34.60, 37.25), (-39.25, -35.55), (-35.20, -31.60), (-31.25, -27.70))}
 FIELDS = {5: ((16.81, 18.17), (18.51, 19.51)), 13: ((1.31, 2.61), (3.11, 4.11)), 15: ((-2.19, -1.39), (-1.29, .16)), 17: ((-6.39, -5.44), (-5.09, -3.59)), 6: ((11.54, 13.01), (13.33, 15.17)), 4: ((15.89, 17.61), (17.96, 19.81))}
 
 
@@ -138,7 +139,7 @@ def lens(b, x, y, z, w, d, h, mat, r):
     j = lambda q: q * (1 + r.uniform(-.06, .06))
     w, d, h = j(w) * .5, j(d) * .5, j(h)
     t = .72 + r.uniform(-.04, .04)
-    tx, ty = r.uniform(-.0012, .0012), r.uniform(-.0012, .0012)
+    tx, ty = r.gauss(0, .0021), r.gauss(0, .0021)                 # each sits at its own slight angle and catches its own glint
     c = .22
     ring = [(-1 + c, -1), (1 - c, -1), (1, -1 + c), (1, 1 - c), (1 - c, 1), (-1 + c, 1), (-1, 1 - c), (-1, -1 + c)]
     v = [(x + a * w, y + e * d, z - .004) for a, e in ring] + [(x + a * w * t, y + e * d * t, z + h + a * tx + e * ty) for a, e in ring]
@@ -146,40 +147,49 @@ def lens(b, x, y, z, w, d, h, mat, r):
     b.add(v, F, mat)
 
 
-def pavement_lights(b, side, x0, x1, r, kind='A', filled=0.0):
-    """A square grid of glass lenses set in a cast slab (never staggered)."""
+def pavement_lights(b, side, x0, x1, r, kind='A', filled=0.0, vents=False):
+    """A square grid of glass lenses set in a cast slab: calm, nearly complete, every
+    lens with a pale rim. Iron vents only where the survey found them."""
     s = 1 if side == 'N' else -1
-    glass = M.prism_glass(); dark = M.prism_glass(name='Pavement prism, silted', col='#6B6753'); rim = M.prism_glass(name='Pavement prism, new', col='#C9D2BE')
+    glass = M.prism_glass(); dark = M.prism_glass(name='Pavement prism, silted', col='#6B6753'); rim = M.prism_glass(name='Pavement prism, new', col='#C9D2BE'); pale = M.stone('Lens rim, pale', '#B9B5A5', '#837E6E', .5, 2.0)
     px, py, w, d, y0, rows = dict(A=(LENS, LENS, .092, .092, .15, LENS_ROWS), B=(.125, .092, .111, .080, .06, 10), C=(.143, .143, .098, .098, .15, 5))[kind]
     n = max(1, int((x1 - x0) / px))
     ox = x0 + ((x1 - x0) - (n - 1) * px) / 2
-    vent = r.randint(2, max(3, n - 4)) if kind == 'A' and r.random() < .35 else None
+    vent = r.randint(2, max(3, n - 4)) if vents else None
     iron = M.iron('Pierced iron vent', col='#1C1A18', rough=.5)
     for j in range(rows):
         for i in range(n):
             x = ox + i * px + r.uniform(-.006, .006); y = s * (L.FACE - y0 - j * py + r.uniform(-.005, .005))
             if vent is not None and vent <= i < vent + 3 and j >= rows - 2:
                 b.box(x - px * .46, x + px * .46, y - py * .46, y + py * .46, z_at(x, y) - .004, z_at(x, y) + .002, iron); continue
-            if r.random() < filled or r.random() < .02: continue
-            lens(b, x, y, z_at(x, y) + .0004, w, d, .0045, r.choices([glass, dark, rim], [6, 3, 1 if kind == 'B' else .4])[0], r)
+            if r.random() < filled: continue
+            hw, hd, zz = w / 2 - .003, d / 2 - .003, z_at(x, y) + .0011; e = .010
+            b.add([(x + q * (hw + o), y + t * (hd + o), zz) for o in (0, e) for q, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(4 + k, 4 + (k + 1) % 4, (k + 1) % 4, k) for k in range(4)], pale)
+            lens(b, x, y, z_at(x, y) + .0004, w, d, .0045, r.choices([glass, dark, rim], [40, 1.2, 4 if kind == 'B' else 1])[0], r)
+
+
+def _seat(x, y, rx, ry):
+    """Matrix that lays a cover on the sloping road, resting on the highest points round its rim."""
+    sx, sy = (z_at(x + rx, y) - z_at(x - rx, y)) / (2 * rx), (z_at(x, y + ry) - z_at(x, y - ry)) / (2 * ry)
+    up = max(z_at(x + rx * i / 3, y + ry * j / 3) - sx * rx * i / 3 - sy * ry * j / 3 for i in range(-3, 4) for j in range(-3, 4))
+    return T(x, y, up + .0012) @ R('Y', -math.degrees(math.atan(sx))) @ R('X', math.degrees(math.atan(sy)))
 
 
 def cover_round(b, x, y, rad, iron, inlay=None, ribs=True):
-    z = z_at(x, y) + .001
-    b.lathe([(rad + .03, -.004), (rad + .03, .002), (rad + .004, .0025), (rad + .002, -.003)], iron, T(x, y, z), seg=48, cap=False)
-    b.lathe([(rad, -.004), (rad, .0015), (rad * .93, .0028), (rad * .90, .0008)], iron, T(x, y, z), seg=48, cap=False)
-    b.prism_z([(x + rad * .90 * math.cos(2 * math.pi * k / 48), y + rad * .90 * math.sin(2 * math.pi * k / 48)) for k in range(48)], z - .01, z + .0008, inlay or iron)
+    m = _seat(x, y, rad, rad)
+    b.lathe([(rad + .03, -.004), (rad + .03, .002), (rad + .004, .0025), (rad + .002, -.003)], iron, m, seg=48, cap=False)
+    b.lathe([(rad, -.004), (rad, .0015), (rad * .93, .0028), (rad * .90, .0008)], iron, m, seg=48, cap=False)
+    b.lathe([(rad * .90, -.01), (rad * .90, .0008), (0, .0008)], inlay or iron, m, seg=48)
     if ribs:
         for rr in (.72, .50, .28):
             n = int(rr * 26)
             for k in range(n):
                 a = 2 * math.pi * k / n
-                b.box(-.011, .011, -.022, .022, 0, .0034, iron, T(x + rad * rr * math.cos(a), y + rad * rr * math.sin(a), z) @ R('Z', math.degrees(a)))
+                b.box(-.011, .011, -.022, .022, 0, .0034, iron, m @ T(rad * rr * math.cos(a), rad * rr * math.sin(a), 0) @ R('Z', math.degrees(a)))
 
 
 def cover_rect(b, x, y, lx, ly, iron, infill, ang=0.0, studs=True):
-    z = z_at(x, y) + .001
-    m = T(x, y, z) @ R('Z', ang)
+    m = _seat(x, y, lx / 2, ly / 2) @ R('Z', ang)
     f = .035
     for a0, a1, c0, c1 in ((-lx / 2 - f, lx / 2 + f, -ly / 2 - f, -ly / 2), (-lx / 2 - f, lx / 2 + f, ly / 2, ly / 2 + f),
                            (-lx / 2 - f, -lx / 2, -ly / 2, ly / 2), (lx / 2, lx / 2 + f, -ly / 2, ly / 2)):
@@ -191,14 +201,17 @@ def cover_rect(b, x, y, lx, ly, iron, infill, ang=0.0, studs=True):
                 b.box(sx * (lx / 2 - .06) - .02, sx * (lx / 2 - .06) + .02, sy * (ly / 2 - .05) - .012, sy * (ly / 2 - .05) + .012, 0, .0026, iron, m)
 
 
-def _patch(b, x, y, lx, ly, mat, r, dz=.0012, n=22):
-    """Irregular flush patch that follows the paving."""
+def _patch(b, x, y, lx, ly, mat, r, dz=.0012, n=22, seam=None):
+    """Irregular flush patch that follows the paving, sealed round the edge if seam is given."""
     pts = []
     for k in range(n):
         a = 2 * math.pi * k / n; c, q = math.cos(a), math.sin(a)
         f = 1 / max(abs(c), abs(q)) ** .72 * r.uniform(.90, 1.05)
         pts.append((x + lx / 2 * c * f, y + ly / 2 * q * f))
     b.add([(x, y, z_at(x, y) + dz)] + [(p, q, z_at(p, q) + dz) for p, q in pts], [(0, k + 1, (k + 1) % n + 1) for k in range(n)], mat, smooth=True)
+    if seam:
+        g = [(x + (p - x) * (1 + .024 / max(.05, abs(math.hypot(p - x, q - y)))), y + (q - y) * (1 + .024 / max(.05, abs(math.hypot(p - x, q - y))))) for p, q in pts]
+        b.add([(p, q, z_at(p, q) + dz + .0009) for p, q in pts] + [(p, q, z_at(p, q) + dz + .0003) for p, q in g], [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], seam, smooth=True)
 
 
 def build():
@@ -207,8 +220,8 @@ def build():
     im = puddle_image(); win = (X0, Y0, X1 - X0, Y1 - Y0); r = rng('street')
     north = M.ground('Asphalt, north half', '#5B5A57', im, win, micro=1.0, film_rough=.16)
     south = M.ground('Asphalt, south half', '#504F4D', im, win, micro=.8, film_rough=.11)
-    trench = M.ground('Asphalt, trench repair', '#5F5F5B', im, win, micro=.45, film_rough=.10, agg_scale=1.6, darken=.34)
-    slab = M.ground('Pavement-light concrete', '#897D6B', im, win, micro=.55, film_rough=.20, agg_scale=1.35, darken=.55)
+    trench = M.ground('Asphalt, trench repair', '#5F5F5B', im, win, micro=.45, film_rough=.10, agg_scale=1.6, darken=.25)
+    slab = M.ground('Pavement-light concrete', '#897D6B', im, win, micro=.55, film_rough=.08, agg_scale=1.35, darken=.34)
     grid = M.ground('Pavement-light iron', '#3A3B3C', im, win, micro=.25, film_rough=.12, spots=False)
     mortar = M.ground('Mortar fillet', '#959584', im, win, micro=.35, film_rough=.18, agg_scale=1.9, spots=False, darken=.5)
     bitumen = M.ground('Bitumen joint', '#2A2A26', im, win, micro=.3, film_rough=.10, spots=False, darken=.5)
@@ -231,12 +244,14 @@ def build():
         for bay in L.BAYS:
             if bay['side'] == side:
                 spans += [(a, c, bay['no'], len(SLABS.get(bay['no'], (1,)))) for a, c in SLABS.get(bay['no'], ((bay['x0'] + .20, bay['x1'] - .20),))]
+        spans += [(a, c, 0, 1) for a, c in CORNER_SLABS[side]]                       # the grids run on past the corner shops, except the burger bar
         for a, c, no, k in sorted(spans):
             a = max(a, cur)
             if a - cur > .02: _strip(p, cur, a, lo, hi, base)
             _strip(p, a, c, lo, hi, grid if no == 8 else slab)
             j0, j1 = (e - .010, e + .012) if s > 0 else (e - .012, e + .010)
             _strip(p, a, c, j0, j1, bitumen, dy=.03, dz=.0008)
+            for q0 in (a, c): _strip(p, q0 - .014, q0 + .014, lo, hi, bitumen, dx=.03, dz=.0008)      # and across the ends of the slab
             if no in (2, 4):                                       # the newest repair, July 2026
                 _strip(p, a, c, e - .26, e - .01, mortar, dy=.06, dz=.0014)
             cur = c
@@ -246,7 +261,7 @@ def build():
                 fld = [f for f in FIELDS.get(no, ()) if f[0] > a - .1 and f[1] < c + .1]
                 if not fld:
                     m = (a + c) / 2; fld = [(a + .22, c - .22)] if c - a < 2.6 else [(a + .25, m - .18), (m + .18, c - .25)]
-                for f0, f1 in fld: pavement_lights(q, side, f0, f1, rr, 'C' if no == 6 else 'A', filled=.7 if no == 13 else .04)
+                for f0, f1 in fld: pavement_lights(q, side, f0, f1, rr, 'C' if no == 6 else 'A', filled=.7 if no == 13 else 0.0, vents=no in (10, 12) and f0 == fld[0][0])
         _strip(p, cur, X1, lo, hi, base)
     p.to_object(C, auto_smooth=None); q.to_object(C, auto_smooth=None)
 
@@ -258,8 +273,14 @@ def build():
     cement = M.ground('Cover infill, cement', '#8E8573', im, win, micro=.5, film_rough=.18, spots=False, darken=.5)
     pale = M.metal('Jubilee disc', '#C8C5BA', .30, .85)
     at = lambda mx, my: L.from_map(mx, my)
-    _patch(c, *at(5.18, 3.10), 1.65, 1.0, smooth, r); _patch(c, *at(-7.27, 2.93), .57, .65, smooth, r); _patch(c, *at(-1.24, 2.65), .50, .45, tar, r); _patch(c, *at(18.51, 3.80), .35, .22, tar, r)
+    _patch(c, *at(5.18, 3.10), 1.65, 1.0, smooth, r, seam=bitumen); _patch(c, *at(-7.27, 2.93), .57, .65, smooth, r, seam=bitumen); _patch(c, *at(-1.24, 2.65), .50, .45, tar, r); _patch(c, *at(18.51, 3.80), .35, .22, tar, r)
     _patch(c, 15.82, -.62, .65, .63, moss, r); _patch(c, *at(13.07, 3.93), .45, .42, cement, r); _patch(c, *at(-35.10, 1.02), .85, .45, smooth, r)
+    # the pothole everybody knows: a ragged lip where the surface has broken away and the stone shows
+    lip = M.ground('Asphalt, broken lip', '#A39C8A', im, win, micro=1.8, film_rough=.12, agg_scale=1.5, spots=False, darken=.55); hx, hy, ha, hb, _ = HOLLOWS[0]; ring = []
+    for k in range(46):
+        t = 2 * math.pi * k / 46; f = 1.16 + .13 * math.sin(3 * t + 1) + .08 * math.sin(7 * t) + r.uniform(-.05, .05); ring.append((hx + ha * f * math.cos(t), hy + hb * f * math.sin(t), r.uniform(.007, .021) * (1 + .5 * math.sin(2 * t))))
+    b2 = [(px + w_ * math.cos(2 * math.pi * k / 46), py + w_ * math.sin(2 * math.pi * k / 46)) for k, (px, py, w_) in enumerate(ring)]
+    c.add([(p, q, z_at(p, q) + .0006) for p, q, _ in ring] + [(p, q, z_at(p, q) + .0022) for p, q in b2], [(k, 46 + k, 46 + (k + 1) % 46, (k + 1) % 46) for k in range(46)], lip, smooth=True)
     x, y = at(3.46, 3.74); cover_round(c, x, y, .150, pale, pale, ribs=False)
     crown = [(-.045, -.030), (.045, -.030), (.052, .022), (.026, -.002), (0, .034), (-.026, -.002), (-.052, .022)]
     c.prism_z([(x - v, y + u) for u, v in crown], z_at(x, y), z_at(x, y) + .0034, iron)

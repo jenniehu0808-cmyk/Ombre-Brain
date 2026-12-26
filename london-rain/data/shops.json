@@ -234,6 +234,7 @@
   "wall": "#DED3BB"
  },
  "16": {
+  "ceil": "#B9502A",
   "name": "Marchpane",
   "door": "L",
   "wood": "#1F4A49",
@@ -286,8 +287,8 @@
  "19": {
   "name": "Watkins Books",
   "door": "C",
-  "wood": "#1B4463",
-  "fascia": "#14384F",
+  "wood": "#17306A",
+  "fascia": "#101F52",
   "frame": "#8F6C3F",
   "pilaster": "#E2DFD8",
   "split": [
@@ -321,8 +322,8 @@
  "21": {
   "name": "Watkins Books",
   "door": "C",
-  "wood": "#1B4463",
-  "fascia": "#14384F",
+  "wood": "#17306A",
+  "fascia": "#101F52",
   "frame": "#8F6C3F",
   "pilaster": "#E2DFD8",
   "split": [

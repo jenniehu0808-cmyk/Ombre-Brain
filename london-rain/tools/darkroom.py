@@ -79,7 +79,7 @@ def white_balance(kelvin, tint=0.0):
 class View:
     """Blender's AgX view, applied outside Blender."""
 
-    def __init__(self, look='AgX - Medium High Contrast'):
+    def __init__(self, look='AgX - High Contrast'):
         import PyOpenColorIO as ocio
         cfg = ocio.Config.CreateFromFile(os.path.join(sorted(glob.glob(os.path.join(BLENDER, '[0-9]*')))[0], 'datafiles', 'colormanagement', 'config.ocio'))
         g = ocio.GroupTransform()
@@ -103,7 +103,7 @@ class Shot:
         bases = base.split('+'); base = bases[0]
         self.meta = json.load(open(base + '.json'))
         self.w, self.h = self.meta['res']
-        z = '+'.join([base] + [os.path.basename(q) for q in bases[1:]]) + '.npz'
+        z = '+'.join([base] + [os.path.basename(q) for q in bases[1:]]) + '.v3.npz'
         if cache and os.path.exists(z) and os.path.getmtime(z) > max(os.path.getmtime(q + '.exr') for q in bases):
             f = np.load(z)
             self.pos, self.puddle, self.nrm = f['pos'].astype(np.float32), f['puddle'].astype(np.float32), f['nrm'].astype(np.float32)
@@ -118,7 +118,8 @@ class Shot:
             dn = Denoiser(threads)
             self.g = {}
             for n in P:
-                if n.startswith('Combined_'): self.g[n[9:]] = np.maximum(dn(get(n)[..., :3], alb, self.nrm), 0)
+                if n.startswith('Combined_'):
+                    a = np.maximum(get(n)[..., :3], 0); d = np.maximum(dn(a, alb, self.nrm), 0); self.g[n[9:]] = self._keep(a, d, n[9:])
             if cache:
                 np.savez(z, pos=self.pos.astype(np.float32), puddle=self.puddle.astype(np.float16), nrm=self.nrm.astype(np.float16), **{'g:' + k: np.minimum(v, 6e4).astype(np.float16) for k, v in self.g.items()})
         self.eye = np.array(self.meta['pos'], np.float32)
@@ -128,6 +129,16 @@ class Shot:
         self.V = np.array(self.meta['view'], np.float32); self.P = np.array(self.meta['proj'], np.float32)
         self._rays()
         self.sources = self._sources()
+
+    def _keep(self, a, d, name):
+        """Two things a denoiser wipes away and should not: pin lights smaller than a
+        pixel, and the sparkle of wet grit close to the camera."""
+        x, y, z = [self.pos[..., i] for i in range(3)]
+        if name.startswith('swag'):
+            m = (np.abs(y) < 3.02) & (z > 4.7) & (z < 6.7); la, ld = a.max(-1), d.max(-1)
+            d = np.where((m & (la > 2.2 * ld + .02))[..., None], a, d)
+        g = np.clip((self.nrm[..., 2] - .75) / .15, 0, 1) * (np.abs(z) < .3) * np.clip((16 - np.linalg.norm(self.pos - np.array(self.meta['pos'], np.float32), axis=-1)) / 8, 0, 1) * .22
+        return d + (np.minimum(a, d * 4 + .01) - d) * g[..., None]
 
     def _rays(self):
         inv = np.linalg.inv(self.P @ self.V)
@@ -205,10 +216,10 @@ class Shot:
             for p, I in L:
                 d = p - self.eye
                 t0 = ray @ d
-                h = np.sqrt(np.maximum(d @ d - t0 ** 2, .012))
+                h = np.sqrt(np.maximum(d @ d - t0 ** 2, .012 + (d @ d) * 9e-6))          # never finer than the coarse grid can hold
                 a = (np.arctan((z - t0) / h) + np.arctan(t0 / h)) / h
                 out += (a * density / (4 * math.pi))[..., None] * I * k * tail
-        return cv2.resize(out, (self.w, self.h), interpolation=cv2.INTER_CUBIC)
+        return np.maximum(cv2.resize(out, (self.w, self.h), interpolation=cv2.INTER_LINEAR), 0)
 
     def haze(self, a, length):
         """Rain in the air between here and the skyline: fade to the colour of the sky's foot."""
@@ -280,7 +291,7 @@ class Shot:
         f_px = self.P[1, 1] * self.h * .5
         rad = r.uniform(.0006, .0017, n * k) * f_px / np.maximum(pz, .05)
         val = E * (np.clip(rad, 0, 5) ** 1.3 * (1 - np.repeat(age, k)))[:, None] * .9
-        return self._splat(px, py, px, py - .6, pz, val, np.clip(rad * .7, .5, 6), pz > .15, step=1.0) * .05
+        return self._splat(px, py, px, py - .6, pz, val, np.clip(rad * .7, .5, 6), pz > .15, step=1.0) * .20
 
     def _splat(self, ax, ay, bx, by, z, val, blur, ok, step=.8):
         """Additive soft lines with a depth test, grouped by blur radius."""
@@ -331,7 +342,7 @@ def bloom(img, amount=.10, size=1.0):
     return img * (1 - amount) + out / tot * amount
 
 
-def finish(img, view, exposure=.35, kelvin=4100, tint=6, vignette=.28, grain=.012, seed=1, saturation=1.0):
+def finish(img, view, exposure=.35, kelvin=3700, tint=-6, vignette=.28, grain=.012, seed=1, saturation=1.12):
     h, w = img.shape[:2]
     a = img @ white_balance(kelvin, tint).T
     a = np.maximum(a, 0) * 2.0 ** exposure
@@ -366,10 +377,11 @@ def parse_levels(txt):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('base'); ap.add_argument('--out'); ap.add_argument('--set', default=''); ap.add_argument('--rain', type=float, default=1.0); ap.add_argument('--mist', type=float, default=1.0)
-    ap.add_argument('--exposure', type=float, default=.35); ap.add_argument('--kelvin', type=float, default=4100); ap.add_argument('--glow', type=float, default=.10); ap.add_argument('--threads', type=int, default=0)
+    ap.add_argument('--exposure', type=float, default=.35); ap.add_argument('--kelvin', type=float, default=3700); ap.add_argument('--glow', type=float, default=.10); ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--t', type=float, default=1.55); ap.add_argument('--haze', type=float, default=0.0, help='metres; for views across the city')
+    ap.add_argument('--look', default='High Contrast', help='AgX look: High Contrast, Medium High Contrast, Base Contrast'); ap.add_argument('--tint', type=float, default=-6); ap.add_argument('--saturation', type=float, default=1.12)
     o = ap.parse_args()
     s = Shot(o.base, o.threads)
     print({k: round(float(v.mean()), 5) for k, v in s.g.items()})
-    im = picture(s, View(), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze)
+    im = picture(s, View('AgX - ' + o.look), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze, tint=o.tint, saturation=o.saturation)
     cv2.imwrite(o.out or o.base.split('+')[0] + '.jpg', im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])

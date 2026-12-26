@@ -396,5 +396,6 @@ def kelvin(k):
     b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
     c = [min(max(x, 0), 255) / 255 for x in (r, g, b)]
     c = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]
+    c[1] = min(1.0, c[1] * 1.09)                                   # the usual fit runs short of green, which turns gaslight pink
     mx = max(c)
     return tuple(x / mx for x in c)

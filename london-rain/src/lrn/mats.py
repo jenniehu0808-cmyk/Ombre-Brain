@@ -169,7 +169,7 @@ def glazed_brick(name='Glazed brick, cream', base='#E9DDB4', L=.230, H=.0762, bo
     return _get(name, build)
 
 
-def red_brick(name='Terracotta brick, orange', a='#A9623A', b='#C27C4C', c_='#8B4A2C', gloss=.42, L=.230, H=.0762, mortar='#75604A'):
+def red_brick(name='Terracotta brick, orange', a='#A9623A', b='#C27C4C', c_='#8B4A2C', gloss=.42, L=.230, H=.0762, mortar='#75604A', film=.5, film_rough=.16):
     def build(nm):
         m, g = material(nm); c = _ctl(g)
         u, z, p, n, tu = _wall_uv(g)
@@ -184,18 +184,18 @@ def red_brick(name='Terracotta brick, orange', a='#A9623A', b='#C27C4C', c_='#8B
         nn = _tilt(g, n, tu, (0, 0, 1), (rnd.x - .5) * .035 + (f1 - .5) * .10, (rnd.y - .5) * .035 + (f2 - .5) * .10)
         nb = g.bump(e.smooth(0.0, .006) * .003, 1.0, 1.0, nn)
         g.surface(g.principled(Base_Color=col, Roughness=g.mixf(mort, gloss + rnd.y * .12, .9), IOR=1.5, Normal=nb,
-                               Coat_Weight=c['Wetness'] * .5, Coat_Roughness=.16, Coat_IOR=1.33))
+                               Coat_Weight=c['Wetness'] * film, Coat_Roughness=film_rough, Coat_IOR=1.33))
         return m
     return _get(name, build)
 
 
 def wall_brick(name='Red wall brick'):
     """Matt red brick of the corner mansion blocks."""
-    return red_brick(name, a='#7E3324', b='#97432C', c_='#62281D', gloss=.6, H=.0725, mortar='#8A7A66')
+    return red_brick(name, a='#7E3324', b='#97432C', c_='#62281D', gloss=.6, H=.0725, mortar='#8A7A66', film=.12, film_rough=.45)
 
 
 def stock_brick(name='London stock brick'):
-    return red_brick(name, a='#7D6A48', b='#93804F', c_='#51452F', gloss=.7, H=.075, mortar='#8E8672')
+    return red_brick(name, a='#7D6A48', b='#93804F', c_='#51452F', gloss=.7, H=.075, mortar='#8E8672', film=.12, film_rough=.45)
 
 
 def stone(name='Buff stone', col='#B39B72', dark='#6A5A40', rough=.62, scale=1.0):
@@ -221,8 +221,9 @@ def render_paint(name='Painted stucco, white', col='#D9D6CB'):
 # --------------------------------------------------------------------------
 # paint, metal
 # --------------------------------------------------------------------------
-def paint(hexcol, name=None, rough=.24, beads=.8, wear=.5, grime=.5):
-    """Gloss oil paint on wood or iron, beaded with rain."""
+def paint(hexcol, name=None, rough=.24, beads=.8, wear=.5, grime=.5, film=.45):
+    """Gloss oil paint on wood or iron, beaded with rain. film: how wet it is between
+    the drops; boards that lean back under a cornice stay nearly dry."""
     name = name or 'Paint ' + hexcol.upper()
 
     def build(nm):
@@ -242,23 +243,43 @@ def paint(hexcol, name=None, rough=.24, beads=.8, wear=.5, grime=.5):
         nb = _tilt(g, n, tu, tv, (f1 - .5) * .035 + (f3 - .5) * .03, (f1 - .5) * .025)
         nw = _tilt(g, nb, tu, tv, bu * dry, bv * dry)
         g.surface(g.principled(Base_Color=col, Roughness=g.mixf(fl, rough + dirt * .25, .7), IOR=1.5, Normal=nb,
-                               Coat_Weight=(bm * dry).max(c['Wetness'] * .45), Coat_Roughness=.03 + s1 * .05, Coat_IOR=1.33,
+                               Coat_Weight=(bm * dry).max(c['Wetness'] * film), Coat_Roughness=.03 + s1 * .05, Coat_IOR=1.33,
                                Coat_Normal=nw))
         return m
     return _get(name, build)
+
+
+def pier_paint(hexcol='#E2DFD8'):
+    """Many coats of white gloss on the stone piers: plain, a little lumpy, thin runs
+    of rain from the caps down, dirt only near the foot and under the mouldings."""
+    def build(nm):
+        m, g = material(nm); c = _ctl(g)
+        p, n, u, v, tu, tv, up = _planar(g)
+        r1, r2, r3, _ = _atlas(g, u, v * .06, 2.6, .3); f1, f2, f3, _ = _atlas(g, u, v, 3.2, .9); s1, s2, s3, _ = _atlas(g, u, v, .5, .1)
+        foot = p.z.smooth(.55, .02); runs = r1.smooth(.60, .92) * (.35 + .65 * p.z.smooth(1.2, 3.4)) + r2.smooth(.72, .95) * .5
+        base = srgb(hexcol); col = g.mix((runs * .32).min(1.0), base, srgb('#8E8A7E'))
+        col = g.mix(foot * f2.smooth(.35, .9) * .55, col, srgb('#5E574A')); chip = f3.smooth(.90, .93) * p.z.smooth(1.1, .1)
+        col = g.mix(chip, col, srgb('#8C8069'))
+        bu, bv, bm = _beads(g, u, v, c['Wetness'] * .5); dry = 1.0 - up
+        nb = _tilt(g, n, tu, tv, (f1 - .5) * .05 + (s1 - .5) * .05, (s2 - .5) * .03); nw = _tilt(g, nb, tu, tv, bu * dry, bv * dry)
+        g.surface(g.principled(Base_Color=col, Roughness=.30 + foot * .2, IOR=1.5, Normal=nb, Coat_Weight=(bm * dry).max(c['Wetness'] * .30), Coat_Roughness=.05, Coat_IOR=1.33, Coat_Normal=nw))
+        return m
+    return _get('Pier paint ' + hexcol.upper(), build)
 
 
 def iron(name='Black iron', col='#0B0B0C', rough=.27):
     return paint(col, name=name, rough=rough, beads=1.0, wear=.2, grime=.3)
 
 
-def gold(name='Gold leaf', rough=.36, col='#C2974A'):
+def gold(name='Gold leaf', rough=.36, col='#C2974A', metal=.92):
+    """metal: 1 for polished brass; about a third for old gilt lettering, which has to be
+    readable from a board that leans over a dark road and has nothing bright to mirror."""
     def build(nm):
         m, g = material(nm)
         p, n, u, v, tu, tv, up = _planar(g)
         f1, f2, f3, _ = _atlas(g, u, v, 7.0)
         c1 = g.mix(f2.smooth(.5, .95) * .4, srgb(col), srgb('#8E6220'))
-        g.surface(g.principled(Base_Color=c1, Metallic=.92, Roughness=rough + f1 * .15,
+        g.surface(g.principled(Base_Color=c1, Metallic=metal, Roughness=rough + f1 * .15,
                                Normal=_tilt(g, n, tu, tv, (f1 - .5) * .12, (f2 - .5) * .12)))
         return m
     return _get(name, build)
@@ -344,8 +365,10 @@ def clear_glass(name='Crystal', ior=1.55, rough=0.0, col='#FFFFFF'):
 # --------------------------------------------------------------------------
 # ground
 # --------------------------------------------------------------------------
-def ground(name, dry, puddle_img=None, uv_scale=None, micro=1.0, film_rough=.15, darken=.42, spots=True, agg_scale=1.0):
-    """Wet ground. puddle_img: float image whose red channel is standing
+def ground(name, dry, puddle_img=None, uv_scale=None, micro=1.0, film_rough=.15, darken=.27, spots=True, agg_scale=1.0):
+    """Wet ground. The film of water is patchy: thin and matt over the grit here, a
+    near-mirror there, over relief from single stones up to dips half a metre wide,
+    so a light never makes one smooth streak. puddle_img: float image whose red channel is standing
     water depth in metres (negative = proud of the water); uv_scale is the
     (x0, y0, w, h) window of the court frame that the image covers."""
     def build(nm):
@@ -354,6 +377,7 @@ def ground(name, dry, puddle_img=None, uv_scale=None, micro=1.0, film_rough=.15,
         x, y = p.x, p.y
         b1, b2, b3, _ = _atlas(g, x, y, .13)
         m1, m2, m3, _ = _atlas(g, x, y, 1.1, .4)
+        q1, q2, q3, _ = _atlas(g, x, y, .46, .7)
         ag, ai = g.image(tex('agg'), g.comb(x * (agg_scale / TILE_AGG), y * (agg_scale / TILE_AGG), 0.0))
         dark = tuple(q * .7 for q in srgb(dry)[:3]); light = tuple(min(1, q * 2.1) for q in srgb(dry)[:3])
         col = g.mix(b1.smooth(.25, .85), srgb(dry), dark)
@@ -385,11 +409,14 @@ def ground(name, dry, puddle_img=None, uv_scale=None, micro=1.0, film_rough=.15,
         # the film rounds the stones off; standing water is a mirror with rings
         aov = g.node('ShaderNodeOutputAOV'); aov.aov_name = 'puddle'
         g.set(aov.inputs['Value'], .12 + pud * .88)                # read back when ripples are animated in post
-        fx = g.mixf(pud, su * .16 + rip.x * .35, rip.x + (m1 - .5) * .012)
-        fy = g.mixf(pud, sv * .16 + rip.y * .35, rip.y + (m2 - .5) * .008)
+        film = (q3 * .6 + m3 * .4).smooth(.34, .66)                                                  # 1 = a proper film of water, 0 = grit showing through
+        kx = su * g.mixf(film, .55, .30) + (q1 - .5) * .17 + (m1 - .5) * .09; ky = sv * g.mixf(film, .55, .30) + (q2 - .5) * .10 + (m2 - .5) * .06
+        fx = g.mixf(pud, kx + rip.x * .4, rip.x + (m1 - .5) * .012)
+        fy = g.mixf(pud, ky + rip.y * .4, rip.y + (m2 - .5) * .008)
         nf = _tilt(g, n, (1, 0, 0), (0, 1, 0), fx, fy)
-        g.surface(g.principled(Base_Color=wetc, Roughness=g.mixf(wet, .85, g.mixf(pud, .42 + film_rough, .5)), IOR=1.45, Normal=nb,
-                               Coat_Weight=wet * g.mixf(pud, .85, 1.0), Coat_Roughness=g.mixf(pud, film_rough * .55 + b1 * .09, .008), Coat_IOR=1.33,
+        nf = g.bump(pud.smooth(.04, .55), .55, .0022, nf)                                            # the water stands up a little where it meets the stones
+        g.surface(g.principled(Base_Color=wetc, Roughness=g.mixf(wet, .85, g.mixf(pud, .42 + film_rough, .5)), IOR=1.45, Specular_IOR_Level=g.mixf(wet, .5, .22), Normal=nb,
+                               Coat_Weight=wet * g.mixf(pud, .42 + film * .55, 1.0), Coat_Roughness=g.mixf(pud, .035 + (1.0 - film) * (.10 + film_rough * .8), .006), Coat_IOR=1.33,
                                Coat_Normal=nf))
         return m
     return _get(name, build)

@@ -9,9 +9,9 @@
   "Nos. 20 and 22: fascia wording from photographs older than the last repaint. No. 11: only the end of the line is visible, the beginning is taken from the hanging sign. No. 12: second line read from a reflection up to FIL. Nos. 19 and 21: founding year as on the hanging sign in November 2022."
  ],
  "paints": {
-  "gold": {"gold": "#C2974A"},
-  "pale gold": {"gold": "#DDBE82", "rough": 0.42},
-  "bronze": {"gold": "#A07544", "rough": 0.44},
+  "gold": {"gold": "#D9BE7A"},
+  "pale gold": {"gold": "#EACF9B", "rough": 0.5},
+  "bronze": {"gold": "#B78F5C", "rough": 0.5},
   "white": "#DEDCD4",
   "black": "#0D0D0F",
   "red": "#8E1B1E"
@@ -420,8 +420,7 @@
   "11": [{"t": "LIBERTY JOY ARCHIVE", "face": "ArimoB", "cap": 0.118, "at": [0, 0], "w": 2.12, "wide": 1.12, "slant": 14, "ink": "white"}],
   "12": [
    {"t": "Christopher St. James", "face": "CormorantGaramond", "cap": 0.148, "at": [-0.17, 0.058], "w": 1.77, "wide": 0.9, "small": 0.76, "ink": "pale gold"},
-   {"t": "SPECIALIST IN FILM", "face": "CormorantGaramond", "cap": 0.058, "at": [-1.1, -0.088], "align": "l", "w": 0.7, "wide": 0.92, "ink": "pale gold"},
-   {"scrawl": [-0.355, -0.088, 1.12, 0.056], "ink": "pale gold"},
+   {"t": "SPECIALIST IN FILM", "face": "CormorantGaramond", "cap": 0.058, "at": [-0.17, -0.088], "w": 0.76, "wide": 0.92, "ink": "pale gold"},
    {"t": "12", "face": "LibreCaslonText", "cap": 0.175, "at": [1.33, 0.0], "wide": 0.78, "ink": "#DCC9A6"}
   ],
   "13": [

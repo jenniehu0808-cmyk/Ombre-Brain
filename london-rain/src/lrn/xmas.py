@@ -40,7 +40,7 @@ BARE = (.25, .33)           # share of each wire left bare next to the wall
 SAG = (.33, .42)            # dip of a garland arm below its chord
 GARLAND_R = .162            # reach of the needles from the core
 SPRIGS_PER_M = 134
-PINS_PER_M = 35
+PINS_PER_M = 75
 
 # --- chandelier, measured down from the hook it hangs on ------------------
 ARMS = 6
@@ -129,7 +129,7 @@ def candle_wax():
     h = g.uv().y
     lw = g.node('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .30
     col = g.ramp(h, [(.0, srgb('#FFB640')), (.55, srgb('#FFA526')), (1.0, srgb('#FF8C10'))])
-    st = g.mixf(h.smooth(.10, 1.0), 2.3, .95) * (1.0 - V(g, lw.outputs['Facing']) * .5)
+    st = g.mixf(h.smooth(.10, 1.0), 1.05, .42) * (1.0 - V(g, lw.outputs['Facing']) * .5)
     g.surface(g.principled(Base_Color=(.12, .05, .006, 1), Roughness=.4, Coat_Weight=.4, Coat_Roughness=.12,
                            Emission_Color=col, Emission_Strength=_glow_strength(g, st * 6.0, st, .8)))
     m.cycles.emission_sampling = 'NONE'
@@ -393,10 +393,28 @@ def core(b, line, radius, r):
     b.tube(pts, rr, heart_dark(), seg=6, smooth=False)
 
 
-def lamp(name, collection, place, watts, temp, radius=.05, strip=None):
+def masonry():
+    """What the garland lamps are allowed to light: walls and woodwork, not the fir they hang in."""
+    c = bpy.data.collections.get('Lit by the garlands')
+    if c is None:
+        c = bpy.data.collections.new('Lit by the garlands')
+        for n in ('UPPER FACADES', 'UPPER WINDOWS', 'SHOPFRONTS', 'SIGNS', 'CORNER BUILDINGS', 'STREET'): c.children.link(coll(n))
+    return c
+
+
+def spared(ob=None):
+    """Everything except the chandeliers themselves: their own hidden lamp would bleach pans and candles."""
+    c = bpy.data.collections.get('Not lit by the chandelier lamps') or bpy.data.collections.new('Not lit by the chandelier lamps')
+    if ob is not None and ob.name not in c.objects:
+        c.objects.link(ob)
+        for q in c.collection_objects: q.light_linking.link_state = 'EXCLUDE'
+    return c
+
+
+def lamp(name, collection, place, watts, temp, radius=.05, strip=None, walls=False):
     """Light standing in for a cluster of tiny bulbs: a point at a position, or
     a strip of the given length on a matrix. Glass, puddles and the camera see
-    the bulbs themselves, never this lamp."""
+    the bulbs themselves, never this lamp. walls: light the masonry only."""
     d = bpy.data.lights.new('L ' + name, 'AREA' if strip else 'POINT')
     d.energy, d.color = watts, kelvin(temp)
     if strip:
@@ -406,6 +424,8 @@ def lamp(name, collection, place, watts, temp, radius=.05, strip=None):
     ob = link(bpy.data.objects.new('L ' + name, d), collection)
     ob.matrix_world = place if strip else T(*place)
     ob.visible_camera = ob.visible_transmission = ob.visible_glossy = False
+    if walls: ob.light_linking.receiver_collection = masonry()
+    elif name.startswith('Chandelier'): ob.light_linking.receiver_collection = spared()
     return ob
 
 
@@ -488,8 +508,8 @@ def chandelier_mesh():
         return me
     r = rng('chandelier')
     b = Mesh('Chandelier')
-    gilt = M.gold('Champagne gilt', rough=.30, col='#DCCFA4')
-    brass = M.gold('Old brass', rough=.27, col='#BE9A4E')
+    gilt = M.gold('Champagne gilt', rough=.30, col='#D9B860')
+    brass = M.gold('Old brass, dull', rough=.44, col='#A9853F')
     wax = candle_wax()
     pins = []
 
@@ -708,9 +728,9 @@ def swag_lamps(k):
     """(name, position, watts, kelvin, radius) of the lamps of one swag."""
     n, hub = k + 1, Vector(SWAGS[k]['hub'])
     mid = [line(line.length * .55)[0] for a, h, line in arms_of(k)]
-    out = [(f'Chandelier {n}', hub - UP * (HOOK + .17), 38, 2700, .16)]
+    out = [(f'Chandelier {n}', hub - UP * (HOOK + .17), 38, 2900, .16)]
     for side, p, q in (('south', *mid[:2]), ('north', *mid[2:])):
-        out.append((f'Garland {n} {side}', (p + q) / 2 - UP * .22, 10, 2700, .14))
+        c = (p + q) / 2 - UP * .10; out.append((f'Garland {n} {side}', Vector((c.x, math.copysign(1.55, c.y), c.z)), 55, 2700, .20))
     return out
 
 
@@ -748,9 +768,9 @@ def swag(k):
         pin_lights(b, p, r)
     b.to_object(c, auto_smooth=None)
     rigging(k, rng('rigging', k)).to_object(c)
-    instance(chandelier_mesh(), c, name=f'Chandelier {n}', matrix=hang(k))
+    spared(instance(chandelier_mesh(), c, name=f'Chandelier {n}', matrix=hang(k)))
     for name, p, watts, temp, rad in swag_lamps(k):
-        lamp(name, c, p, watts, temp, rad)
+        lamp(name, c, p, watts, temp, rad, walls=name.startswith('Garland'))
 
 
 # --------------------------------------------------------------------------
@@ -898,6 +918,30 @@ def shopfront_garland(no=5):
 # --------------------------------------------------------------------------
 # door wreaths, potted fir
 # --------------------------------------------------------------------------
+def window_fir(no):
+    """Unlit fir round the windows of a shop, as at Watkins in December 2025: across the
+    head, down the upper third, a tuft in each lower corner and over the door, with
+    matt gold and silver baubles about a hand's length apart."""
+    c = coll(f'No. {no} window fir', coll('CHRISTMAS')); g = SF.geom(no, L.shops()[no]); m = L.bay_matrix(no); r = rng('window fir', no)
+    y = g['fy'] - .085; heart, ball = Mesh(f'No. {no} fir heart'), Mesh(f'No. {no} baubles'); fir = []
+    gold, silver = M.gold('Bauble, matt gold', rough=.40, col='#C79A45', metal=.8), M.metal('Bauble, matt silver', '#C6C8C8', .38)
+
+    def run(pts, rad, step=.27, back=g['fy'] - .015):
+        line = Line(pts); ph = r.uniform(0, 6)
+        f = lambda t: rad * min(1.0, .5 + 6 * min(t, 1 - t)) * (1 + .11 * math.sin(17 * t + ph) + .07 * math.sin(41 * t + 2 * ph))
+        fir.extend(fir_along(line, f, r, per_m=100, tufts=150, ahead=.8, clear=lambda p: p.y < back)); core(heart, line, f, r)
+        s = step * r.uniform(.3, .8)
+        while s < line.length:
+            p = line(s)[0]; q = r.uniform(.019, .031); ball.sphere(tuple(p + Vector((r.uniform(-.02, .02), -rad * .82, r.uniform(-.5, .3) * rad))), q, r.choice((gold, gold, silver)), seg=16, rings=10); s += step * r.uniform(.75, 1.3)
+    for a, e in filter(None, (g['win'], g['win2'])):
+        top, sill, n = g['head'] - .05, g['sill'], 18; drop = (top - sill) * .34
+        run([(a + .05 + (e - a - .10) * i / n, y, top - .035 * math.sin(math.pi * ((i / n * 3) % 1))) for i in range(n + 1)], .080)
+        for x in (a + .06, e - .06): run([(x + .012 * math.sin(4 * i), y, top - drop * i / 8) for i in range(9)], .062)
+        for x, s in ((a + .06, 1), (e - .06, -1)): run([(x, y, sill + .34), (x + s * .01, y, sill + .16), (x + s * .07, y, sill + .085), (x + s * .24, y, sill + .075), (x + s * .36, y, sill + .07)], .058, .16)
+    d0, d1 = g['doorx']; run([(d0 + (d1 - d0) * i / 10, g['rd'] - .085, 2.40 + .05 * math.sin(math.pi * i / 10)) for i in range(11)], .066, back=g['rd'] - .03)
+    scatter(f'No. {no} window fir', c, fir_parts(), fir, m); heart.to_object(c, matrix=m, auto_smooth=None); ball.to_object(c, matrix=m)
+
+
 def bow(b, m, r, mat):
     """Butterfly bow: two lifted loops, a knot, two short splayed tails.
     Faces local -Y, centre at the knot."""
@@ -1021,4 +1065,5 @@ def build():
     shopfront_garland(5)
     for no in (9, 19):
         wreath(no)
+    window_fir(19)
     potted_fir(8)

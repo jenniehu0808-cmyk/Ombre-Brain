@@ -522,7 +522,7 @@ def book_stack(b, m, r, n=4, palette='cloth', cover=None, h=(.18, .26), d=(.13, 
         ink, lab = (r.choice(P['ink']), r.choice(P['label'])) if P['ink'] else _ink_for(r, sum(c) / 3)
         dd = min(d[1], max(d[0], hh * .68))
         q = m @ T(r.uniform(-.012, .012), r.uniform(-.008, .008), z + t) @ R('Z', r.uniform(-7, 7))
-        book(b, q @ T(-hh / 2, -dd / 2, 0) @ R('Y', 90), t, hh, dd, c, r.randrange(*P['cells']), ink, lab, r.choice(P['edges']), P['bulge'],
+        book(b, q @ T(hh / 2, -dd / 2, -t) @ R('Y', -90), t, hh, dd, c, r.randrange(*P['cells']), ink, lab, r.choice(P['edges']), P['bulge'],
                 P['bands'])
         z += t + .0005
     if cover is not None:

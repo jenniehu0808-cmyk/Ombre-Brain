@@ -150,8 +150,10 @@ def make_agg(n=1536, tile=.62):
     px = n / tile
     d1, s1, i1 = _worley(n, 92, 41)            # ~6.7 mm stones
     d2, s2, i2 = _worley(n, 210, 42)           # ~3 mm grit
-    st = np.clip((s1 - d1) * 1.7, 0, 1) ** .55 * (.35 + .65 * i1)
-    gr = np.clip((s2 - d2) * 1.7, 0, 1) ** .6 * (.4 + .6 * i2)
+    # rounded stones of mixed size half sunk in binder; about a quarter have worn away
+    f = lambda q, k: np.mod(q * k, 1.0)
+    dome = lambda d, i: np.sqrt(np.clip(1 - (d / (.27 + .27 * f(i, 7.13))) ** 2, 0, 1)) * (f(i, 13.7) > .24)
+    st = dome(d1, i1) * (.45 + .55 * f(i1, 3.31)); gr = dome(d2, i2) * (.35 + .65 * i2)
     lo = _fbm(n, 1.3, 43, lo=3, hi=90)
     H = np.maximum(st * .0021, gr * .0013) + lo * .0016
     dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * px * .5
@@ -159,16 +161,17 @@ def make_agg(n=1536, tile=.62):
     out = np.zeros((n, n, 4), np.float32)
     out[..., 0] = np.clip(dx, -1.2, 1.2); out[..., 1] = np.clip(dy, -1.2, 1.2)
     out[..., 2] = H * 250.0                    # 0..~1, 1 = 4 mm
-    out[..., 3] = i1
+    out[..., 3] = np.where(st > .05, i1, .30)     # colour goes with the stone; binder is dark
     return out
 
 
+VERSIONS = dict(agg=6)                    # textures that have moved on since the rest
 MAKERS = dict(noise=make_noise, beads=make_beads, ripples=make_ripples, agg=make_agg)
 
 
 def array(name):
     os.makedirs(CACHE, exist_ok=True)
-    f = os.path.join(CACHE, f'{name}_v{VERSION}.npy')
+    f = os.path.join(CACHE, f'{name}_v{VERSIONS.get(name, VERSION)}.npy')
     if os.path.exists(f):
         return np.load(f)
     a = MAKERS[name]().astype(np.float16)

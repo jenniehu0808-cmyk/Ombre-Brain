@@ -10,7 +10,7 @@ import math
 
 from . import layout as L
 from . import mats as M
-from .core import Mesh, R, S, T, bezier, coll, instance, kelvin, rng
+from .core import Mesh, R, S, T, bezier, coll, instance, kelvin, rng, srgb
 from .nodes import V, material
 from .shopfront import collar, mould
 
@@ -72,17 +72,57 @@ def sash_mesh(w, h, name):
     return b.to_mesh(auto_smooth=35)
 
 
-def room_light(kind, temp, st):
-    """Back wall of a room with one lamp on: bright near the lamp, dusk in the corners."""
+TONES = {'lit warm': (2550, 1.15), 'lit amber': (2250, .85), 'lit pale': (3100, .95), 'lit dim': (2400, .42)}
+PAPERS = ('#E9D9B8', '#C9CDAE', '#D9BBA2', '#BFC8C8', '#E3CDA0')
+
+
+def room_light(kind, paper):
+    """Papered wall of a room with one lamp on: bright near the lamp, dusk in the corners.
+    The UV map is the distance from the lamp in metres."""
+    temp, st = TONES[kind]
+
     def build(nm):
         m, g = material(nm)
-        c = V(g, g.node('ShaderNodeTexCoord').outputs['Generated']); dx, dz = c.x - .70, c.z - .40
-        fall = 1.0 / (1.0 + (dx * dx * 1.1 + dz * dz * 1.8) * 9.0)
-        paper = .82 + .18 * (c.x * 46.0).sin().smooth(-.2, .2)                    # striped wallpaper, just
-        k = tuple(kelvin(temp)) + (1,)
-        g.surface(g.emission(k, (.10 + fall) * paper * st))
+        uv = g.uv(); fall = 1.0 / (1.0 + (uv.x * uv.x + uv.y * uv.y) * 2.6)
+        stripe = .86 + .14 * (uv.x * 52.0).sin().smooth(-.2, .2)
+        k, p = kelvin(temp), srgb(paper)[:3]; col = tuple(a_ * b_ for a_, b_ in zip(k, p)) + (1,)
+        g.surface(g.emission(col, (.055 + fall) * stripe * st * 1.5))
         return m
-    return M._get('Room light, ' + kind, build)
+    return M._get(f'Room light, {kind}, {paper}', build)
+
+
+def upstairs(b, q0, x0, x1, sill, head, y0, kind, key):
+    """One lived-in room behind all the lights of a window group, so every window shows another part of it."""
+    r = rng('room', *key); paper = r.choice(PAPERS); wall = room_light(kind, paper); d = r.uniform(1.7, 2.6)
+    a, c, lo, hi, y1 = x0 - r.uniform(.2, .9), x1 + r.uniform(.2, .9), sill - .62, head + .34, y0 + d
+    lx, ly, style = r.uniform(x0 + .15, x1 - .15), y0 + r.uniform(.55, d - .45), r.choice(('table', 'table', 'standard', 'pendant')); lz = {'table': sill + r.uniform(.22, .42), 'standard': sill + .78, 'pendant': head - .32}[style]
+    for ps, uv in ((((a, y1, lo), (c, y1, lo), (c, y1, hi), (a, y1, hi)), lambda q: (q[0] - lx, q[2] - lz)),
+                   (((a, y0, lo), (a, y1, lo), (a, y1, hi), (a, y0, hi)), lambda q: (q[1] - ly + .4 * (lx - a), q[2] - lz)),
+                   (((c, y1, lo), (c, y0, lo), (c, y0, hi), (c, y1, hi)), lambda q: (q[1] - ly + .4 * (c - lx), q[2] - lz)),
+                   (((a, y1, hi), (c, y1, hi), (c, y0, hi), (a, y0, hi)), lambda q: (q[0] - lx, q[1] - ly + .4 * (hi - lz)))):
+        b.add(list(ps), [(0, 1, 2, 3)], wall, q0, uvs=[[uv(q) for q in ps]])
+    b.quad((a, y0, lo), (c, y0, lo), (c, y1, lo), (a, y1, lo), M.plain('#2A1C12', .7, name='Room floor, dark'), q0)
+    shade = M.glow('Lampshade upstairs', temp=2450, strength=5.0, sample=False); wd = M.plain('#3B2616', .35, name='Furniture, old brown', var=.3)
+    if style == 'pendant':
+        b.sphere((lx, ly, lz), .13, M.glow('Paper globe upstairs', temp=2600, strength=3.4, sample=False), q0, seg=20, rings=12); b.box(lx - .004, lx + .004, ly - .004, ly + .004, lz + .12, hi, wd, q0)
+    else:
+        b.lathe([(.125, -.09), (.080, .09)], shade, q0 @ T(lx, ly, lz), seg=20, cap=False); b.lathe([(.012, lo - lz if style == 'standard' else -.34), (.010, -.06)], M.gold('Brass, tarnished', rough=.45, col='#8C7440'), q0 @ T(lx, ly, lz), seg=8)
+        if style == 'table': b.bevel_box(lx - .30, lx + .30, ly - .22, ly + .22, lz - .38, lz - .34, wd, .01, q0)
+    n = r.randint(1, 3)
+    for i in range(n):                                             # pictures in thin gilt frames, never level
+        px, pz, w, h = r.uniform(a + .3, c - .3), r.uniform(sill + .75, head - .25), r.uniform(.22, .42), r.uniform(.20, .36); q = q0 @ T(px, y1 - .02, pz) @ R('Y', r.uniform(-1.5, 1.5))
+        b.bevel_box(-w / 2, w / 2, -.02, .0, -h / 2, h / 2, M.gold('Frame gilding, rubbed', rough=.46, col='#94794A'), .008, q); b.box(-w / 2 + .03, w / 2 - .03, -.024, -.019, -h / 2 + .03, h / 2 - .03, M.plain(r.choice(('#5B6B62', '#7A6248', '#46525E', '#8A7A5C')), .5, name='Picture upstairs'), q)
+    if r.random() < .75:                                           # bookcase, half full
+        bx, bw = r.choice((a + .45, c - .45)), .78; b.box(bx - bw / 2, bx + bw / 2, y1 - .26, y1 - .01, lo, sill + 1.05, wd, q0)
+        for k in range(5):
+            x = bx - bw / 2 + .04; z = sill - .42 + k * .29
+            while x < bx + bw / 2 - .08:
+                t, hh = r.uniform(.018, .045), r.uniform(.17, .23)
+                if r.random() < .9: b.box(x, x + t, y1 - .285, y1 - .20, z, z + hh, M.plain(r.choice(('#7A2E22', '#2F4A3E', '#B08D4F', '#28344E', '#CDBF9F', '#5C3A5A')), .6, name='Spine upstairs'), q0)
+                x += t + .003
+    if r.random() < .7:                                            # the round back of an armchair
+        ax, ay = r.uniform(x0, x1), y0 + r.uniform(.5, 1.0); v = [(ax + .34 * math.cos(math.pi * i / 14), ay, sill - .12 + .42 * math.sin(math.pi * i / 14) ** .7) for i in range(15)]
+        b.add([(px, ay - .05, pz) for px, _, pz in v] + [(px, ay + .09, pz) for px, _, pz in v], [tuple(range(14, -1, -1)), tuple(range(15, 30))] + [(i, i + 1, 16 + i, 15 + i) for i in range(14)], M.plain('#6E4A2E', .8, name='Armchair, brown', var=.25), q0)
 
 
 def back_mesh(w, h, kind, name, r):
@@ -91,16 +131,10 @@ def back_mesh(w, h, kind, name, r):
     x0, x1 = -w / 2 + .05, w / 2 - .05
     dark = M.plain('#14120F', .9, name='Unlit room')
     if kind.startswith('lit'):
-        temp, st = {'lit warm': (2450, 1.15), 'lit amber': (2100, .85), 'lit pale': (3000, .95), 'lit dim': (2250, .40)}[kind]
-        b.quad((x0, .75, .0), (x1, .75, .0), (x1, .75, h), (x0, .75, h), room_light(kind, temp, st))
-        for x in (x0, x1): b.quad((x, .12, 0), (x, .75, 0), (x, .75, h), (x, .12, h), M.plain('#5A4632', .9, name='Room wall, lamplit'))
-        lx = x0 + (x1 - x0) * .70; shade = M.glow('Lampshade upstairs', temp=2350, strength=3.4, sample=False)
-        b.lathe([(.095, h * .36), (.060, h * .36 + .13)], shade, T(lx, .60, 0), seg=18, cap=False); b.lathe([(.012, .0), (.012, h * .36)], dark, T(lx, .60, 0), seg=8)
-        px = x0 + (x1 - x0) * r.uniform(.14, .34); b.box(px - .10, px + .10, .725, .745, h * .52, h * .52 + .26, dark)      # a picture, then the back of a chair
-        b.box(px - .16, px + .10, .50, .53, 0, h * .30, dark)
+        pull = r.uniform(.10, .30)
         for sx in (-1, 1):                                       # drawn-back curtains
             c = M.plain('#7A4B33', .9, name='Curtain, lined', var=.3)
-            pts = [(sx * (w / 2 - .02 - .19 * w * i / 7), .16 + .025 * (i % 2)) for i in range(8)]
+            pts = [(sx * (w / 2 - .02 - (pull if sx < 0 else .38 - pull) * w * i / 7), .16 + .025 * (i % 2)) for i in range(8)]
             v = [(px, py, .06) for px, py in pts] + [(px * 1.0, py, h - .04) for px, py in pts]
             b.add(v, [(i, i + 1, 9 + i, 8 + i) for i in range(7)], c, smooth=True)
     else:
@@ -127,7 +161,7 @@ def back_mesh(w, h, kind, name, r):
 KINDS = ['venetian', 'venetian', 'blind', 'net', 'dark', 'dark', 'dark', 'net']
 # Christmas night: a handful of flats with someone in. (side, group index from the east, floor)
 LIT = {('S', 1, 0): 'lit warm', ('S', 3, 1): 'lit warm', ('S', 8, 0): 'lit amber', ('S', 11, 2): 'lit warm', ('S', 6, 2): 'lit dim', ('N', 1, 2): 'lit warm', ('N', 5, 1): 'lit amber',
-       ('N', 9, 0): 'lit warm', ('N', 7, 2): 'lit dim', ('S', 1, 2): 'lit pale', ('N', 10, 2): 'lit pale', ('S', 12, 1): 'lit warm'}
+       ('N', 9, 0): 'lit warm', ('N', 3, 1): 'lit warm', ('N', 3, 2): 'lit amber', ('S', 1, 2): 'lit pale', ('S', 12, 1): 'lit warm'}
 
 
 class Sashes:
@@ -138,7 +172,7 @@ class Sashes:
         k = (round(w, 3), round(h, 3))
         if k not in self.s: self.s[k] = sash_mesh(w, h, f'Sash {k[0]:.2f}x{k[1]:.2f}')
         r = rng('back', *key); v = r.randint(0, 2)
-        kb = (*k, kind, v if not kind.startswith('lit') else 0)
+        kb = (*k, kind, v)
         if kb not in self.b: self.b[kb] = back_mesh(w, h, kind, f'Behind sash, {kind} {k[1]:.2f} {v}', rng('bk', *kb))
         instance(self.s[k], 'UPPER WINDOWS', matrix=m); instance(self.b[kb], 'UPPER WINDOWS', matrix=m)
 
@@ -153,7 +187,7 @@ def block(side):
     org = M.red_brick('Quoin brick, north', a='#A9826A', b='#B99A82', c_='#8F6C56') if side == 'N' else M.red_brick('Quoin brick, south', a='#B97C52', b='#C3946F', c_='#9C623F')
     st = M.stone('Buff stone dressings', '#C3AC88', '#6E5B3E', .6); grey = M.stone('Sill stone', '#8F8574', '#4E4437', .62)
     dark = M.stone('Main cornice stone', '#6B5A48', '#3A3027', .6); pale = M.stone('Cornice fillet', '#C9BDA4', '#8C7E66', .6); gut = M.iron('Gutter iron', col='#14161A', rough=.36)
-    b = Mesh(f'Upper facade {side}'); sash = Sashes(); sg = 1 if side == 'N' else -1
+    b = Mesh(f'Upper facade {side}'); flats = Mesh(f'Rooms upstairs {side}'); sash = Sashes(); sg = 1 if side == 'N' else -1
     m = L.side_matrix(side, 0, L.WALL)                              # facing the wall: x runs left to right
     a0, a1 = sorted((sg * x0, sg * x1))
     G = sorted(groups(side), key=lambda g: sg * g['x'])
@@ -177,6 +211,7 @@ def block(side):
             if fi == 0: b.box(e0, e1, .003, back, zb, sill - .14, org, q0)
             _frame(b, q0, xs, g, sill, head, back, st, org, sg)
             b.bevel_box(e0 + (QUOIN - .001 if fi < 2 else 0), e1 - (QUOIN - .001 if fi < 2 else 0), -.003, back + .02, head, head + .22, st, .012, q0)
+            if LIT.get((side, gi, fi)): upstairs(flats, q0, xs[0], xs[-1] + g['lw'], sill, head, back + .02, LIT[(side, gi, fi)], (side, gi, fi))
             for k, xa in enumerate(xs):
                 kind = LIT.get((side, gi, fi)) or rng('kind', side, gi, fi).choice(KINDS)
                 if kind.startswith('lit') and g['n'] > 2 and k == 2: kind = 'net'
@@ -196,7 +231,7 @@ def block(side):
     mould(b, [(0, c0), (-.03, c0 + .01), (-.03, c0 + .16 * k), (-.07, c0 + .26 * k), (-.13, c0 + .40 * k)], a0, a1, dark, m, back=.14)
     mould(b, [(-.13, c0 + .40 * k), (-p + .09, c0 + .44 * k), (-p + .09, c0 + .60 * k), (-p + .10, c0 + .64 * k)], a0, a1, pale, m, back=.14)
     mould(b, [(-p + .10, c0 + .62 * k), (-p + .05, c0 + .66 * k), (-p + .015, c0 + .76 * k), (-p, c0 + .90 * k), (-p, c1), (-p + .03, c1 + .005), (.30, c1 + .02)], a0, a1, gut, m, back=.34)
-    b.to_object('UPPER FACADES')
+    b.to_object('UPPER FACADES'); flats.to_object('UPPER WINDOWS')
     r = Mesh(f'Roof and attic {side}')
     (_attic_north if side == 'N' else _attic_south)(r, m, a0, a1, G, edges, sg, sash, white, st, org, gut)
     pipes(r, side, m, a0, a1, edges)
@@ -325,7 +360,8 @@ def pipes(b, side, m, a0, a1, edges):
     b.tube(pts, .008, wire, m, seg=5)
     for x in ((2.95, -4.5) if side == 'S' else (a0 + 9.0, a0 + 31.0)):
         q = min(pts, key=lambda t: abs(t[0] - x)); ln = r.uniform(1.6, 2.7)
-        b.tube([q, (q[0] + .02, -.03, q[2] - ln * .5), (q[0] - .01, -.03, q[2] - ln)], .007, wire, m, seg=5); b.bevel_box(q[0] - .05, q[0] + .05, -.07, 0, q[2] - .06, q[2] + .06, wire, .006, m)
+        b.tube([q, (q[0] + .02, -.03, q[2] - ln * .5), (q[0] - .01, -.03, q[2] - ln), (q[0] - .01, .02, q[2] - ln - .03)], .007, wire, m, seg=5)
+        for zz, hh in ((q[2], .06), (q[2] - ln - .03, .045)): b.bevel_box(q[0] - .05, q[0] + .035, -.055, .005, zz - hh, zz + hh, wire, .006, m)      # a box where it branches, another where it goes in
 
 
 def build():

@@ -13,6 +13,8 @@ The rest are toys and trinkets in the windows, and one umbrella.
 """
 import math
 
+from mathutils import Vector
+
 from . import facade as F
 from . import layout as L
 from . import mats as M
@@ -25,6 +27,15 @@ def _flat(side, group, floor):
     """Matrix at the sill of a flat window, looking in from the court."""
     g = F.groups(side)[group]; k = F.lights(g, 1 if side == 'N' else -1)[(g['n'] - 1) // 2]
     return L.side_matrix(side, 0, L.WALL) @ T(k + g['lw'] / 2, F.REVEAL + .20, F.STOREYS[side]['floors'][floor]['sill'] + .03)
+
+
+def _light_on(ob, at, watts, temp=2500, group='flats', size=.03):
+    """A small warm lamp that lights one thing only, so that it can be recognised from the street."""
+    import bpy
+    d = bpy.data.lights.new('L on ' + ob.name, 'POINT'); d.energy, d.color, d.shadow_soft_size = watts, kelvin(temp), size
+    l = link(bpy.data.objects.new('L on ' + ob.name, d), 'LITTLE THINGS'); l.location = at; l.lightgroup = group
+    l.visible_camera = l.visible_glossy = l.visible_transmission = False
+    c = bpy.data.collections.new('Only ' + ob.name); c.objects.link(ob); l.light_linking.receiver_collection = c
 
 
 def cake():
@@ -50,11 +61,11 @@ def cake():
         b.add([(.008, 0, 0), (.022, -.010, .003), (.044, 0, .006), (.022, .010, .003)], [(0, 1, 2, 3)], lf, q)
     b.box(-.012, .012, -.10, .02, .002, .004, steel, m @ T(.19, .10, .0) @ R('Z', 24)); b.bevel_box(-.010, .010, .02, .11, .0, .012, M.plain('#EDE4C8', .3, name='Bone handle'), .003, m @ T(.19, .10, .0) @ R('Z', 24))
     b.lathe([(.055, 0), (.075, .010), (.076, .013), (0, .008)], plate, m @ T(-.22, .11, 0), seg=28)
-    b.to_object('LITTLE THINGS')
+    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.10, -.10, .42)), 1.6)
 
 
 def gramophone():
-    b = Mesh('Gramophone by the window'); m = _flat('N', 5, 1) @ T(0, .06, 0) @ R('Z', -20)
+    b = Mesh('Gramophone by the window'); m = _flat('N', 5, 1) @ T(0, .06, 0) @ R('Z', 38)
     oak = M.wood('Oak, honey', '#7A4C24', '#4A2A12'); brass = M.gold('Brass', rough=.22, col='#C9A24A'); black = M.plain('#0B0B0C', .25, name='Shellac', var=.05)
     b.box(-.40, .40, -.12, .26, -.03, 0, oak, m)
     b.bevel_box(-.17, .17, -.16, .18, .0, .035, oak, .008, m); b.bevel_box(-.155, .155, -.145, .165, .035, .13, oak, .006, m); b.bevel_box(-.17, .17, -.16, .18, .13, .150, oak, .008, m)
@@ -71,7 +82,7 @@ def gramophone():
     w = n * 2
     b.add(v, [(i * w + k, i * w + (k + 1) % w, (i + 1) * w + (k + 1) % w, (i + 1) * w + k) for i in range(14) for k in range(w)], brass, axis, smooth=True)
     b.tube([(.155, .02, .08), (.215, .02, .08), (.215, .02, .03), (.25, .02, .03)], .006, brass, m, seg=8)
-    b.to_object('LITTLE THINGS')
+    _light_on(b.to_object('LITTLE THINGS'), _flat('N', 5, 1) @ Vector((-.16, -.11, .50)), 1.8)
 
 
 def cloak(x=25.5):
@@ -81,15 +92,16 @@ def cloak(x=25.5):
     c = M.plain('#B9BCC0', .9, name='Grey wool', var=.25); n, h = 72, 34
     v = []
     for j in range(h + 1):
-        t = j / h; z = 1.42 * t; rad = .43 * (1 - t) ** 1.35 + .150 * (1 - abs(t - .86) * 1.1) + .02
+        t = j / h; z = 1.42 * t; rad = .30 * (1 - t) ** 1.35 + .150 * (1 - abs(t - .86) * 1.1) + .02
         for k in range(n):
             a = 2 * math.pi * k / n
             fold = .11 * (1 - t) ** 1.1 * math.sin(9 * a + 2.2 * math.sin(2 * a) + 2.4 * t) + .06 * (1 - t) * math.sin(4 * a + 3 * t)
-            r = rad * (1 + fold * 1.7); blow = .40 * (1 - t) ** 1.8 * (.6 + .4 * math.cos(a + .6))        # the wind has got under it
-            v.append((r * math.cos(a) - blow * .75, r * .80 * math.sin(a) - blow, z + (.10 * blow + .025 * math.sin(5 * a + 1)) * (1 - t)))
+            r = rad * (1 + fold * 1.7); blow = .16 * (1 - t) ** 1.8 * (.6 + .4 * math.cos(a + .6))        # the wind has got under it
+            v.append((r * math.cos(a) - blow * 1.6, r * .80 * math.sin(a) - blow * .35, z + (.10 * blow + .025 * math.sin(5 * a + 1)) * (1 - t)))
     b.add(v, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(h) for k in range(n)], c, m, smooth=True)
     b.sphere((0, 0, 1.54), .108, c, m, seg=22, rings=16, squash=(.98, 1.02, 1.18)); b.sphere((-.050, -.020, 1.535), .076, M.plain('#CBB9A4', .7, name='Face in shadow'), m, seg=16, rings=12, squash=(.9, .85, 1.15))
     for q in (-1, 1): b.sphere((-.03 + .09 * q, .02 * q, .035), .05, M.plain('#17130F', .4, name='Boot leather'), m, seg=10, rings=8, squash=(1.7, .8, .7))
+    b.bevel_box(-.55, .55, -.12, .42, -.075, .0, M.stone('Buff stone dressings', '#C3AC88', '#6E5B3E', .6), .012, L.side_matrix('S', x, L.WALL + .02, 16.63))      # the coping she stands on
     hand = (-.17, -.10, 1.18); b.tube([(-.02, -.12, 1.27), (-.11, -.15, 1.10), hand], [.052, .045, .030], c, m, seg=10)
     u = m @ T(*hand) @ R('Y', -9) @ R('X', 7); silk = M.paint('#101114', name='Umbrella silk, black', rough=.4, beads=1.0, wear=0, grime=.1); st = M.metal('Umbrella steel', '#B9B9B4', .25)
     b.tube([(0, 0, -.10), (0, 0, .98)], .006, st, u, seg=8); w, rings, ribs = [], 9, 8
@@ -122,17 +134,21 @@ def cat(no=14):
     """Sitting in the dry of a doorway, watching the rain."""
     g = geom(no); s = g['sgn']; x = (g['doorx'][0] + g['doorx'][1]) / 2 - s * .22
     m = L.bay_matrix(no) @ T(x, .52, .032) @ R('Z', 20 * s) @ S(1.04)
-    b = Mesh('Cat keeping dry'); fur = M.plain('#2B241E', .75, name='Tabby fur, dark', var=.5); pale = M.plain('#B7A58A', .8, name='Tabby fur, pale', var=.3)
+    b = Mesh('Cat keeping dry'); fur = M.plain('#5E4C3A', .75, name='Tabby fur, brown', var=.55); pale = M.plain('#CDBB9E', .8, name='Tabby fur, pale', var=.3); dark = M.plain('#241B14', .8, name='Tabby stripes', var=.2)
     b.sphere((0, .045, .105), .098, fur, m, seg=22, rings=14, squash=(.88, 1.05, 1.08)); b.sphere((0, .0, .175), .070, fur, m, seg=20, rings=14, squash=(.86, .92, 1.35))
     b.sphere((0, -.030, .150), .046, pale, m, seg=16, rings=10, squash=(.9, .7, 1.4))
     b.sphere((0, -.022, .287), .052, fur, m, seg=22, rings=14, squash=(1.04, .95, .90)); b.sphere((0, -.062, .272), .021, pale, m, seg=14, rings=8, squash=(1.1, .9, .75))
     for q in (-1, 1):
-        b.add([(q * .043, -.018, .312), (q * .012, -.022, .330), (q * .036, .004, .322), (q * .036, -.022, .366)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (3, 1, 0), (3, 2, 1), (3, 0, 2)], fur, m)
-        b.sphere((q * .0215, -.0635, .294), .0088, M.glow('Cat eye', col='#B9D86A', strength=.55, sample=False), m, seg=12, rings=8, squash=(1, .6, 1)); b.sphere((q * .0215, -.0688, .294), .0042, M.plain('#050505', .1, name='Pupil', var=0), m, seg=8, rings=6, squash=(.55, .6, 1.4))
+        b.add([(q * .049, -.016, .308), (q * .010, -.022, .330), (q * .038, .008, .320), (q * .040, -.022, .381)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (3, 1, 0), (3, 2, 1), (3, 0, 2)], fur, m)
+        b.sphere((q * .0215, -.0635, .294), .0088, M.plain('#A9B84C', .06, name='Cat eye, green', var=0), m, seg=12, rings=8, squash=(1, .6, 1)); b.sphere((q * .0215, -.0688, .294), .0062, M.plain('#050505', .05, name='Pupil', var=0), m, seg=8, rings=6, squash=(.62, .6, 1.25))
         b.tube([(q * .030, -.028, .125), (q * .030, -.052, .055), (q * .030, -.060, .012)], [.021, .016, .015], fur, m, seg=10); b.sphere((q * .030, -.072, .012), .018, pale, m, seg=12, rings=8, squash=(.9, 1.25, .65))
         for w in range(3): b.tube([(q * .012, -.074, .271 + w * .003), (q * .058, -.080, .262 + w * .013)], .0004, pale, m, seg=3)
     b.tube([(.03, .12, .03), (.10, .10, .018), (.125, .02, .016), (.09, -.06, .016), (.03, -.095, .016)], [.019, .019, .018, .016, .011], fur, m, seg=10)
-    b.to_object('LITTLE THINGS')
+    for i in range(5):                                             # stripes over the back and round the tail
+        z_ = .085 + .036 * i; w_ = .090 - .008 * i; b.tube([(w_ * math.sin(t_) * 1.0, .052 - .012 * i + .080 * math.cos(t_) * (1 - .09 * i), z_ + .018 * math.cos(t_)) for t_ in [(-1.25 + 2.5 * j / 10) for j in range(11)]], .0042, dark, m, seg=5)
+    for q in (.2, .5, .8): b.sphere((.03 + .075 * math.sin(q * 3), .11 - .19 * q, .021), .0195, dark, m, seg=10, rings=6, squash=(.8, .5, .95))
+    for q in (-1, 0, 1): b.tube([(q * .012, -.046, .336), (q * .015, -.020, .341)], .0024, dark, m, seg=5)
+    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.26, -.55, 1.05)), .9, 2700, 'shop 14')
 
 
 def _window_spot(no, u, depth, dz=0.0, turn=0.0):
@@ -168,8 +184,8 @@ def potato(no=16):
 
 def daisy_ring(no=12):
     """An open ring box: white petals, warm centre."""
-    b = Mesh('Daisy ring in its box'); m = _window_spot(no, .42, .045, .0, -6)
-    box = M.plain('#1B2440', .7, name='Ring box leather', var=.2); vel = M.plain('#E6DFCF', .95, name='Velvet, ivory', var=.15); au = M.gold('Yellow gold', rough=.18, col='#E2B457'); wh = M.plain('#F7F4EA', .12, name='White enamel', var=0)
+    b = Mesh('Daisy ring in its box'); m = _window_spot(no, .42, .045, .0, -6) @ S(1.3)
+    box = M.plain('#1B2440', .7, name='Ring box leather', var=.2); vel = M.plain('#12323A', .95, name='Velvet, deep green-blue', var=.15); au = M.gold('Yellow gold', rough=.18, col='#E2B457'); wh = M.plain('#F7F4EA', .12, name='White enamel', var=0)
     b.bevel_box(-.027, .027, -.025, .025, 0, .020, box, .003, m); b.box(-.023, .023, -.021, .021, .020, .0212, vel, m); b.bevel_box(-.023, .023, -.003, .003, .021, .0245, vel, .001, m)
     lid = m @ T(0, .025, .021) @ R('X', -18); b.bevel_box(-.027, .027, 0, .014, 0, .050, box, .003, lid); b.box(-.023, .023, -.0004, .0, .004, .046, vel, lid)
     q = m @ T(0, 0, .0315) @ R('X', 90)
@@ -182,10 +198,10 @@ def daisy_ring(no=12):
     b.sphere((0, 0, .0010), .0029, au, f, seg=18, rings=10, squash=(1, 1, .6))
     for i in range(24):                                            # pollen, set on the golden angle
         a = i * 2.39996; rr = .00052 * math.sqrt(i); b.sphere((rr * math.cos(a), rr * math.sin(a), .0026), .00042, au, f, seg=6, rings=4)
-    b.to_object('LITTLE THINGS')
+    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((-.05, -.10, .16)), .10, 3000, 'shop 12', .01)
 
 
-def umbrella(at=(-3.36, -2.86), lean=11.0, turn=205.0):
+def umbrella(at=(-2.72, -2.995), lean=10.0, turn=192.0):
     """Someone left an umbrella, furled, dripping, within easy reach."""
     b = Mesh('Umbrella, left for whoever needs it'); x, y = at
     m = T(x, y, z_at(x, y)) @ R('Z', turn) @ R('X', -lean)
