@@ -31,14 +31,14 @@
 * **时间线**：拖动就会下雨，雨丝、水花、涟漪都是动的。
 * **Outliner**：雨在 `RAIN`，圣诞装饰在 `CHRISTMAS`，藏起来的小东西在 `LITTLE THINGS`（先别看）。
 * **View Layer → Light Groups**：每盏灯、每间店各是一组，可以分别调。
-* 相机在 `CAMERAS`：选中一个，菜单 View → Cameras → Set Active Object as Camera。
+* 相机在 `CAMERAS`：选中一个，菜单 View → Cameras → Set Active Object as Camera。01 平视，02 低头，03 回头，04 Marchpane 的橱窗，05 抬头，06 航拍，07 和 08 是街两边摊平的长卷，09 煤气灯，10 蹲在水洼边上（主画面，每一站都有一张这样的）。
 
 从零重建：
 
 ```sh
 blender -b --factory-startup -P src/build_block01.py -- --save cecil-court.blend
-blender -b cecil-court.blend -P src/render_shot.py -- --shot 01 --out shot01 --spp 256
-BLENDER_DIR=/path/to/blender python tools/darkroom.py shot01
+blender -b cecil-court.blend -P src/render_shot.py -- --shot 10 --out shot10 --spp 120 --ripples .18
+BLENDER_DIR=/path/to/blender python tools/darkroom.py shot10 --set '*=5,swag_3=2.4,gas_2=3' --ground 1.6 --mist .1 --exposure .1
 ```
 
 `render_shot.py` 把每盏灯渲成单独一层，`darkroom.py` 再把它们混起来，加上雨、雾和 AgX 色彩，所以调灯不用重渲。约定和工具见 `DEV.md`。
