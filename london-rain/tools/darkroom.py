@@ -141,8 +141,8 @@ class Shot:
         """Two things a denoiser wipes away and should not: pin lights smaller than a
         pixel, and the sparkle of wet grit close to the camera."""
         x, y, z = [self.pos[..., i] for i in range(3)]
-        if name.startswith('swag'):
-            m = (np.abs(y) < np.where(z < 5.35, 2.78, 3.02)) & (z > 4.7) & (z < 6.7)     # the garlands, but not the heads of the piers beside them; la, ld = a.max(-1), d.max(-1)
+        if name.startswith('swag'):                                          # the garlands, but not the heads of the piers beside them
+            m = (np.abs(y) < np.where(z < 5.35, 2.78, 3.02)) & (z > 4.7) & (z < 6.7); la, ld = a.max(-1), d.max(-1)
             d = np.where((m & (la > 2.2 * ld + .02))[..., None], a, d)
         g = np.clip((self.nrm[..., 2] - .75) / .15, 0, 1) * (np.abs(z) < .3) * np.clip((16 - np.linalg.norm(self.pos - np.array(self.meta['pos'], np.float32), axis=-1)) / 8, 0, 1) * .22
         return d + (np.minimum(a, d * 4 + .01) - d) * g[..., None]
