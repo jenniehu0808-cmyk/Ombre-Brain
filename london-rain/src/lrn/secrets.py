@@ -43,10 +43,10 @@ def cake():
     ice = M.plain('#EFEBDD', .35, name='Royal icing', var=.05); crumb = M.plain('#3B1D10', .9, name='Fruit cake'); plate = M.plain('#E9E6DC', .15, name='China, white', var=.03)
     rib = M.plain('#8E1620', .5, name='Ribbon, red'); steel = M.metal('Table silver', '#CFCFCB', .18)
     b.box(-.30, .30, -.02, .24, -.03, .0, M.wood(), m)
-    b.lathe([(.05, 0), (.045, .012), (.018, .03), (.018, .075), (.10, .09), (.155, .097), (.157, .103), (.0, .101)], plate, m @ T(-.02, .10, 0), seg=36)
+    b.lathe([(.05, 0), (.045, .012), (.018, .03), (.016, .10), (.022, .112), (.018, .124), (.018, .185), (.10, .20), (.155, .207), (.157, .213), (.0, .211)], plate, m @ T(-.02, .10, 0), seg=36)
     a0, n = math.radians(48), 40                              # the cut slice opens towards the street
     pts = [(.118 * math.cos(-math.pi / 2 + a0 / 2 + (2 * math.pi - a0) * i / n), .118 * math.sin(-math.pi / 2 + a0 / 2 + (2 * math.pi - a0) * i / n)) for i in range(n + 1)]
-    k = m @ T(-.02, .10, .103)
+    k = m @ T(-.02, .10, .213) @ R('Z', 38)
     b.add([(x, y, .002) for x, y in pts] + [(x, y, .088) for x, y in pts], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], ice, k, smooth=True)
     b.add([(x, y, .021) for x, y in [(px * 1.012, py * 1.012) for px, py in pts]] + [(px * 1.012, py * 1.012, .047) for px, py in pts], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], rib, k, smooth=True)
     b.add([(0, 0, .088)] + [(x, y, .088) for x, y in pts], [(0, i + 1, i + 2) for i in range(n)], ice, k)
@@ -61,7 +61,7 @@ def cake():
         b.add([(.008, 0, 0), (.022, -.010, .003), (.044, 0, .006), (.022, .010, .003)], [(0, 1, 2, 3)], lf, q)
     b.box(-.012, .012, -.10, .02, .002, .004, steel, m @ T(.19, .10, .0) @ R('Z', 24)); b.bevel_box(-.010, .010, .02, .11, .0, .012, M.plain('#EDE4C8', .3, name='Bone handle'), .003, m @ T(.19, .10, .0) @ R('Z', 24))
     b.lathe([(.055, 0), (.075, .010), (.076, .013), (0, .008)], plate, m @ T(-.22, .11, 0), seg=28)
-    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.10, -.10, .42)), 1.6)
+    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.16, -.12, .58)), 13)
 
 
 def gramophone():
@@ -82,7 +82,7 @@ def gramophone():
     w = n * 2
     b.add(v, [(i * w + k, i * w + (k + 1) % w, (i + 1) * w + (k + 1) % w, (i + 1) * w + k) for i in range(14) for k in range(w)], brass, axis, smooth=True)
     b.tube([(.155, .02, .08), (.215, .02, .08), (.215, .02, .03), (.25, .02, .03)], .006, brass, m, seg=8)
-    _light_on(b.to_object('LITTLE THINGS'), _flat('N', 5, 1) @ Vector((-.16, -.11, .50)), 1.8)
+    _light_on(b.to_object('LITTLE THINGS'), _flat('N', 5, 1) @ Vector((-.16, -.11, .50)), 6)
 
 
 def cloak(x=25.5):
@@ -148,7 +148,7 @@ def cat(no=14):
         z_ = .085 + .036 * i; w_ = .090 - .008 * i; b.tube([(w_ * math.sin(t_) * 1.0, .052 - .012 * i + .080 * math.cos(t_) * (1 - .09 * i), z_ + .018 * math.cos(t_)) for t_ in [(-1.25 + 2.5 * j / 10) for j in range(11)]], .0042, dark, m, seg=5)
     for q in (.2, .5, .8): b.sphere((.03 + .075 * math.sin(q * 3), .11 - .19 * q, .021), .0195, dark, m, seg=10, rings=6, squash=(.8, .5, .95))
     for q in (-1, 0, 1): b.tube([(q * .012, -.046, .336), (q * .015, -.020, .341)], .0024, dark, m, seg=5)
-    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.26, -.55, 1.05)), .9, 2700, 'shop 14')
+    _light_on(b.to_object('LITTLE THINGS'), m @ Vector((.16, -.62, .80)), 5.5, 2700, 'shop 14')
 
 
 def _window_spot(no, u, depth, dz=0.0, turn=0.0):
@@ -160,7 +160,7 @@ def _window_spot(no, u, depth, dz=0.0, turn=0.0):
 def block_toy(no=16):
     """A small orange toy built of blocks, with two square eyes."""
     b = Mesh('Orange block toy'); m = _window_spot(no, .60, .10, .0, 9); u = .0098
-    o = M.plain('#D97757', .42, name='Toy paint, orange', var=.05); k = M.plain('#191512', .3, name='Toy paint, black', var=0)
+    o = M.plain('#B3431D', .42, name='Toy paint, orange', var=.05); k = M.plain('#191512', .3, name='Toy paint, black', var=0)
     c = lambda x0, x1, z0, z1, y0=-2.2, y1=2.2, mt=o: b.bevel_box(x0 * u, x1 * u, y0 * u, y1 * u, z0 * u, z1 * u, mt, .0011, m)
     c(-5, 5, 2, 9); c(-7, -5, 4, 6, -1.4, 1.4); c(5, 7, 4, 6, -1.4, 1.4)
     for x in (-4.4, -2.2, 1.2, 3.4): c(x, x + 1.0, 0, 2.05, -1.3, 1.3)
@@ -171,7 +171,7 @@ def block_toy(no=16):
 def potato(no=16):
     """A soft toy potato leaning on the block toy's shoulder."""
     b = Mesh('Soft toy potato'); m = _window_spot(no, .685, .13, .034, -14) @ R('Y', -7)
-    p = M.plain('#A9793F', .95, name='Plush, potato', var=.35); cord = M.plain('#6E4A28', .95, name='Corduroy, brown', var=.3); k = M.plain('#120D0A', .15, name='Bead eye', var=0)
+    p = M.plain('#8C5F2B', .95, name='Plush, potato', var=.35); cord = M.plain('#6E4A28', .95, name='Corduroy, brown', var=.3); k = M.plain('#120D0A', .15, name='Bead eye', var=0)
     b.sphere((0, 0, .062), .056, p, m, seg=34, rings=24, squash=(.98, .74, 1.20)); b.sphere((.010, .004, .098), .040, p, m, seg=26, rings=18, squash=(1.0, .78, .95))
     for q in (-1, 1):
         b.sphere((q * .0150, -.0405, .073), .0036, k, m, seg=12, rings=8)

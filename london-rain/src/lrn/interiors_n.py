@@ -698,7 +698,7 @@ def marchpane(w):
     bunting(b, r, (.08, .30, 3.10), (2.42, .30, 3.02), .20)
     # the cool strip on the sill is only a glow from below, the books are lit from the head of the window
     w.lit.box(.16, 2.34, .112, .120, w.deck, w.deck + .007, M.glow('LED strip, cool', temp=5200, strength=8, sample=False, camera=3.5))
-    w.trim('sill strip', .9)
+    w.trim('sill strip', .10)            # anything more burns out the small toys right behind it
     w.head_strip(25, 3000)
     w.light('pin lights', (1.25, .03, 1.50), 7, 2500, size=.30)
     marchpane_room(w)

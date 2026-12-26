@@ -197,7 +197,9 @@ class Shot:
         sy = -(V[2, 0] * s[..., 0] + V[2, 1] * s[..., 1]) * 2 * f_px * .55
         lim = .10 * self.h
         U, W = np.meshgrid(np.arange(self.w, dtype=np.float32), np.arange(self.h, dtype=np.float32))
-        fade = np.clip(9.0 / np.maximum(self.depth, 1.0), .12, 1.0)
+        foot = self.depth ** 2 / (max(self.eye[2], .05) * f_px)                       # metres of road under one pixel, looking along it
+        fade = 1 / (1 + (foot / .0065) ** 2)                                         # rings finer than that can only blur, not bend
+        sx, sy = cv2.GaussianBlur(sx, (0, 0), .7), cv2.GaussianBlur(sy, (0, 0), .7)
         mu = U + np.clip(sx * k * fade, -lim, lim); mv = W + np.clip(sy * k * fade, -lim, lim)
         w = cv2.remap(img, mu.astype(np.float32), mv.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         ok = cv2.remap((self.nrm[..., 2] > .8).astype(np.float32), mu.astype(np.float32), mv.astype(np.float32), cv2.INTER_LINEAR)
@@ -357,8 +359,9 @@ def finish(img, view, exposure=.35, kelvin=3700, tint=-6, vignette=.28, grain=.0
     return (np.clip(b, 0, 1) * 255 + np.random.default_rng(seed + 1).random((h, w, 1))).clip(0, 255).astype(np.uint8)
 
 
-def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ripple=1.0, seed=1, haze=0.0, **k):
+def picture(s, view, level, t=1.55, rain=1.0, mist=1.0, glow=.10, atlas=None, ripple=1.0, seed=1, haze=0.0, ground=1.0, **k):
     a = s.mix(level)
+    if ground != 1.0: a = a * (1 + (ground - 1) * cv2.GaussianBlur(((s.nrm[..., 2] > .7) & (np.abs(s.pos[..., 2]) < .12) & (s.depth < 399)).astype(np.float32), (0, 0), 2.0))[..., None]      # dodge the wet road, as one would under an enlarger
     if haze: a = s.haze(a, haze)
     if atlas is not None and ripple: a = s.ripple(a, atlas, t, ripple)
     if mist: a = a + s.mist(level) * mist
@@ -379,9 +382,12 @@ if __name__ == '__main__':
     ap.add_argument('base'); ap.add_argument('--out'); ap.add_argument('--set', default=''); ap.add_argument('--rain', type=float, default=1.0); ap.add_argument('--mist', type=float, default=1.0)
     ap.add_argument('--exposure', type=float, default=.35); ap.add_argument('--kelvin', type=float, default=3700); ap.add_argument('--glow', type=float, default=.10); ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--t', type=float, default=1.55); ap.add_argument('--haze', type=float, default=0.0, help='metres; for views across the city')
+    ap.add_argument('--rings', type=float, default=0.0, help='bend the reflections in standing water with rain rings of this strength; for shots rendered with still water (--ripples 0)')
+    ap.add_argument('--ground', type=float, default=1.0, help='brighten or darken the road alone')
+    ap.add_argument('--atlas', default=os.path.join(os.environ.get('LRN_CACHE', '.'), 'ripples_v4.npy'))
     ap.add_argument('--look', default='High Contrast', help='AgX look: High Contrast, Medium High Contrast, Base Contrast'); ap.add_argument('--tint', type=float, default=-6); ap.add_argument('--saturation', type=float, default=1.12)
     o = ap.parse_args()
     s = Shot(o.base, o.threads)
     print({k: round(float(v.mean()), 5) for k, v in s.g.items()})
-    im = picture(s, View('AgX - ' + o.look), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze, tint=o.tint, saturation=o.saturation)
+    im = picture(s, View('AgX - ' + o.look), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, np.load(o.atlas).astype(np.float32) if o.rings else None, o.rings, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze, ground=o.ground, tint=o.tint, saturation=o.saturation)
     cv2.imwrite(o.out or o.base.split('+')[0] + '.jpg', im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])

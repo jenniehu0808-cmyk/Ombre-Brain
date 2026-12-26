@@ -1138,7 +1138,7 @@ def first_edition(s):
     for z in (1.42, 1.86): shelf(room, s.wall('left', 2.62, z), 1.25, .20, 'white')
     for i in range(8): bottle(room, s.wall('left', 2.10 + i * .148, 1.86) @ T(0, -.10, 0), *r.choice(wines))
     for i in range(4): G.tea_pot(room, s.wall('left', 2.17 + i * .30, 1.42) @ T(0, -.10, 0) @ R('Z', 180), .125, 'silver', '#F1EEE6')
-    G.framed(room, s.wall('left', 1.18, 1.18), G.picture('playbill'), .44, style='black', mount=0)
+    G.framed(b, s.lining('left', .36, 1.34), G.picture('playbill'), .40, style='black', mount=0)            # seen face on by whoever comes from the west
     # cash desk with a cake case and a closed laptop, two old windows, the wall of hardbacks
     s.slab(room, -.45, .62, 2.42, 2.92, FLOOR, .90, blk)
     s.slab(room, -.49, .66, 2.38, 2.96, .90, .935, oak)
@@ -1151,7 +1151,7 @@ def first_edition(s):
     for x in (-.72, .22): sash(room, s.wall('back', x, 1.12), .66, 1.50, '#161513', M.plain('#7E8266', .35, name='Frosted pane, night', var=.35))
     book_wall(room, s.wall('right', 2.35, FLOOR), 2.2, 2.42, .30, 7, r, 'ebony', 'modern', 3, gaps=.45)
     book_wall(room, s.wall('back', 1.28, FLOOR), .98, 2.42, .30, 7, r, 'ebony', 'modern', 1, gaps=.6)
-    s.window_strip(26, 2900)
+    s.window_strip(15, 2750)
     s.light('counter spots', (-.70, 1.85, 2.92), 95, 2500, kind='SPOT', aim=(-1.0, 3.2, 1.35), size=.03, cone=120)
 
 

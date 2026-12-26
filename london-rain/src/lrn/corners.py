@@ -2242,7 +2242,7 @@ def hotel(b, W):
     dark, black = M.paint('#1B1A1C', name='Window metal, dark', rough=.3, beads=.4), unlit()
     glow = room_glow('Hotel lobby', 2750, 1.1)
     base, step = 3.70, 3.10
-    awake = {(8, 25.4): 'lit pale', (3, 25.4): 'lit warm', (5, 21.3): 'lit amber', (1, 9.9): 'lit warm', (4, 1.55): 'lit warm'}
+    awake = {(8, 25.4): 'lit warm', (3, 25.4): 'lit dim', (5, 21.3): 'lit warm', (1, 9.9): 'lit warm', (4, 1.55): 'lit warm'}
     for y0, y1, floors, axes, z1 in ((-30.4, -2.9, 9, (2.3, 6.1, 9.9, 13.7, 17.5, 21.3, 25.4), 33.6), (-2.9, .3, 6, (1.55,), 24.4)):
         wall = Flat((ROAD_X, y0), (ROAD_X, y1))
         m = wall.m
