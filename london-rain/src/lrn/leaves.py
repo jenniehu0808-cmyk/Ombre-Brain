@@ -69,7 +69,7 @@ def _spots():
         for i, x in enumerate(L.PIERS[side]):
             if r.random() < .62:                                                                          # drifts against the west face of a pier
                 for _ in range(r.choice((1, 1, 2, 3, 5))): out.append((x - r.uniform(.30, .62), s * (L.FACE - r.uniform(-.02, .22)), 1.2))
-    out += [(-7.62, -.62, .2), (-5.02, -.47, .2), (-6.02, .10, .1), (9.35, .38, .1), (6.42, -.36, .2), (-11.2, -.52, .2)]   # at the puddles
+    out += [(-7.62, -.62, .2), (-5.02, -.47, .2), (-6.02, .10, .1), (9.10, .42, .1), (6.42, -.36, .2), (-11.2, -.52, .2)]   # at the puddles
     return out
 
 

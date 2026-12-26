@@ -20,7 +20,7 @@ from lrn import groups, light
 a = argparse.ArgumentParser()
 a.add_argument('--shot', required=True); a.add_argument('--out', required=True); a.add_argument('--scale', type=float, default=1.0)
 a.add_argument('--spp', type=int, default=256); a.add_argument('--rain', action='store_true'); a.add_argument('--threads', type=int, default=0)
-a.add_argument('--border'); a.add_argument('--ripples', type=float); a.add_argument('--adaptive', type=float, default=.02); a.add_argument('--res')
+a.add_argument('--border'); a.add_argument('--ripples', type=float); a.add_argument('--adaptive', type=float, default=.02); a.add_argument('--res'); a.add_argument('--seed', type=int, default=0)
 o = a.parse_args(sys.argv[sys.argv.index('--') + 1:])
 
 sc = bpy.context.scene; vl = sc.view_layers[0]; r = sc.render
@@ -35,7 +35,7 @@ if not o.rain:                                   # rain is added in the darkroom
 if o.ripples is not None:
     bpy.data.node_groups['RAIN CONTROL'].nodes['Ripples'].outputs[0].default_value = o.ripples
 names = groups.assign()
-sc.cycles.samples = o.spp; sc.cycles.use_denoising = False; sc.cycles.adaptive_threshold = o.adaptive
+sc.cycles.seed = o.seed; sc.cycles.samples = o.spp; sc.cycles.use_denoising = False; sc.cycles.adaptive_threshold = o.adaptive
 if o.threads: r.threads_mode = 'FIXED'; r.threads = o.threads
 vl.use_pass_position = True; vl.use_pass_normal = True; vl.use_pass_diffuse_color = True; vl.use_pass_glossy_color = False
 if 'puddle' not in [q.name for q in vl.aovs]:

@@ -8,6 +8,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 
 import cv2
@@ -19,10 +20,18 @@ LUT = 32
 LOG0, LOG1 = -12.0, 6.5
 
 
+def survey():
+    """Pier positions and lamp positions, read straight out of the scene's own source."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'lrn')
+    t = open(os.path.join(src, 'layout.py'), encoding='utf-8').read(); i = t.index('N_BAYS'); j = t.index('N_BLOCK')
+    ns = {}; exec(t[i:j], ns)
+    lamps = {int(n): (float(x), float(y)) for n, x, y in re.findall(r"dict\(no=(\d), end='\w+', at=\((-?[\d.]+), (-?[\d.]+)\)", open(os.path.join(src, 'lamps.py'), encoding='utf-8').read())}
+    return dict(ns['PIERS'], lamps=lamps)
+
+
 def anchor(g, piers):
     """A point in the court that stands for a light group."""
-    if g == 'gas 1': return -15.12, -.05, 4.5
-    if g == 'gas 2': return 15.78, -.30, 4.5
+    if g.startswith('gas'): return (*piers['lamps'][int(g[4:])], 4.5)
     if g.startswith('swag'): return (32.05, 13.42, 2.51, -9.91, -35.25)[int(g[5:]) - 1], 0.0, 5.45
     if g.startswith('shop'):
         no = int(g[5:]); s = 'N' if no % 2 == 0 else 'S'; i = (no - 2) // 2 if s == 'N' else (no - 1) // 2
@@ -58,13 +67,27 @@ def owners(s, names, piers):
     return out
 
 
+def strips(bases, out, piers):
+    """The two unrolled sides: a wide picture each, and where every shop falls on it (0..1)."""
+    r = []
+    for b in bases:
+        m = json.load(open(b + '.json')); PV = np.array(m['proj']) @ np.array(m['view']); side = 'N' if m['view'][0][0] > 0 else 'S'
+        im = cv2.imread(b + '.png'); f = {'N': 'north.webp', 'S': 'south.webp'}[side]; cv2.imwrite(os.path.join(out, f), im, [cv2.IMWRITE_WEBP_QUALITY, 86])
+        marks = []
+        for i, (a, c) in enumerate(zip(piers[side], piers[side][1:])):
+            q = PV @ np.array([(a + c) / 2, 3.17 if side == 'N' else -3.17, 1.5, 1.0]); marks.append([(2 if side == 'N' else 1) + 2 * i, round(float((q[0] / q[3] + 1) / 2), 4)])
+        r.append(dict(f=f, side=side, w=im.shape[1], h=im.shape[0], marks=marks)); print(f, im.shape[1], 'x', im.shape[0], os.path.getsize(os.path.join(out, f)) // 1024, 'KB')
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('base'); ap.add_argument('out'); ap.add_argument('--levels', required=True); ap.add_argument('--width', type=int, default=864); ap.add_argument('--quality', type=int, default=80)
-    ap.add_argument('--piers', required=True, help='json with N and S pier positions')
+    ap.add_argument('--piers', help='json with N and S pier positions; read from the scene source if left out')
+    ap.add_argument('--strips', nargs='*', default=[], help='developed base names of the two unrolled sides')
     o = ap.parse_args()
     os.makedirs(o.out, exist_ok=True)
-    sc = json.load(open(o.levels)); lv = sc['levels']; look = sc['look']; piers = json.load(open(o.piers))
+    sc = json.load(open(o.levels)); lv = sc['levels']; look = sc['look']; piers = json.load(open(o.piers)) if o.piers else survey()
     s = D.Shot(o.base); W = o.width; H = round(s.h * W / s.w)
     M = D.white_balance(look['kelvin'], look.get('tint', 6)).T * 2 ** look['exposure']
     names = [n for n in s.g if s.g[n].max() > 1e-4]
@@ -106,6 +129,7 @@ def main():
     PV = s.P @ s.V
     meta = dict(size=[W, H], layers=layers, eye=[round(float(q), 4) for q in s.eye], inv=[round(float(q), 7) for q in np.linalg.inv(PV).T.reshape(-1)], lut=LUT, log=[LOG0, LOG1], glow=look['glow'],
                 order=sc['order'], fpx=round(float(s.P[1, 1]) * .5, 5), slope=[[round(float(q), 5) for q in s.V[i, :2]] for i in (0, 1, 2)])
+    if o.strips: meta['strips'] = strips(o.strips, o.out, piers)
     json.dump(meta, open(os.path.join(o.out, 'shot.json'), 'w'), separators=(',', ':'))
     print(len(layers), 'layers', total // 1024, 'KB; seen:', [l['name'] for l in layers if l.get('seen')])
 

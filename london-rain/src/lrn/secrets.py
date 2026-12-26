@@ -74,7 +74,7 @@ def gramophone():
     b.to_object('LITTLE THINGS')
 
 
-def cloak(x=24.9):
+def cloak(x=25.5):
     """Someone out for a walk along the leads, under an umbrella, where the
     south roof ends: from the middle of the court the moon is just beside her."""
     b = Mesh('Figure on the ramparts'); m = L.side_matrix('S', x, L.WALL + .02, 16.63) @ R('Z', 34)
@@ -109,7 +109,7 @@ def marbles():
     b = Mesh('Marbles'); r = rng('marbles')
     glass = M.clear_glass('Marble glass', ior=1.5)
     for (dx, dy), col in zip(((0, 0), (.058, .031), (-.047, .066), (.021, -.083), (.187, -.052)), ('#2F6FB5', '#C4482C', '#E0B030', '#3C9A63', '#D8D4C6')):
-        x, y = 9.35 + dx, -.28 + dy; rad = r.uniform(.0076, .0092); z = z_at(x, y) + rad - .0006
+        x, y = 10.02 + dx, -.31 + dy; rad = r.uniform(.0076, .0092); z = z_at(x, y) + rad - .0006
         b.sphere((x, y, z), rad, glass, seg=28, rings=18)
         core = M.plain(col, .35, name='Marble swirl ' + col, var=.02); q = T(x, y, z) @ R('Z', r.uniform(0, 360)) @ R('X', r.uniform(20, 70))
         for s in range(3):                                         # twisted ribbon inside
@@ -185,7 +185,7 @@ def daisy_ring(no=12):
     b.to_object('LITTLE THINGS')
 
 
-def umbrella(at=(-4.02, -2.86), lean=11.0, turn=205.0):
+def umbrella(at=(-3.36, -2.86), lean=11.0, turn=205.0):
     """Someone left an umbrella, furled, dripping, within easy reach."""
     b = Mesh('Umbrella, left for whoever needs it'); x, y = at
     m = T(x, y, z_at(x, y)) @ R('Z', turn) @ R('X', -lean)

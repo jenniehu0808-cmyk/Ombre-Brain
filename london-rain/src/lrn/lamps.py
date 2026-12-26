@@ -27,8 +27,8 @@ ROOT = 'STREET FURNITURE'
 # looks: way the roundel and the painted number face (+1 east, -1 west).
 # arm: side of the long ladder arm (+1 north). turn, lean: degrees off true.
 LAMPS = (
-    dict(no=2, end='east', at=(15.78, -.30), looks=1, arm=1, sign=.45, sign_z=2.650, turn=2.0, lean=(.45, -.30)),
-    dict(no=1, end='west', at=(-15.12, -.05), looks=-1, arm=-1, sign=.60, sign_z=2.570, turn=-2.5, lean=(-.35, .40)),
+    dict(no=2, end='east', at=(15.62, -.22), looks=1, arm=1, sign=.45, sign_z=2.650, turn=2.0, lean=(.45, -.30)),
+    dict(no=1, end='west', at=(-14.55, .02), looks=-1, arm=-1, sign=.60, sign_z=2.570, turn=-2.5, lean=(-.35, .40)),
 )
 GLOBE_Z = 4.545                         # middle of the mantle cluster
 MANTLES = 6

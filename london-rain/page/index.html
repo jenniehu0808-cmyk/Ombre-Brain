@@ -13,6 +13,7 @@
 html,body{margin:0;background:var(--night)}
 body{color:var(--cream);font:17px/1.75 "Libre Caslon Text","Noto Serif SC","Songti SC",Georgia,serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+h1 span{display:inline-block}
 h1{font-size:clamp(25px,3.4vw,38px);line-height:1.25;font-weight:600}
 h2{font-size:clamp(27px,3.6vw,42px);line-height:1.2;font-weight:600}
 h3{font-size:19px;line-height:1.4;font-weight:600}
@@ -49,6 +50,16 @@ button:hover{border-color:var(--cream)}
 #stops li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:0 14px;padding:14px 0;border-top:1px solid var(--line);color:#c9b9a4}
 #stops li.done{color:var(--cream)}
 #stops small{font-size:15px;color:#c9a9a0;font-variant-numeric:tabular-nums;padding-top:3px}
+#roll{padding:clamp(40px,6vw,84px) 0 0}
+#roll .wide{padding-inline:max(16px,5vw)}#roll .wide p{color:var(--dim);margin-top:8px}
+#roll figure{margin-top:26px}#roll figcaption{padding:0 max(16px,5vw) 9px}
+.pan{overflow-x:auto;overscroll-behavior-x:contain;cursor:grab;scrollbar-width:thin;scrollbar-color:#ece3cb55 transparent;-webkit-overflow-scrolling:touch}
+.pan.held{cursor:grabbing;user-select:none}
+.sheet{position:relative;width:max-content;padding-bottom:58px}
+.sheet img{display:block;height:clamp(300px,58vh,600px);width:auto;max-width:none;background:#000;pointer-events:none}
+.sheet ol{list-style:none;position:absolute;inset:auto 0 0 0;height:58px}
+.sheet li{position:absolute;top:9px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:15px;line-height:1.3;color:var(--dim)}
+.sheet li b{display:block;color:var(--cream);font-size:16px}
 #shots{padding:clamp(40px,6vw,84px) max(16px,5vw)}
 #shots .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:28px}
 #shots figure{grid-column:span 3}#shots figure.full{grid-column:span 6}#shots figure.third{grid-column:span 2}
@@ -75,13 +86,17 @@ figcaption{color:var(--dim);font-size:15.5px;line-height:1.6;padding-top:9px}
     <canvas id="cv"></canvas><div id="dots" aria-hidden="true"></div><p id="load">雨在路上了</p>
   </div>
   <div id="side">
-    <h1>Cecil Court，圣诞夜，雨</h1>
+    <h1><span>Cecil Court，</span><span>圣诞夜，雨</span></h1>
     <div id="say" aria-live="polite"><span>2026 年 12 月 25 日，20:58。灯还没开，亮着的只有云后面的月亮。点画面里的一扇窗、一盏路灯，或者头顶的吊灯。</span></div>
     <div class="row"><button id="play">一盏一盏点亮</button><button id="off">全部熄灭</button><button id="snd" aria-pressed="true">声音：开</button></div>
     <p id="count"></p>
   </div>
 </section>
 <section id="all"><div class="wide"><h3>街上的每一盏灯</h3><div id="list"></div></div></section>
+
+<section id="roll" hidden><div class="wide"><h2>把街的两边摊开来看</h2><p>正对着看，没有远近，每家店都按真实的宽度排好。往旁边拖着走。</p></div></section>
+
+<section id="shots"><div class="wide"><h2>同一条街，别的角度</h2><div class="grid" id="gal"></div></div></section>
 
 <section id="walk"><div class="wide">
   <h2>这是第一站，一共六站</h2>
@@ -90,8 +105,6 @@ figcaption{color:var(--dim);font-size:15.5px;line-height:1.6;padding-top:9px}
     <ol id="stops"></ol>
   </div>
 </div></section>
-
-<section id="shots"><div class="wide"><h2>同一条街，别的角度</h2><div class="grid" id="gal"></div></div></section>
 
 <section id="true"><div class="wide">
   <h2>哪些是真的，哪些是我加的</h2>
@@ -108,6 +121,17 @@ const fill=(el,rows,make)=>rows.forEach(r=>el.append(make(r)));
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 fill($('real'),W.real,t=>el('li',t));fill($('made'),W.made,t=>el('li',t));fill($('cred'),W.credits,t=>el('p',t));
 fill($('gal'),W.shots,s=>{const f=el('figure',null,s.c||'');const m=document.createElement(s.v?'video':'img');m.src=s.f;if(s.v){m.controls=true;m.playsInline=true;m.preload='metadata';m.poster=s.v}else{m.alt=s.t;m.loading='lazy'}if(s.w){m.width=s.w[0];m.height=s.w[1]}f.append(m,el('figcaption',s.t));return f});
+
+/* ---------- the two sides, unrolled ---------- */
+fetch('shot.json').then(r=>r.json()).then(d=>{if(!d.strips)return;$('roll').hidden=false;
+  for(const t of d.strips){const f=el('figure'),p=el('div',null,'pan'),s=el('div',null,'sheet'),m=document.createElement('img'),o=el('ol');
+    m.src=t.f;m.width=t.w;m.height=t.h;m.loading='lazy';m.alt=W.rolls[t.side];p.tabIndex=0;p.setAttribute('role','group');p.setAttribute('aria-label',W.rolls[t.side]);
+    t.marks.forEach(([no,u])=>{const w=W.lights['shop '+String(no).padStart(2,'0')],li=el('li');li.style.left=u*100+'%';li.append(el('b',String(no)),(w?w.n:'').replace(/^\d+ 号 /,''));o.append(li)});
+    s.append(m,o);p.append(s);f.append(el('figcaption',W.rolls[t.side]),p);$('roll').append(f);
+    let x0=0,l0=0;p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;l0=p.scrollLeft;p.classList.add('held');p.setPointerCapture(e.pointerId)});
+    p.addEventListener('pointermove',e=>{if(p.classList.contains('held'))p.scrollLeft=l0-(e.clientX-x0)});
+    ['pointerup','pointercancel'].forEach(k=>p.addEventListener(k,()=>p.classList.remove('held')))}
+});
 
 /* ---------- the walk: real footprints, real route ---------- */
 fetch('walk.json').then(r=>r.json()).then(d=>{

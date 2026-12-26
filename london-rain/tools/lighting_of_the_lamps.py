@@ -203,7 +203,7 @@ def main():
         for t in o.stills.split(','):
             cv2.imwrite(f'{o.out}_{float(t):05.1f}.png', f.frame(int(float(t) * FPS))[..., ::-1])
         print('total', round(f.total, 1), 's'); return
-    m = json.load(open(o.base + '.json')); w, h = [int(v) for v in o.size.split('x')] if o.size else m['res']; w, h = w // 2 * 2, h // 2 * 2
+    m = json.load(open(o.base.split('+')[0] + '.json')); w, h = [int(v) for v in o.size.split('x')] if o.size else m['res']; w, h = w // 2 * 2, h // 2 * 2
     notes, end = schedule(order); total = end + OUTRO; N = int(total * FPS)
     tmp = o.out + '.parts'; os.makedirs(tmp, exist_ok=True)
     cut = [N * i // (o.jobs * 3) for i in range(o.jobs * 3 + 1)]

@@ -354,8 +354,8 @@ def shop(no, sp):
     b.box(px[0], px[1], .02, RD + .05, -.02, .028, tz, m)
     b.bevel_box(d0, d1, RD - .10, RD + .06, .0, .075, M.stone('Step stone', '#A39B88', '#5F594C', .5), .01, m)
     door(b, d0 + (.03 if g['hand'] == 'L' else 0), d1 - (.03 if g['hand'] == 'R' else 0), RD, .075, M.paint(sp.get('doorc', sp['wood'])), wood, glass, brass, m, r, head, bead=bead, solid=sp.get('door_solid', False))
-    if g['win2']:                                                    # lining either side of a centred door
-        b.box(ix - .0, d0, RD - .03, RD + .03, 0, head, wood, m)
+    for qa, qb in ((min(ix, ds), d0), (d1, max(ix, ds))):            # lining on either side of the door frame, so no light creeps past
+        if qb - qa > .002: b.box(qa - .004, qb + .004, RD - .03, RD + .045, 0, head + .06, wood, m)
     gt = sp.get('gate'); gx = (min(cx, ds) + .06, max(cx, ds) - .035); gy = FY - .03
     gi = M.paint(sp['gatec'], rough=.3) if sp.get('gatec') else iron
     if gt == 'bars': gate_bars(b, gx[0], gx[1], gy, gi, m, h=sp.get('gate_h', 1.72))

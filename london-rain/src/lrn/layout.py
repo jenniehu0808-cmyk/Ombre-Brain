@@ -30,7 +30,7 @@ _N = (24.02, 4.275)                     # east pier and pitch of the evenly spac
 PIERS = {                               # pier centres, east to west
     'N': [round(_N[0] - _N[1] * i, 3) for i in range(N_BAYS + 1)],
     # the south side is irregular: nos. 19 and 21 are half as wide again
-    'S': [26.62, 23.10, 18.93, 15.07, 11.49, 7.62, 3.70, .35, -3.20, -7.01, -12.34, -17.94, -21.23, -24.60, -27.98],
+    'S': [27.28, 23.76, 19.59, 15.73, 12.15, 8.28, 4.36, 1.01, -2.54, -6.35, -11.68, -17.28, -20.57, -23.94, -27.32],
 }
 N_BLOCK = (PIERS['N'][-1] - .28, PIERS['N'][0] + .28)
 S_BLOCK = (PIERS['S'][-1] - .30, PIERS['S'][0] + .30)

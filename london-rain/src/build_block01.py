@@ -33,6 +33,40 @@ def rainfall():
     RN.drips(xmas.drip_edges(), per_m=6, name='Drops on the Christmas lights', seed=3)
 
 
+NOTES = """伦敦雨夜 01 · Cecil Court · 2026.12.25 20:58
+
+看
+  Z → Rendered。第一次要等它把几何和纹理读完，之后就快了。
+  嫌慢：Render Properties → Device 选 GPU Compute（灰的就先去 Preferences → System，在 Metal 下面勾上显卡），
+  视口采样先调到 32。
+  换机位：右上角 Outliner → CAMERAS，选一个，View → Cameras → Set Active Object as Camera。
+
+玩
+  下雨：拖时间线。雨丝、水花、水洼里的圈都会动。
+  雨停：Outliner 里关掉 RAIN。
+  地干：Shader Editor 打开节点组 RAIN CONTROL，把 Wetness 拖到 0。
+  关灯：每盏灯都叫 "L ..."，搜一下名字就能找到。
+  圣诞过完了：关掉 CHRISTMAS。
+
+先别看
+  LITTLE THINGS。十样小东西，自己走一遍更好找。
+"""
+
+
+def tidy_file():
+    """What the file looks like when it is opened: the street through the first camera, and a note to read."""
+    t = bpy.data.texts.new('READ ME 先看这里'); t.write(NOTES)
+    for scr in bpy.data.screens:
+        for ar in scr.areas:
+            for sp in ar.spaces:
+                if sp.type != 'VIEW_3D': continue
+                sp.region_3d.view_perspective = 'CAMERA'; sp.clip_end = 4000; sp.overlay.show_floor = sp.overlay.show_axis_x = sp.overlay.show_axis_y = False
+                sp.overlay.show_extras = False; sp.shading.type = 'SOLID'; sp.shading.color_type = 'MATERIAL'
+    for name in ('LITTLE THINGS',):
+        c = bpy.data.collections.get(name)
+        if c: c.color_tag = 'COLOR_06'
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--save'); a.add_argument('--skip', default=''); a.add_argument('--only', default='')
@@ -60,6 +94,7 @@ def main():
     n = sum(len(ob.data.polygons) for ob in bpy.data.objects if ob.type == 'MESH')
     print('OBJECTS', len(bpy.data.objects), 'FACES (unique+linked)', n, 'LIGHTS', sum(ob.type == 'LIGHT' for ob in bpy.data.objects))
     if o.save:
+        tidy_file()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(o.save), compress=True)
         print('SAVED', o.save, os.path.getsize(o.save) // 1024 // 1024, 'MB')
     if o.shot:

@@ -54,8 +54,8 @@ def city_roof(name='City roofs, wet'):
 # The blocks at both ends are modelled in corners.py, so the backdrop is trimmed
 # round them. (x0, y0, x1, y1): keep only what lies beyond the given line; and
 # areas where whole buildings go.
-BEYOND = (((44, -45, 68, 45), 68, 1), ((-84, -55, -58, 55), -84, -1))
-GONE = ((22.5, 11, 40, 26.4), (28, -32.3, 40, -16), (-43, -35.6, -28, -17), (-43, 18.5, -27, 25.2))
+BEYOND = [((44, -45, 68, 45), 68, 1), ((-84, -55, -58, 55), -84, -1)]
+GONE = [(22.5, 11, 40, 26.4), (28, -32.3, 40, -16), (-43, -35.6, -28, -17), (-43, 18.5, -27, 25.2)]
 
 
 def _cut(ring, x, keep):

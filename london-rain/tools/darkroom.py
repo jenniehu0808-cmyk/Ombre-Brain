@@ -98,25 +98,27 @@ class View:
 # --------------------------------------------------------------------------
 class Shot:
     def __init__(self, base, threads=0, cache=True):
+        """base: file name without its ending. Several passes of one view, rendered with
+        different seeds, may be given as 'a+b+c'; they are averaged before denoising."""
+        bases = base.split('+'); base = bases[0]
         self.meta = json.load(open(base + '.json'))
         self.w, self.h = self.meta['res']
-        z = base + '.npz'
-        if cache and os.path.exists(z) and os.path.getmtime(z) > os.path.getmtime(base + '.exr'):
+        z = '+'.join([base] + [os.path.basename(q) for q in bases[1:]]) + '.npz'
+        if cache and os.path.exists(z) and os.path.getmtime(z) > max(os.path.getmtime(q + '.exr') for q in bases):
             f = np.load(z)
             self.pos, self.puddle, self.nrm = f['pos'].astype(np.float32), f['puddle'].astype(np.float32), f['nrm'].astype(np.float32)
             self.g = {k[2:]: f[k].astype(np.float32) for k in f.files if k.startswith('g:')}
         else:
             import OpenEXR
-            P = {p.name().split('.', 1)[1]: p for p in OpenEXR.File(base + '.exr').parts}
-            get = lambda n: np.stack([np.asarray(c.pixels, np.float32) for c in P[n].channels.values()], -1) if len(P[n].channels) > 1 else np.asarray(next(iter(P[n].channels.values())).pixels, np.float32)
-            self.pos = get('Position')[..., :3]; self.nrm = get('Normal')[..., :3]; self.puddle = get('puddle').reshape(self.h, self.w)
+            Ps = [{p.name().split('.', 1)[1]: p for p in OpenEXR.File(q + '.exr').parts} for q in bases]; P = Ps[0]
+            one = lambda P, n: np.stack([np.asarray(c.pixels, np.float32) for c in P[n].channels.values()], -1) if len(P[n].channels) > 1 else np.asarray(next(iter(P[n].channels.values())).pixels, np.float32)
+            get = lambda n: sum(np.nan_to_num(one(q, n), nan=0, posinf=0) for q in Ps) / len(Ps)
+            self.pos = one(P, 'Position')[..., :3]; self.nrm = get('Normal')[..., :3]; self.puddle = get('puddle').reshape(self.h, self.w)
             alb = np.clip(get('Diffuse Color')[..., :3], 0, 1)
             dn = Denoiser(threads)
             self.g = {}
             for n in P:
-                if n.startswith('Combined_'):
-                    a = np.nan_to_num(get(n)[..., :3], nan=0, posinf=0)
-                    self.g[n[9:]] = np.maximum(dn(a, alb, self.nrm), 0)
+                if n.startswith('Combined_'): self.g[n[9:]] = np.maximum(dn(get(n)[..., :3], alb, self.nrm), 0)
             if cache:
                 np.savez(z, pos=self.pos.astype(np.float32), puddle=self.puddle.astype(np.float16), nrm=self.nrm.astype(np.float16), **{'g:' + k: np.minimum(v, 6e4).astype(np.float16) for k, v in self.g.items()})
         self.eye = np.array(self.meta['pos'], np.float32)
@@ -370,4 +372,4 @@ if __name__ == '__main__':
     s = Shot(o.base, o.threads)
     print({k: round(float(v.mean()), 5) for k, v in s.g.items()})
     im = picture(s, View(), parse_levels(o.set), o.t, o.rain, o.mist, o.glow, exposure=o.exposure, kelvin=o.kelvin, haze=o.haze)
-    cv2.imwrite(o.out or o.base + '.jpg', im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(o.out or o.base.split('+')[0] + '.jpg', im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])

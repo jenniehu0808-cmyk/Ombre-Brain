@@ -58,18 +58,24 @@ def sky(strength=1.0, moon=1.0):
 # name: (position, target, lens mm, (width, height), exposure, f-stop, focus target or None)
 CAMERAS = {
     '01 East, towards the moon': ((-9.2, -.60, 1.52), (12.0, .26, 1.56), 25, (1440, 1800), 0.0, 5.6, (4.0, 0, 1.5)),        # level, so the walls stand upright
-    '02 Look down': ((-8.98, -.33, 1.50), (-6.10, -.30, .0), 35, (1440, 1800), 0.0, 5.6, (-6.4, -.3, 0)),          # same spot, head bowed: chandelier and moon in one puddle
-    '03 West, towards the bookshops': ((11.2, .55, 1.50), (-10.0, -.25, 2.35), 26, (1920, 1200), 0.0, 5.6, (2.0, 0, 1.4)),
-    '04 Marchpane window': ((-9.0, -.55, 1.55), (-9.55, 3.6, 1.72), 32, (1440, 1800), 0.0, 2.4, (-9.4, 3.36, 1.6)),
+    '02 Look down': ((-8.98, -.33, 1.50), (-6.18, -.30, .0), 40, (1440, 1800), 0.0, 5.6, (-6.4, -.3, 0)),          # same spot, head bowed: chandelier and moon in one puddle
+    '03 West, towards the bookshops': ((11.2, .55, 1.50), (-10.0, -.25, 2.90), 24, (1920, 1200), 0.0, 5.6, (2.0, 0, 1.4)),
+    '04 Marchpane window': ((-7.75, -1.42, 1.48), (-8.10, 3.4, 1.80), 31, (1440, 1800), 0.0, 2.8, (-8.0, 3.36, 1.6)),
     '05 Look up': ((-5.40, -.35, 1.40), (2.51, .0, 5.72), 45, (1440, 1800), 0.0, 4.0, (2.4, 0, 5.4)),
     '06 The walk, from the air': ((-235, 14, 205), (300, -186, 84), 23, (1440, 1800), 0.0, 8.0, None),
+    '09 Under the second gas lamp': ((12.2, .92, 1.52), (15.62, -.22, 2.78), 24, (1440, 1800), 0.0, 4.0, (15.4, -.2, 2.2)),
+    # the two sides unrolled: flat, to scale, seen from the middle of the court. A negative lens is the width of an orthographic view in metres.
+    '07 North side, unrolled': ((-1.60, .82, 3.12), (-1.60, 3.20, 2.77), -54.0, (6480, 744), 0.0, 8.0, None),
+    '08 South side, unrolled': ((.0, -1.27, 3.11), (.0, -3.20, 2.82), -57.0, (6840, 744), 0.0, 8.0, None),
 }
 
 
 def cameras():
     c = coll('CAMERAS')
     for name, (p, t, lens, res, ex, f, foc) in CAMERAS.items():
-        cd = bpy.data.cameras.new(name); cd.lens = lens; cd.clip_start = .02; cd.clip_end = 3000
+        cd = bpy.data.cameras.new(name); cd.clip_start = .02; cd.clip_end = 3000
+        if lens < 0: cd.type = 'ORTHO'; cd.ortho_scale = -lens
+        else: cd.lens = lens
         cd.sensor_width = 36; cd.sensor_fit = 'AUTO'
         ob = bpy.data.objects.new(name, cd); c.objects.link(ob)
         ob.location = p; ob.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()

@@ -63,14 +63,18 @@ def _emits(ob):
 
 
 def assign():
-    """Tag every emitter that has no group yet and register the groups."""
-    sc = bpy.context.scene
+    """Tag every emitter that has no group yet and register the groups.
+
+    Block 01 has its own names (above). In any other block an object says which
+    light it belongs to with a custom property, ob['light'] = 'coliseum'; without
+    one it goes by the name of its top-level collection."""
+    sc = bpy.context.scene; own = sc.get('block', '01') != '01'
     used = set()
     for col in sc.collection.children:
         for ob in col.all_objects:
             g = getattr(ob, 'lightgroup', '')
             if not g and _emits(ob):
-                g = name_for(ob, col.name) or 'flats'
+                g = (ob.get('light') or (name_for(ob, col.name) if col.name.startswith(('CITY', 'WALK')) else None) or col.name.lower()) if own else (name_for(ob, col.name) or 'flats')
                 ob.lightgroup = g
             if g: used.add(g)
     if sc.world: sc.world.lightgroup = 'sky'; used.add('sky')

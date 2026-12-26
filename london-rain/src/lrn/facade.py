@@ -10,7 +10,8 @@ import math
 
 from . import layout as L
 from . import mats as M
-from .core import Mesh, R, S, T, bezier, coll, instance, rng
+from .core import Mesh, R, S, T, bezier, coll, instance, kelvin, rng
+from .nodes import V, material
 from .shopfront import collar, mould
 
 QUOIN, REVEAL = .23, .125
@@ -71,18 +72,35 @@ def sash_mesh(w, h, name):
     return b.to_mesh(auto_smooth=35)
 
 
+def room_light(kind, temp, st):
+    """Back wall of a room with one lamp on: bright near the lamp, dusk in the corners."""
+    def build(nm):
+        m, g = material(nm)
+        c = V(g, g.node('ShaderNodeTexCoord').outputs['Generated']); dx, dz = c.x - .70, c.z - .40
+        fall = 1.0 / (1.0 + (dx * dx * 1.1 + dz * dz * 1.8) * 9.0)
+        paper = .82 + .18 * (c.x * 46.0).sin().smooth(-.2, .2)                    # striped wallpaper, just
+        k = tuple(kelvin(temp)) + (1,)
+        g.surface(g.emission(k, (.10 + fall) * paper * st))
+        return m
+    return M._get('Room light, ' + kind, build)
+
+
 def back_mesh(w, h, kind, name, r):
     """What shows behind the glass: dark room, blind, curtains or a lit room."""
     b = Mesh(name)
     x0, x1 = -w / 2 + .05, w / 2 - .05
     dark = M.plain('#14120F', .9, name='Unlit room')
     if kind.startswith('lit'):
-        temp, st = {'lit warm': (2500, 3.4), 'lit amber': (2150, 2.0), 'lit pale': (3300, 2.6), 'lit dim': (2300, .8)}[kind]
-        wall = M.glow('Room light ' + kind, temp=temp, strength=st, sample=True)
-        b.quad((x0, .75, .1), (x1, .75, .1), (x1, .75, h), (x0, .75, h), wall)
+        temp, st = {'lit warm': (2450, 1.15), 'lit amber': (2100, .85), 'lit pale': (3000, .95), 'lit dim': (2250, .40)}[kind]
+        b.quad((x0, .75, .0), (x1, .75, .0), (x1, .75, h), (x0, .75, h), room_light(kind, temp, st))
+        for x in (x0, x1): b.quad((x, .12, 0), (x, .75, 0), (x, .75, h), (x, .12, h), M.plain('#5A4632', .9, name='Room wall, lamplit'))
+        lx = x0 + (x1 - x0) * .70; shade = M.glow('Lampshade upstairs', temp=2350, strength=3.4, sample=False)
+        b.lathe([(.095, h * .36), (.060, h * .36 + .13)], shade, T(lx, .60, 0), seg=18, cap=False); b.lathe([(.012, .0), (.012, h * .36)], dark, T(lx, .60, 0), seg=8)
+        px = x0 + (x1 - x0) * r.uniform(.14, .34); b.box(px - .10, px + .10, .725, .745, h * .52, h * .52 + .26, dark)      # a picture, then the back of a chair
+        b.box(px - .16, px + .10, .50, .53, 0, h * .30, dark)
         for sx in (-1, 1):                                       # drawn-back curtains
             c = M.plain('#7A4B33', .9, name='Curtain, lined', var=.3)
-            pts = [(sx * (w / 2 - .02 - .20 * i / 7), .16 + .025 * (i % 2)) for i in range(8)]
+            pts = [(sx * (w / 2 - .02 - .19 * w * i / 7), .16 + .025 * (i % 2)) for i in range(8)]
             v = [(px, py, .06) for px, py in pts] + [(px * 1.0, py, h - .04) for px, py in pts]
             b.add(v, [(i, i + 1, 9 + i, 8 + i) for i in range(7)], c, smooth=True)
     else:
@@ -161,7 +179,7 @@ def block(side):
             b.bevel_box(e0 + (QUOIN - .001 if fi < 2 else 0), e1 - (QUOIN - .001 if fi < 2 else 0), -.003, back + .02, head, head + .22, st, .012, q0)
             for k, xa in enumerate(xs):
                 kind = LIT.get((side, gi, fi)) or rng('kind', side, gi, fi).choice(KINDS)
-                if kind.startswith('lit') and g['n'] > 2 and k == 1: kind = 'net'
+                if kind.startswith('lit') and g['n'] > 2 and k == 2: kind = 'net'
                 sash.put(q0 @ T(xa + g['lw'] / 2, back - .055, sill), g['lw'] - .024, head - sill, kind, (side, gi, fi, k))
             if fi == 2: continue
             hz = head + .22                                          # hood, then the spandrel with sunk panels

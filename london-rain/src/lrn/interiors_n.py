@@ -12,13 +12,14 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 from . import goods as G
 from . import layout as L
 from . import mats as M
 from . import signs, xmas
-from .core import Mesh, R, S, T, bezier, catenary, coll, instance, rng, srgb
+from .core import Mesh, R, S, T, catenary, coll, instance, rng, srgb
+from .nodes import material
 from .rooms import DECK, DEPTH, boards, ceiling, group, lamp
 from .shopfront import FY, geom
 
@@ -49,14 +50,14 @@ class Window:
         self.door = sum(g['doorx']) / 2 - a, g['rd'] - FY
         self.front, self.room, self.lit = Mesh(f'Window display, {name}'), Mesh(f'Back of the shop, {name}'), Mesh(f'Lights in the window, {name}')
         self.m = L.bay_matrix(no) @ T(a, FY, 0)
-        for ob in bpy.data.objects:                                          # the wide ceiling lights are not real lamps: keep them out of the drops on the glass
-            if ob.name.startswith(f'L {no:02d} ') and ob.type == 'LIGHT' and ob.data.type == 'AREA': ob.visible_transmission = False
+        for ob in bpy.data.objects:                                          # the wide fill lights are no real lamps: neither the drops on the glass nor polish may show them
+            if ob.name.startswith(f'L {no:02d} ') and ob.type == 'LIGHT' and ob.data.type == 'AREA': ob.visible_transmission = ob.visible_glossy = False
         self._deck_corner()
 
     def _deck_corner(self):
         """The deck runs on to the slanting side window."""
         s, x = (-1, 0) if self.door_left else (1, self.wide); y1 = DECK + .05
-        p = [(x - s * .03, .05), (x + s * .01, .05), (x + s * .255, y1), (x - s * .03, y1)]
+        p = [(x - s * .019, .05), (x + s * .01, .05), (x + s * .255, y1), (x - s * .019, y1)]
         col = L.shops()[self.no].get('deck', '#8A7350')
         self.front.prism_z(p if s > 0 else p[::-1], self.deck - .045, self.deck, M.plain(col, .55, name=f'Display deck {col.upper()}'))
 
@@ -68,6 +69,10 @@ class Window:
         """Where a flat thing hangs: 'left' or 'right' (along is y), or 'back' (along is x)."""
         if which == 'back': return T(along, self.back - .022, z)
         return T(self.left, along, z) @ R('Z', 90) if which == 'left' else T(self.right, along, z) @ R('Z', -90)
+
+    def hang(self, which, along, z):
+        """The same for pictures, which never hang quite straight."""
+        return self.wall(which, along, z) @ R('Y', self.r.gauss(0, .5))
 
     def again(self, mesh, m):
         """One more of a piece that is modelled only once."""
@@ -162,6 +167,11 @@ def closed_card(b, m, w=.21, lean=0):
     h = w * .70; card(b, m, w, h, (('Closed for Christmas', 'LibreCaslonText', w * .062, h * .36), ('back on 2 January', 'LibreCaslonItalic', w * .050, h * .66)), lean=lean)
 
 
+def door_card(w, size, lines, x=0.0, z=1.50, paper='#F1ECDF', ink='#1A1714'):
+    """Card hung inside the glass of the shop door."""
+    card(w.room, T(w.door[0] + x, w.door[1] + .035, z) @ R('Y', w.r.uniform(-3, 3)), *size, lines, paper, ink)
+
+
 def parcel(b, m, w, d, h, paper='#9A7650', tie='#8E2A24', bow=True):
     """Something wrapped and tied with ribbon."""
     G.tint(b, paper); b.bevel_box(-w / 2, w / 2, -d / 2, d / 2, 0, h, G.finish('card'), .003, m); G.tint(b, tie); rb = G.finish('velvet'); q = .006; e = .0012
@@ -207,6 +217,32 @@ def laptop(b, m):
 def monitor(b, m, w=.52):
     """Dark screen on a foot, its back to the street."""
     k = M.plain('#0C0C0E', .3, name='Screen, black', var=.03); b.bevel_box(-w / 2, w / 2, -.012, .012, .13, .13 + w * .58, k, .004, m); b.bevel_box(-.020, .020, .0, .02, 0, .2, k, .003, m); b.bevel_box(-.11, .11, -.07, .08, 0, .010, k, .003, m)
+
+
+def stool(b, m, h=.62):
+    """Round-topped studio stool."""
+    wd = G.finish('darkoak'); b.lathe([(.15, h - .035), (.165, h - .030), (.165, h - .006), (.155, h), (0, h)], wd, m, seg=20)
+    for i in range(4): a = math.radians(45 + i * 90); b.tube([(.11 * math.cos(a), .11 * math.sin(a), h - .03), (.19 * math.cos(a), .19 * math.sin(a), 0)], .013, wd, m, seg=6)
+    b.tube([(.155 * math.cos(i * math.pi / 8), .155 * math.sin(i * math.pi / 8), h * .38) for i in range(16)], .007, wd, m, seg=5, closed=True)
+
+
+def flex(b, points, colour='#16161A', thick=.0032):
+    """Loose electric cable through a few points."""
+    b.tube(G.spline3(points, 6), thick, M.plain(colour, .5, name=f'Flex {colour.upper()}'), seg=5)
+
+
+def turned_away(b, m, w, h):
+    """Picture leaning with its face to the wall: stretcher, wedges and an old label."""
+    wd = G.finish('pine'); G.tint(b, '#8E7A58'); b.box(-w / 2 + .02, w / 2 - .02, -.010, 0, .02, h - .02, G.finish('card'), m)
+    for a in ((-w / 2, w / 2, 0, .045), (-w / 2, w / 2, h - .045, h), (-w / 2, -w / 2 + .045, .045, h - .045), (w / 2 - .045, w / 2, .045, h - .045), (-w / 2 + .045, w / 2 - .045, h / 2 - .018, h / 2 + .018)): b.bevel_box(a[0], a[1], -.030, -.006, a[2], a[3], wd, .002, m)
+    G.tint(b, '#E9DFC4'); b.box(-w * .32, -w * .02, -.0112, -.010, h * .66, h * .80, G.finish('card'), m); b.color = None
+
+
+def wrapping(b, m):
+    """What is left of the last week before Christmas: rolls of paper, a reel of ribbon, scissors."""
+    for i, (c, x, turn) in enumerate((('#8E1F2A', 0, 4), ('#2F5A4A', .075, -7), ('#D9CBA6', .035, 11))): G.tint(b, c); k = m @ T(0, x, .030 + (.052 if i == 2 else 0)) @ R('Z', turn) @ R('Y', 90); b.lathe([(.012, -.24), (.029, -.24), (.029, .24), (.012, .24)], G.finish('card'), k, seg=14)
+    G.tint(b, '#C9A24E'); b.lathe([(.012, 0), (.040, 0), (.040, .022), (.012, .022)], G.finish('velvet'), m @ T(.34, .02, 0), seg=18); b.color = None; steel = G.finish('silver')
+    for s in (-1, 1): b.tube([(.36 + .016 * math.cos(a), -.10 + s * .017 + .013 * math.sin(a), .004) for a in [i * math.pi / 5 for i in range(10)]], .0035, G.finish('iron'), m, seg=5, closed=True); b.add([(.345, -.10 + s * .012, .004), (.345, -.10 + s * .004, .004), (.225, -.10 - s * .004, .004), (.24, -.10 - s * .010, .004)], [(0, 1, 2, 3)], steel, m)
 
 
 def glass_case(b, m, w, d, h, shelves=(), edge='brass', bar=.006):
@@ -267,7 +303,7 @@ def ivy(b, r, path, per_m, spread, size=(.032, .058), dry=.18, stems=3, flat=Fal
         a = r.uniform(0, 6.3); n = max(4, int(total / .07))
         b.tube([at(total * i / n) + Vector((math.cos(a + i * .7), -.4 * abs(math.sin(a + i * .5)), math.sin(a * 2 + i * .9))) * spread * .32 for i in range(n + 1)], r.uniform(.0016, .0042), bark, seg=4)
     for _ in range(int(total * per_m)):
-        p = at(r.uniform(0, total)) + Vector((r.gauss(0, .5) * spread, -abs(r.gauss(0, .45)) * spread, r.gauss(0, .5) * spread)); s = r.uniform(*size) * (1 if r.random() < .8 else .6)
+        stray = lambda: max(-1.2, min(1.2, r.gauss(0, .5))) * spread; p = at(r.uniform(0, total)) + Vector((stray(), -abs(stray()), stray())); s = r.uniform(*size) * (1 if r.random() < .8 else .6)
         k = T(*p) @ (R('Z', r.uniform(0, 360)) @ R('X', r.gauss(-82, 18)) if flat else R('Z', r.gauss(0, 34)) @ R('X', r.gauss(-22, 20)) @ R('Y', r.gauss(0, 30))); old = r.random() < dry; b.color = G.shade(r.choice(DRY if old else GREEN), r.uniform(.8, 1.25)); curl = .30 if old else .13
         b.add([(0, -.10 * s, -.30 * s)] + [(x * s, curl * s * (abs(x) + max(0, -z - .4) * .6), z * s) for x, z in IVY], [(0, i + 1, (i + 1) % 8 + 1) for i in range(8)], mat, k)
     b.color = None
@@ -435,21 +471,24 @@ def marchpane(w):
     for x, y, key, wide, style, turn in ((.52, .60, 'pantomime', .20, 'black', 5), (1.86, .56, 'racehorse', .27, 'black', -6), (1.10, .60, 'moon', .23, 'oak', 3)): G.framed(b, w.on(x, y, 1.803, turn), G.picture(key), wide, style=style, stand='lean')
     face(.76, .57, 1.803, 'Alice', .24, -4)
     # on the deck: standing books, the pop-up behind the two small toys, a yacht, the bear and the robot
-    for x, y, name, size, turn in ((.57, .37, 'Secret Garden', .25, 6), (.77, .39, 'Wind in the Willows', .265, -4), (.99, .36, 'Treasure', .235, 3), (1.19, .40, 'Child', .25, -6)): face(x, y, None, name, size, turn, r.uniform(10, 15))
-    for x, name, turn in ((.61, 'Railway', 3), (.80, 'Possum', -5), (1.02, 'Curiosity', 7), (1.20, 'Lamplighter', -4)): face(x, .19, None, name, .20, turn, 64, None)
-    pop_up(b, w.on(1.60, .43, w.deck + .030, -3) @ R('X', 14)); board(b, 1.45, 1.75, .34, .54, w.deck + .022, pine, .022)
+    G.tint(b, '#1C3329'); b.bevel_box(.50, 1.30, .32, .47, w.deck, w.deck + .085, G.finish('felt'), .004); b.color = None; step = w.deck + .085
+    for x, y, name, size, turn in ((.585, .385, 'Secret Garden', .25, 6), (.785, .40, 'Wind in the Willows', .265, -4), (.99, .38, 'Treasure', .235, 3), (1.19, .405, 'Child', .25, -6)): face(x, y, step, name, size, turn, r.uniform(9, 13))
+    for x, name, turn in ((.61, 'Railway', 3), (.80, 'Possum', -5), (1.01, 'Curiosity', 6), (1.20, 'Lamplighter', -4)): face(x, .225, w.deck + .028, name, .205, turn, 46, None)
+    board(b, .52, 1.29, .16, .24, w.deck + .026, pine, .026)
+    pop_up(b, w.on(1.60, .43, w.deck + .062, -3) @ R('X', 16)); b.bevel_box(1.44, 1.76, .33, .53, w.deck, w.deck + .040, pine, .003)
     G.pond_yacht(b, w.on(2.17, .38, None, 8), .50); police_box(b, w.on(1.90, .44, None, 16), .175); duffel_bear(b, w.on(.34, .28), .34, 14)
     robot = G.piece('Pepper-pot robot', pepper_pot); w.again(robot, w.on(.10, .42, None, 12) @ S(1.12)); w.again(robot, w.on(1.05, w.back - .33, 2.005, 14) @ S(3.05))
-    humming_top(b, w.on(2.02, .19, None, -30)); blocks(b, w.on(2.20, .17, None, 9), r); G.ticket(b, w.on(1.27, .27, None, 8), 0, .062); G.ticket(b, w.on(.52, .29, None, -10), 3, .085)
+    humming_top(b, w.on(2.02, .19, None, -30)); blocks(b, w.on(2.20, .17, None, 9), r); G.ticket(b, w.on(1.345, .30, None, 8), 0, .062); G.ticket(b, w.on(.90, .345, step, -6), 3, .070)
     # ivy up the shelf ends, along the board and thick on the right; pin lights through it
     left, middle = [(.41, .44, 1.0), (.38, .43, 1.5), (.42, .45, 2.1), (.37, .44, 2.75)], [(.95, .45, .98), (.93, .43, 1.45), (.96, .44, 1.9), (.92, .44, 2.7)]
     top, right = [(.30, .45, 1.80), (1.0, .45, 1.79), (1.62, .45, 1.80), (2.32, .45, 1.81)], [(2.36, .42, 1.22), (2.30, .38, 1.7), (2.36, .36, 2.3), (2.28, .40, 2.95), (2.10, .46, 3.2)]
     for path, per_m, spread, dry in ((left, 135, .068, .38), (middle, 135, .066, .34), (top, 85, .038, .12), (right, 260, .115, .30)): ivy(b, r, path, per_m, spread, (.034, .064), dry)
-    for x0, x1 in ((.07, 1.24), (1.98, 2.42)): ivy(b, r, [(x0, .078, w.deck + .020), (x1, .082, w.deck + .020)], 110, .030, (.028, .046), .06, 1, True)
-    for path in (left, middle, right): fairy_lights(w.lit, r, path, 15, .05)
+    for x0, x1 in ((.07, 1.24), (1.98, 2.42)):
+        sill = [(x0, .078, w.deck + .070), (x0 * .7 + x1 * .3, .085, w.deck + .086), (x0 * .3 + x1 * .7, .080, w.deck + .066), (x1, .078, w.deck + .078)]; ivy(b, r, sill, 125, .034, (.030, .050), .10, 2, True); fairy_lights(w.lit, r, sill, 9, .02)
+    for path in (left, middle, right): fairy_lights(w.lit, r, path, 13, .05)
     bunting(b, r, (.08, .30, 3.10), (2.42, .30, 3.02), .20)
     # the cool strip on the sill is only a glow from below, the books are lit from the head of the window
-    w.lit.box(.16, 2.34, .112, .120, w.deck, w.deck + .007, M.glow('LED strip, cool', temp=5200, strength=8, sample=False, camera=3.5)); w.trim('sill strip', 2.8); w.head_strip(13, 3000); w.light('pin lights', (1.25, .12, 1.62), 3.4, 2500, size=.30)
+    w.lit.box(.16, 2.34, .112, .120, w.deck, w.deck + .007, M.glow('LED strip, cool', temp=5200, strength=8, sample=False, camera=3.5)); w.trim('sill strip', 2.8); w.head_strip(25, 3000); w.light('pin lights', (1.25, .03, 1.50), 7, 2500, size=.30)
     marchpane_room(w)
 
 
@@ -467,14 +506,15 @@ def marchpane_room(w):
     for x, wide in ((-.75, 1.20), (.50, 1.20), (1.75, 1.20)): bookcase(b, w.wall('back', x, FLOOR), wide, 1.92, .26, 6, r, 'pine', r.choice(('children', 'cloth')))
     for y in (1.35, 2.45): bookcase(b, w.wall('right', y, FLOOR), 1.05, 2.20, .24, 7, r, 'pine', 'cloth')
     airship(b, w.on(1.75, 2.0, 2.72, 24), .62)
-    G.framed(b, w.wall('back', 1.98, 2.18), G.picture('playbill'), .52, style='black'); G.framed(b, w.wall('back', -.15, 2.22), G.picture('gale'), .72, style='oak')
-    G.framed(b, w.wall('right', 1.45, 2.42), G.picture('nocturne'), .60, style='black')
+    bookcase(b, w.wall('left', 1.62, FLOOR), 1.10, 2.10, .24, 7, r, 'pine', 'children'); bookcase(b, w.wall('left', 2.72, FLOOR), .95, 2.10, .24, 7, r, 'pine', 'cloth'); poster(b, w.wall('left', 1.65, 2.32) @ T(0, -.018, 0), .56, *titles('Peter Pan'))
+    G.framed(b, w.hang('back', 1.98, 2.18), G.picture('playbill'), .52, style='black'); G.framed(b, w.hang('back', -.15, 2.22), G.picture('gale'), .72, style='oak')
+    G.framed(b, w.hang('right', 1.45, 2.42) @ T(0, -.018, 0), G.picture('nocturne'), .60, style='black')
     # a table with the last parcels before the holiday, and the lamp somebody left on
     b.bevel_box(-.95, .05, 1.95, 2.55, .74, .78, G.finish('mahogany'), .006)
     for x in (-.90, 0): b.bevel_box(x - .025, x + .025, 2.0, 2.5, FLOOR, .74, G.finish('mahogany'), .004)
     parcel(b, w.on(-.62, 2.2, .78, 14), .30, .22, .06); parcel(b, w.on(-.60, 2.2, .842, -8), .22, .16, .045, '#2F5A4A', '#E3C15A'); G.book_stack(b, w.on(-.18, 2.25, .78, 6), r, 5, 'children')
     G.table_lamp(w.lit, w.on(-.36, 2.40, .78), 'drum', .52)
-    card(b, T(w.door[0] + .02, w.door[1] + .035, 1.50) @ R('Y', 3), .26, .13, (('CLOSED', 'LibreCaslonText', .040, .065),), '#1B1A1A', '#EFE9DA')
+    door_card(w, (.26, .13), (('CLOSED', 'LibreCaslonText', .040, .065),), .02, paper='#1B1A1A', ink='#EFE9DA')
 
 
 # --------------------------------------------------------------------------
@@ -552,7 +592,7 @@ def house_of_cards(b, m, r, storeys=3, w=.064):
         for i in range(n):
             x = (i - (n - 1) / 2) * half * 2
             for q in (-1, 1): playing_card(b, m @ T(x + q * half, 0, z) @ R('Y', q * -t) @ R('Z', 90 * q + r.uniform(-2, 2)), r.randrange(3), w)
-            if i < n - 1: playing_card(b, m @ T(x + half, h / 2 + .0, z + lift + .0008) @ R('X', 90) @ R('Z', 0), None, w)
+            if i < n - 1: playing_card(b, m @ T(x + half, h / 2, z + lift + .0008) @ R('X', 90), None, w)
 
 
 def cup_and_saucer(b, m, colour='#F0ECE0', rim='#C9A24E'):
@@ -615,11 +655,14 @@ def alice(w):
     G.tea_pot(b, w.on(1.19, .20, None, 14), .135, colour='#E9EEEF')
     for i, (dx, turn) in enumerate(((0, 0), (.010, 70), (-.007, 190))): cup_and_saucer(b, w.on(1.42 + dx, .17, w.deck + i * .046, turn) @ R('X', 5 * i), ('#F0ECE0', '#DDE6EA', '#F2DEDC')[i])
     chess_board(b, w.on(1.74, .27, None, -9), r, .33); bottle(b, w.on(2.02, .14, None, -10), .125)
-    for i in range(7): playing_card(b, w.on(1.215 + i * .024, .085 + .010 * math.sin(i * .5), w.deck + .0012 + i * .0004) @ R('X', 90) @ R('Y', 24 - i * 8), i % 3 if i % 2 else 0)
+    for i in range(7): playing_card(b, w.on(.36 + i * .020, .155 + .010 * math.sin(i * .5), w.deck + .0012 + i * .0004) @ R('X', -90) @ R('Y', i * 8 - 24), i % 3 if i % 2 else 0)
     G.book_stack(b, w.on(1.62, .57, None, 4), r, 5, 'antiquarian', h=(.19, .25)); poster(b, w.on(2.26, .52, None, -14) @ R('X', -6), .50, *titles('Looking-Glass'), frame='#3B6E9A'); G.pocket_watch(b, w.on(2.20, .24, None, -20))
-    # cards on threads, leaves of paper between them, spots on their pole
-    for i in range(13):
-        x, y, z = .45 + i * .165 + r.uniform(-.05, .05), r.uniform(.24, .60), r.uniform(2.02, 3.05); b.tube([(x, y, z), (x, y, w.top)], .0005, G.finish('card'), seg=3); playing_card(b, w.on(x, y, z - .091, r.uniform(-60, 60)) @ R('Y', r.uniform(-9, 9)), r.randrange(3))
+    # cards and paper leaves on threads, spots on their pole
+    maple = [(q * math.sin(math.radians(a)), q * math.cos(math.radians(a))) for q, a in ((1, 0), (.42, 26), (.86, 52), (.38, 80), (.66, 112), (.30, 150), (.55, 180), (.30, 210), (.66, 248), (.38, 280), (.86, 308), (.42, 334))]
+    for i in range(24):
+        x, y, z = .42 + i * .088 + r.uniform(-.04, .04), r.uniform(.24, .60), r.uniform(1.95, 3.05); b.tube([(x, y, z), (x, y, w.top)], .0005, G.finish('card'), seg=3); turn = w.on(x, y, z, r.uniform(-60, 60)) @ R('Y', r.uniform(-9, 9))
+        if i % 2: playing_card(b, turn @ T(0, 0, -.091), r.randrange(3))
+        else: G.tint(b, r.choice(('#8E3A9A', '#3E8A4A', '#C9A24E', '#B5402E'))); b.poly([(.034 * u, 0, .034 * v - .034) for u, v in maple], G.finish('card'), turn); b.color = None
     spot_pole(w, .10, .15, (1.98, 2.32, 2.62, 2.88), ((1.5, .10, 1.2), (1.7, .02, 1.7), (1.4, .12, 1.8), (1.6, .05, 2.2)), '#C9CACB', .05, .85); w.head_strip(20, 3200, 1.1)
     alice_room(w)
 
@@ -636,12 +679,14 @@ def alice_room(w):
     b, r = w.room, w.r
     for y in (1.62, 2.72): bookcase(b, w.wall('left', y, FLOOR), 1.05, 2.18, .32, 6, r, 'white', r.choice(('cloth', 'antiquarian')))
     ivy(b, r, [(.10, 1.15, 2.34), (.16, 1.10, 1.95), (.13, 1.12, 1.62)], 60, .07, (.04, .07), .05); ivy(b, r, [(.0, 1.2, 2.32), (.05, 2.2, 2.34)], 40, .06, (.04, .07), .05, 1)
-    for y, z, key, wide, frame in ((1.75, 2.42, 'lady', .52, 'gilt'), (2.55, 2.44, 'vanitas', .44, 'black')): hung(b, w.wall('left', y, z), key, wide, frame)
+    for y, z, key, wide, frame in ((1.75, 2.42, 'lady', .52, 'gilt'), (2.55, 2.44, 'vanitas', .44, 'black')): hung(b, w.hang('left', y, z), key, wide, frame)
     chest(b, w.wall('back', 1.72, FLOOR), 1.30, .42, .86, 3, 2); mirror(b, w.wall('back', 1.72, FLOOR + .88), 1.0, 1.50); G.vase(b, w.on(1.18, w.back - .22, FLOOR + .86), 'ginger', .24); G.book_stack(b, w.on(2.16, w.back - .22, FLOOR + .86, 20), r, 4, 'antiquarian')
-    hung(b, w.wall('back', .70, 1.55), 'tulip', .46, 'thin', .05); bookcase(b, w.wall('right', 2.55, FLOOR), 1.50, 2.18, .32, 6, r, 'white', 'cloth'); hung(b, w.wall('right', 1.35, 1.50), 'playbill', .50, 'black', .04)
+    hung(b, w.hang('back', .70, 1.55), 'tulip', .46, 'thin', .05); bookcase(b, w.wall('right', 2.55, FLOOR), 1.50, 2.18, .32, 6, r, 'white', 'cloth'); hung(b, w.hang('right', 1.35, 1.50), 'playbill', .50, 'black', .04)
+    door_card(w, (.22, .15), (('Closed', 'LibreCaslonItalic', .024, .055), ('back on 2 January', 'LibreCaslonText', .0095, .100)), .03, 1.44)
     chandelier(w, (1.86, 1.55, 2.42)); w.light('chandelier', (1.86, 1.55, 2.55), 9, 2700, size=.24)
     G.tint(b, '#2F6FA8'); b.lathe([(.0, -.15)] + [(.15 * math.cos(a), .15 * math.sin(a)) for a in [math.pi * (i / 10 - .5) for i in range(1, 10)]] + [(0, .15)], G.finish('card'), T(.62, 1.05, 2.72), seg=26, smooth=False, cap=False); b.color = None; b.tube([(.62, 1.05, 2.87), (.62, 1.05, w.top)], .001, G.finish('card'), seg=3)
-    table(b, w.on(1.15, 2.0, FLOOR, 3), 1.10, .60, .76, 'darkoak'); parcel(b, w.on(.90, 1.98, FLOOR + .76, 12), .26, .20, .07, '#EDE6D6', '#2F6FA8'); laptop(b, w.on(1.35, 2.0, FLOOR + .76, -12))
+    table(b, w.on(1.15, 2.0, FLOOR, 3), 1.10, .60, .76, 'darkoak'); parcel(b, w.on(.90, 1.98, FLOOR + .76, 12), .26, .20, .07, '#EDE6D6', '#2F6FA8'); laptop(b, w.on(1.42, 2.0, FLOOR + .76, -12)); wrapping(b, w.on(1.14, 1.90, FLOOR + .76, 8))
+    flex(w.front, ((.10, .15, w.deck + .012), (.18, .10, w.deck + .004), (.05, .30, w.deck + .004), (.06, .55, w.deck + .004), (.02, .68, w.deck - .10)))
 
 
 # --------------------------------------------------------------------------
@@ -655,9 +700,9 @@ def hoop(b, m, rad, thick, mat, seg=18, sides=5):
     b.tube([(rad * math.cos(2 * math.pi * i / seg), rad * math.sin(2 * math.pi * i / seg), 0) for i in range(seg)], thick, mat, m, seg=sides, closed=True)
 
 
-def stone(b, m, size, colour):
+def stone(b, m, size, colour, seg=8):
     """Faceted paste stone lying face up."""
-    G.tint(b, colour); b.lathe([(size, 0), (size * .92, size * .35), (size * .45, size * .62), (0, size * .64)], G.finish('china'), m, seg=8, smooth=False, cap=False); b.color = None
+    G.tint(b, colour); b.lathe([(size, 0), (size * .90, size * .38), (size * .42, size * .62)], G.finish('china'), m, seg=seg, smooth=False); b.color = None
 
 
 def ring_tray(b, m, r, cols=6, rows=3, pad='#1A1720'):
@@ -666,7 +711,7 @@ def ring_tray(b, m, r, cols=6, rows=3, pad='#1A1720'):
     for i in range(cols):
         for j in range(rows):
             if r.random() < .12: continue
-            k = m @ T((i - (cols - 1) / 2) * px, (j - (rows - 1) / 2) * py, .020) @ R('Z', r.uniform(-14, 14)); hoop(b, k @ R('X', 90), .0092, .0011, G.finish(r.choice(('gilt', 'silver'))), 12, 4); stone(b, k @ T(0, 0, .0095), r.uniform(.0035, .0065), r.choice(PASTE))
+            k = m @ T((i - (cols - 1) / 2) * px, (j - (rows - 1) / 2) * py, .020) @ R('Z', r.uniform(-14, 14)); hoop(b, k @ R('X', 90), .0092, .0011, G.finish(r.choice(('gilt', 'silver'))), 10, 3); stone(b, k @ T(0, 0, .0095), r.uniform(.0035, .0065), r.choice(PASTE), 6)
 
 
 def brooch(b, m, r, size=.022):
@@ -681,7 +726,7 @@ def bead_rope(b, m, r, colour, length=.30, size=.0055):
     for i in range(n):
         a += .30 + .16 * math.sin(i * .21); x += size * 1.9 * math.cos(a); y += size * 1.9 * math.sin(a); p.append((x, y))
     mx, my = sum(q[0] for q in p) / n, sum(q[1] for q in p) / n
-    for i, (x, y) in enumerate(p): b.sphere((x - mx, y - my, size * (1 + .5 * (i % 23 > 19))), size, G.finish('china'), m, seg=6, rings=4)
+    for i, (x, y) in enumerate(p): b.sphere((x - mx, y - my, size * (1 + .5 * (i % 23 > 19))), size, G.finish('china'), m, seg=6, rings=3)
     b.color = None
 
 
@@ -703,7 +748,7 @@ def necklace_bust(b, m, r, h=.32, stones=('#C21A32', '#D9DCE2'), velvet='#141116
             t = i / (n - 1) * 2 - 1; q = 1 - abs(t); x, z = wide * math.sin(t * 1.5) * (1 + .25 * q), .80 - deep * q ** .85; P = np.float32([(x, -.26 + .001 * k, z) for k in range(280)]); hit = form(P) < .006
             if not hit.any(): continue
             y = float(P[np.argmax(hit)][1])
-            s = (.013 + .016 * q) * (1 if j == bib - 1 else .75); k = m @ T(x * h, y * h, z * h) @ R('X', 90 - 18 * (j > 0)); b.lathe([(s * h * 1.25, 0), (s * h * 1.1, .004 * h)], g, k, seg=8, cap=False); stone(b, k @ T(0, 0, .003 * h), s * h, stones[(i + j) % len(stones)])
+            s = (.013 + .016 * q) * (1 if j == bib - 1 else .75); k = m @ T(x * h, y * h, z * h) @ R('X', 90 - 18 * (j > 0)); b.lathe([(s * h * 1.25, 0), (s * h * 1.1, .004 * h)], g, k, seg=8, cap=False); stone(b, k @ T(0, 0, .003 * h), s * h, stones[(i + j) % len(stones)], 7)
 
 
 def wing(b, m, h=.62, side=1):
@@ -729,7 +774,7 @@ def twigs(b, r, x0, x1, y, z, mat, n=9):
 def cut_paper(b, m, w, h, shapes, frame='giltwood', fw=.022):
     """Poster made of flat coloured shapes in a frame. shapes: (colour, points in 0..1 from the lower left)."""
     G._rings(b, m, w, h, [(0, 0), (0, .016), (fw * .5, .020), (fw, .010), (fw, .003)], G.finish(frame)); paper = G.finish('cardglass')
-    for i, (c, pts) in enumerate(shapes): G.tint(b, c); b.poly([(-w / 2 + fw + x * (w - 2 * fw), -.003 - .0004 * i, fw + z * (h - 2 * fw)) for x, z in pts], paper, m)
+    for i, (c, pts) in enumerate(shapes): G.tint(b, c); b.poly([(-w / 2 + fw + x * (w - 2 * fw), -.003 - .00006 * i, fw + z * (h - 2 * fw)) for x, z in pts], paper, m)
     b.color = None
 
 
@@ -776,11 +821,12 @@ def jewel_room(w):
             if pick == 0: G.tint(b, r.choice(('#17151A', '#5A1E2E', '#C9A24E', '#24305A'))); b.bevel_box(-.045, .045, -.025, .025, 0, .070, G.finish('leather'), .008, q); b.color = None; hoop(b, q @ T(0, 0, .072) @ R('X', 90), .024, .0022, G.finish('gilt'), 14, 4)
             elif pick == 1: hoop(b, q @ T(0, 0, .036) @ R('X', 80), .034, .006, G.finish(r.choice(('gilt', 'silver'))))
             elif pick == 2: brooch(b, q @ T(0, 0, .034) @ R('X', 72), r, .030)
-            else: G.vase(b, q, 'bottle', .13, r.choice(('#7A1E22', '#2E5A6A', '#D9CFC4')))
+            else: G.tint(b, r.choice(('#7A1E22', '#2E5A6A', '#D9CFC4'))); b.lathe([(x * .13, z * .13) for x, z in G.VASES['bottle'][1:-1]], G.finish('china'), q, seg=14); b.color = None
     for x, key in ((-.20, 'nocturne'), (.05, 'pantomime'), (.22, 'daisy')): hung(b, k @ T(x, -.02, 1.725) @ R('X', -8), key, .19, 'white')
     cut_paper(b, w.wall('right', 1.02, 1.92), .60, .84, BLUE_LADY); cut_paper(b, w.wall('back', -.05, 1.72), .84, 1.18, RED_DANCER, 'ebony'); signs.Drawing([dict(t='BAL MASQUÉ', face='Limelight', cap=.085, at=(0, 0), w=.66, ink='#EFE3CC')], 'dance').lay(b, w.wall('back', -.05, 2.76) @ T(0, -.012, 0) @ R('X', 90), vinyl=True)
-    for i, (y, z) in enumerate(((.62, 1.55), (.82, 1.36), (.60, 1.20), (.86, 1.02), (1.10, 1.50))): G.framed_bit(b, w.wall('right', y, z), f'miniature_{(2, 5, 8, 10, 13)[i]}', .16)
-    hung(b, w.wall('right', 2.1, 1.75), 'lady', .50, 'gilt')
+    for i, (y, z) in enumerate(((.62, 1.55), (.82, 1.36), (.60, 1.20), (.86, 1.02), (1.10, 1.50))): G.framed_bit(b, w.hang('right', y, z), f'miniature_{(2, 5, 8, 10, 13)[i]}', .16)
+    hung(b, w.hang('right', 2.1, 1.75), 'lady', .50, 'gilt'); cut_paper(b, w.wall('left', 1.35, 1.35), .66, .92, [('#1F4A7A', FULL), ('#C23B28', ROUND(.5, .56, .40, .28)), ('#EFE3CC', ((.30, .20), (.70, .20), (.60, .62), (.50, .84), (.40, .62))), ('#17131A', ((.10, .06), (.90, .06), (.90, .14), (.10, .14)))])
+    for y, key in ((2.05, 'nocturne'), (2.75, 'pantomime')): hung(b, w.hang('left', y, 1.45), key, .52, 'black')
 
 
 # --------------------------------------------------------------------------
@@ -831,8 +877,8 @@ def serhat(w):
             for i in range(4): porcelain(room, k @ T((i - 1.5) * wide * .23 + r.uniform(-.025, .025), r.uniform(-.06, .06), z + .001), r, r.uniform(.17, .25))
             for s in (-1, 1): w.lit.sphere((s * (wide / 2 - .03), -.13, z + .30), .009, bulb, k, seg=8, rings=5)
     room.lathe([(.15, 0), (.15, .05), (.11, .08), (.085, .12), (.080, .80), (.11, .84), (.16, .86), (.16, .90)], M.plain('#5A2A22', .15, name='Marble, red', var=.6), w.on(3.28, 1.75, FLOOR), seg=20); G.vase(room, w.on(3.28, 1.75, FLOOR + .90), 'baluster', .62, '#B5562A', True)
-    plate(room, w.wall('back', 1.2, 2.22) @ R('X', 90), r, .16); hung(room, w.wall('back', 2.2, 2.02), 'flowers', .46, 'gilt'); hung(room, w.wall('right', 1.6, 1.5), 'lady', .50, 'gilt'); hung(room, w.wall('right', 2.4, 1.7), 'flowers', .42, 'gilt')
-    w.light('cabinets', (2.10, 1.25, 2.55), 9, 2800, (2.2, 2.3, 1.3), kind='SPOT', size=.06, cone=120); w.light('green walls', (1.25, 1.75, 3.05), 46, 3100, size=.30); w.trim('behind the shutter', 22)
+    plate(room, w.wall('back', 1.2, 2.22) @ R('X', 90), r, .16); hung(room, w.hang('back', 2.2, 2.02), 'flowers', .46, 'gilt'); hung(room, w.hang('right', 1.6, 1.5), 'lady', .50, 'gilt'); hung(room, w.hang('right', 2.4, 1.7), 'flowers', .42, 'gilt')
+    w.light('cabinets', (2.10, 1.25, 2.55), 20, 2800, (2.2, 2.3, 1.3), kind='SPOT', size=.06, cone=120); w.light('green walls', (1.35, .72, 3.25), 480, 3100, (1.45, 3.4, 1.70), kind='SPOT', size=.12, cone=120, blend=1.0); w.trim('behind the shutter', 14)
 
 
 # --------------------------------------------------------------------------
@@ -858,14 +904,17 @@ def sotherans(w):
     for x, j, name, size, turn in ((.24, 0, 'Raven', .245, 6), (.50, 0, 'Sonnets', .185, -3), (.94, 0, 'Bleak', .24, -7), (1.50, 0, 'Dalloway', .235, 5), (1.68, 0, 'Prufrock', .175, -2), (2.06, 0, 'Invisible', .22, 3), (2.26, 0, 'Orlando', .235, -8),
                                    (.35, 1, 'British Birds', .265, 4), (1.62, 1, 'Kew', .215, 6), (2.10, 1, 'Scarlet', .235, -4), (.50, 2, 'Pepys', .21, 5), (.74, 2, 'Songs of Inn', .235, -6), (1.25, 3, 'Mozart', .235, 2)): face(x, .165 + .165 * min(j, 2), .018 + .345 * j if j < 3 else 1.047, name, size, turn)
     mounted(b, w.on(.78, .30, w.deck + .363, -3) @ R('X', -11), 'bankside', .36); G.open_book(b, w.on(1.86, .47, w.deck + .708, 4) @ R('X', 34), r, .22)
-    G.ticket(b, w.on(.37, .10, w.deck + .018, 8), 0, .060); G.ticket(b, w.on(1.83, .11, w.deck + .018, -6), 1, .060); closed_card(b, w.on(1.18, .13, None, -4), .20, 12)
+    G.ticket(b, w.on(.37, .10, w.deck + .018, 8), 0, .060); G.ticket(b, w.on(1.83, .11, w.deck + .018, -6), 1, .060); closed_card(b, w.on(1.24, .12, None, -3), .155, 12)
     # the room: old bindings to the ceiling, a desk with the last parcel, prints on the right
     room = w.room
     for x, wide in ((-.62, 1.40), (.86, 1.40), (2.10, 1.0)): bookcase(room, w.wall('back', x, FLOOR), wide, 2.42, .30, 7, r, 'darkoak', 'antiquarian', .12)
-    bookcase(room, w.wall('right', 2.55, FLOOR), 1.45, 2.10, .28, 6, r, 'white', 'cloth'); hung(room, w.wall('right', 1.30, 1.50), 'cathedral', .52, 'black', .05); hung(room, w.wall('right', .80, 1.55), 'rosewindow', .40, 'black', .04)
+    bookcase(room, w.wall('left', 2.25, FLOOR), 1.60, 2.42, .30, 7, r, 'darkoak', 'antiquarian', .12); G.tint(b, '#A98A5C'); b.lathe([(.008, 0), (.032, 0), (.032, .52), (.008, .52)], G.finish('card'), w.on(1.24, .36) @ R('X', -4), seg=14); b.color = None
+    flex(room, ((2.42, .86, w.top - .05), (2.52, .80, w.top - .16), (2.60, .84, w.top - .34), (2.68, .92, w.top - .20), (2.70, 1.0, w.top)), '#E3E1DA'); parcel(b, w.on(1.24, .22, None, 6), .13, .09, .035, '#9A7650', '#C9BFA6')
+    bookcase(room, w.wall('right', 2.55, FLOOR), 1.45, 2.10, .28, 6, r, 'white', 'cloth'); hung(room, w.hang('right', 1.30, 1.50), 'cathedral', .52, 'black', .05); hung(room, w.hang('right', .80, 1.55), 'rosewindow', .40, 'black', .04)
     table(room, w.on(.35, 1.95, FLOOR, 4), 1.35, .65, .76); monitor(room, w.on(.62, 2.0, FLOOR + .76, 170)); chair(room, w.on(.40, 2.55, FLOOR, 180)); parcel(room, w.on(-.10, 1.88, FLOOR + .76, 10), .34, .26, .09); G.archive_box(room, w.on(2.10, 1.1, FLOOR + 1.02, 8), r, .30, .10, .24)
     G.tray_of_prints(room, w.on(1.98, 1.30, FLOOR + .80, -8), r, .52, .34, 10); chest(room, w.on(2.0, 1.50, FLOOR), .80, .45, .80, 4, 1, 'darkoak')
-    G.table_lamp(w.lit, w.on(-.05, 2.12, FLOOR + .76), 'banker', .38); w.light('desk lamp', (-.05, 2.05, FLOOR + 1.10), 4, 2700, size=.06); w.head_strip(32, 3100, 1.1)
+    door_card(w, (.20, .15), (('CLOSED', 'LibreCaslonText', .020, .055), ('until 2 January', 'LibreCaslonItalic', .011, .098)), -.03, 1.62)
+    G.table_lamp(w.lit, w.on(-.05, 2.12, FLOOR + .76), 'banker', .38); w.light('desk lamp', (-.05, 2.05, FLOOR + 1.10), 4, 2700, size=.06); w.head_strip(46, 3100, 1.1)
 
 
 def mounted(b, m, key, w, card_='#EFEADD'):
@@ -887,7 +936,7 @@ def art_book(b, m, r, w=.17, h=.23, thick=.014, lean=9):
     G.tint(b, base); b.box(-w / 2, w / 2, -thick, 0, 0, h, sheet, k, skip=('z+', 'x+')); G.tint(b, '#E9E3D2'); b.box(-w / 2 + .001, w / 2 - .001, -thick + .001, -.001, .001, h - .001, G.finish('pages'), k, skip=('y-', 'y+', 'x-', 'z-'))
 
     def flat(colour, pts):
-        lift[0] += 1; G.tint(b, colour); b.poly([(-w / 2 + x * w, -thick - .0002 * lift[0], z * h) for x, z in pts], sheet, k)
+        lift[0] += 1; G.tint(b, colour); b.poly([(-w / 2 + x * w, -thick - .00005 * lift[0], z * h) for x, z in pts], sheet, k)
     box = lambda x0, z0, x1, z1: ((x0, z0), (x1, z0), (x1, z1), (x0, z1)); a = w / h; pick = r.randrange(8)
     if pick == 0: flat(other, ROUND(.5, .45, .34, .34 * a, n=22))
     elif pick == 1: [flat(other if i % 2 else third, box(0, .10 + .10 * i, 1, .15 + .10 * i)) for i in range(6)]
@@ -899,7 +948,7 @@ def art_book(b, m, r, w=.17, h=.23, thick=.014, lean=9):
     elif pick == 6: [flat(other, ROUND(.18 + .16 * i, .20 + .14 * j, .045, .045 * a, n=8)) for i in range(5) for j in range(4)]
     else: flat(other, box(.0, .70, 1, 1)); flat(third, box(.62, .10, .90, .34))
     if r.random() < .62:
-        dark = sum(srgb(base)[:3]) > .9; signs.Drawing([dict(t=r.choice(WORDS), face=r.choice(('ArimoB', 'ArimoB', 'Oswald', 'Arimo')), cap=w * r.uniform(.12, .20), at=(0, h * (.86 if pick != 7 else .55)), ink='#141316' if dark else '#F1EEE6')], 'cover').lay(b, k @ T(0, -thick - .003, 0) @ R('X', 90), vinyl=True)
+        dark = sum(srgb(base)[:3]) > .9; signs.Drawing([dict(t=r.choice(WORDS), face=r.choice(('ArimoB', 'ArimoB', 'Oswald', 'Arimo')), cap=w * r.uniform(.12, .20), at=(0, h * (.86 if pick != 7 else .55)), ink='#141316' if dark else '#F1EEE6')], 'cover').lay(b, k @ T(0, -thick - .0010, 0) @ R('X', 90), vinyl=True)
     b.color = None
 
 
@@ -921,7 +970,7 @@ def tenderbooks(w):
     z = 0
     for i in range(9): G.tint(b, r.choice(('#17161A', '#E9E5DA', '#17161A', '#8E8C86'))); b.bevel_box(-.105, .105, -.14, .14, z, z + .010, G.finish('cloth'), .001, w.on(.21, .30, None, r.uniform(-9, 9))); z += .0104
     for i in range(5): G.tint(b, r.choice(INKED)); b.bevel_box(-.10, .10, -.13, .13, i * .0114, i * .0114 + .011, G.finish('cloth'), .001, w.on(2.32, .26, None, r.uniform(-14, 14)))
-    b.color = None; closed_card(b, w.on(2.30, .46, None, -14), .22, 10); w.head_strip(26, 3600, 1.1)
+    b.color = None; closed_card(b, w.on(2.30, .46, None, -14), .22, 10); w.head_strip(40, 3600, 1.1)
     # white screen with three glazed lights, open above
     white = M.plain('#E3DDCD', .55, name='Screen paint, white', var=.08); y = .80; n = 3
     b.bevel_box(-.10, 2.46, y - .02, y + .03, 2.13, 2.27, white, .004); b.bevel_box(-.10, 2.46, y - .02, y + .03, w.deck - .05, w.deck + .16, white, .004)
@@ -935,11 +984,12 @@ def tender_room(w):
     b, r = w.room, w.r
     for y in (1.55, 2.65): bookcase(b, w.wall('left', y, FLOOR), 1.05, 1.95, .28, 6, r, 'white', 'modern', bare=.25)
     for x in (.70, 1.85): bookcase(b, w.wall('back', x, FLOOR), 1.10, 1.10, .28, 3, r, 'white', 'modern', bare=.3)
-    for x, key, wide in ((.55, 'tulip', .42), (1.10, 'moon', .42), (1.72, 'nocturne', .62), (2.35, 'ionic', .40)): hung(b, w.wall('back', x, 1.48), key, wide, 'white', .05)
+    for x, key, wide in ((.55, 'tulip', .42), (1.10, 'moon', .42), (1.72, 'nocturne', .62), (2.35, 'ionic', .40)): hung(b, w.hang('back', x, 1.48), key, wide, 'white', .05)
     table(b, w.on(1.55, 1.85, FLOOR, -3), 1.5, .75, .74, 'pine')
+    stool(b, w.on(.55, 1.55, FLOOR), .45)
     for i in range(7): G.book_stack(b, w.on(.98 + i * .19, 1.80 + r.uniform(-.12, .12), FLOOR + .74, r.uniform(-10, 10)), r, r.randrange(2, 7), 'modern')
-    bookcase(b, w.wall('right', 2.3, FLOOR), 1.6, 1.95, .26, 6, r, 'white', 'modern', bare=.2); chair(b, w.on(2.7, 2.6, FLOOR, 150), 'pine'); hung(b, w.wall('right', 1.25, 1.55), 'thistle', .40, 'white', .05)
-    card(b, T(w.door[0] - .02, w.door[1] + .035, 1.46) @ R('Y', -2), .19, .24, (('Tenderbooks', 'ArimoB', .013, .045), ('Tuesday to Saturday', 'Arimo', .0085, .085), ('11 to 6', 'Arimo', .0085, .105), ('Closed for Christmas', 'ArimoB', .0085, .150), ('back on 2 January', 'Arimo', .0085, .170)), '#F1EFE8')
+    bookcase(b, w.wall('right', 2.3, FLOOR), 1.6, 1.95, .26, 6, r, 'white', 'modern', bare=.2); chair(b, w.on(2.7, 2.6, FLOOR, 150), 'pine'); hung(b, w.hang('right', 1.25, 1.55), 'thistle', .40, 'white', .05)
+    door_card(w, (.19, .24), (('Tenderbooks', 'ArimoB', .013, .045), ('Tuesday to Saturday', 'Arimo', .0085, .085), ('11 to 6', 'Arimo', .0085, .105), ('Closed for Christmas', 'ArimoB', .0085, .150), ('back on 2 January', 'Arimo', .0085, .170)), -.02, 1.46)
 
 
 # --------------------------------------------------------------------------
@@ -967,23 +1017,33 @@ def canvas(name, wide, high, paint):
 
 
 def silver_teapot(X, Y):
-    """A silver teapot on a white cloth, traced from a solid model."""
-    n = X.size; P = np.stack([(X.ravel() - .5) * 1.5, np.full(n, -1.2), (Y.ravel() - .37) * 1.5 + .36], 1).astype(np.float32); ray = np.float32((0, .985, -.174))
-    pot = lambda Q: G.fuse([G.ell(Q, (0, 0, .235), (.300, .300, .165)), G.drum(Q, (0, 0, .352), .205, .018, .01), G.ell(Q, (0, 0, .372), (.185, .185, .070)), G.ell(Q, (0, 0, .465), (.030, .030, .030))] + [G.cap(Q, a, c, p, q) for a, c, p, q in (((.24, 0, .20), (.38, 0, .27), .060, .040), ((.38, 0, .27), (.47, 0, .385), .040, .026), ((.47, 0, .385), (.52, 0, .395), .026, .024))] + [G.ell(Q, (x, y, .035), (.036, .036, .040)) for x, y in ((-.17, -.13), (.17, -.13), (-.15, .14), (.15, .14))], .022)
+    """A silver teapot on a white cloth with a striped border, traced from a solid model."""
+    n = X.size; ray = np.float32((0, .985, -.174)); P = np.stack([(X.ravel() - .5) * 1.5, np.full(n, -1.2), (Y.ravel() - .37) * 1.5 + .36], 1).astype(np.float32)
+    spout = (((.24, 0, .20), (.38, 0, .27), .060, .040), ((.38, 0, .27), (.47, 0, .385), .040, .026), ((.47, 0, .385), (.52, 0, .395), .026, .024)); feet = ((-.17, -.13), (.17, -.13), (-.15, .14), (.15, .14))
+    pot = lambda Q: G.fuse([G.ell(Q, (0, 0, .235), (.300, .300, .165)), G.drum(Q, (0, 0, .352), .205, .018, .01), G.ell(Q, (0, 0, .372), (.185, .185, .070)), G.ell(Q, (0, 0, .465), (.030, .030, .030))]
+                           + [G.cap(Q, *q) for q in spout] + [G.ell(Q, (x, y, .035), (.036, .036, .040)) for x, y in feet], .022)
     grip = lambda Q: np.min([G.cap(Q, (a[0], 0, a[1]), (c[0], 0, c[1]), .024) for a, c in zip(HANDLE, HANDLE[1:])] + [G.ell(Q, (0, 0, .505), (.032, .032, .018))], 0)
-    t = np.zeros(n, np.float32); live = np.abs(P[:, 0]) < .62
-    for _ in range(46):
-        q = P[live] + ray * t[live, None]; t[live] += np.minimum(np.minimum(pot(q), grip(q)), np.maximum(q[:, 2], 0) / .174 * .9 + .002) * .9
-    hit = P + ray * t[:, None]; metal = live & (pot(hit) < .012); black = live & (grip(hit) < .012); e = .003
-    N = np.stack([pot(hit + d) - pot(hit - d) for d in np.eye(3, dtype=np.float32) * e], 1); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]; B = np.stack([grip(hit + d) - grip(hit - d) for d in np.eye(3, dtype=np.float32) * e], 1); B /= np.maximum(np.linalg.norm(B, axis=1), 1e-6)[:, None]
-    cloth = P - ray * (P[:, 2:] / ray[2]); far = np.clip((cloth[:, 1] + .7) / 1.6, 0, 1)[:, None]; near = np.hypot(cloth[:, 0] - .06, (cloth[:, 1] - .02) * 1.1); shadow = np.clip(1.25 - near / .36, 0, .75)[:, None]
-    wall = cloth[:, 1] > .52; col = np.where(wall[:, None], np.float32((.80, .81, .82)) + (.06 * X.ravel()[:, None]), np.float32((.90, .90, .89)) - .10 * far); col = np.where(wall[:, None], col, col * (1 - .42 * shadow))
-    u = cloth[:, 0] + .30 * cloth[:, 1]; band = (~wall) & (u < -.42) & (u > -.66); col[band] = np.where((np.floor((u[band] + .7) * 34) % 3 == 0)[:, None], (.72, .16, .20), np.where((np.floor((u[band] + .7) * 34) % 3 == 1)[:, None], (.90, .88, .84), (.30, .42, .34)))
-    m = ray - 2 * (N @ ray)[:, None] * N; up = m[:, 2]; env = np.interp(up, (-1, -.55, -.12, .02, .16, .45, .8, 1), (.55, .82, .88, .16, .30, .78, .97, .70)) + .10 * np.sin(m[:, 0] * 9 + 4 * up); silver = np.stack([env * .98, env, env * 1.02], 1); silver[(up < -.15) & (m[:, 0] < -.35)] *= (1.0, .80, .80)
-    col[metal] = silver[metal]; col[black] = (.05 + .5 * np.clip(B[black] @ np.float32((-.35, -.5, .79)), 0, 1) ** 18)[:, None] * np.float32((1, 1, 1.05)); return col.reshape(*X.shape, 3) * (.985 + .03 * np.sin(X * 210 + 9 * np.sin(Y * 60)) * np.sin(Y * 190))[..., None]
+
+    def slope(fn, Q, e=.003):
+        g = np.stack([fn(Q + d) - fn(Q - d) for d in np.eye(3, dtype=np.float32) * e], 1); return g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]
+
+    def table_cloth(x, y):
+        """Colour of the cloth: white, going grey into the distance, stripes across the left corner."""
+        col = np.float32((.90, .90, .89)) - .10 * np.clip((y + .7) / 1.6, 0, 1)[:, None]; u = x + .30 * y; k = np.floor((u + .7) * 34) % 3; band = (u > -.66) & (u < -.42)
+        return np.where((band & (k == 0))[:, None], np.float32((.72, .16, .20)), np.where((band & (k == 2))[:, None], np.float32((.30, .42, .34)), col))
+    t = np.zeros(n, np.float32); live = np.flatnonzero(np.abs(P[:, 0]) < .62); solid = np.zeros(n, bool)
+    for _ in range(70):                                        # walk every ray up to the silver, the ebony or the table
+        q = P[live] + ray * t[live, None]; d = np.minimum(pot(q), grip(q)); down = q[:, 2] / .174; solid[live[d < .004]] = True; go = (d >= .004) & (down > 0); live = live[go]; t[live] += np.minimum(d[go], down[go] + .004) * .85
+        if not len(live): break
+    flat = P - ray * (P[:, 2:] / ray[2]); shade = np.clip(1.25 - np.hypot(flat[:, 0] - .06, (flat[:, 1] - .02) * 1.1) / .36, 0, .75)[:, None]; wall = np.float32((.80, .81, .82)) + .06 * X.ravel()[:, None]
+    col = np.where((flat[:, 1] > .52)[:, None], wall, table_cloth(flat[:, 0], flat[:, 1]) * (1 - .42 * shade)); hit = P + ray * t[:, None]; metal = np.flatnonzero(solid & (pot(hit) < grip(hit))); black = np.flatnonzero(solid & (pot(hit) >= grip(hit)))
+    N = slope(pot, hit[metal]); m = ray - 2 * (N @ ray)[:, None] * N; up = m[:, 2]; env = np.interp(up, (-1, -.55, -.12, .02, .16, .45, .8, 1), (.55, .82, .88, .16, .30, .78, .97, .70)) + .05 * np.sin(m[:, 0] * 7 + 4 * up)
+    seen = hit[metal] - m * (hit[metal, 2:] / np.minimum(up, -.05)[:, None]); low = np.clip((-.08 - up) / .10, 0, 1)[:, None]                        # the cloth again, bent by the silver
+    col[metal] = env[:, None] * (1 - low) + low * env[:, None] * 1.05 * table_cloth(seen[:, 0], seen[:, 1]) / .90; col[black] = (.05 + .5 * np.clip(slope(grip, hit[black]) @ np.float32((-.35, -.5, .79)), 0, 1) ** 18)[:, None]
+    return col.reshape(*X.shape, 3)
 
 
-HANDLE = ((-.27, .30), (-.36, .40), (-.47, .42), (-.53, .34), (-.50, .22), (-.40, .16), (-.27, .17))
+HANDLE = G.spline3(((-.25, .27), (-.34, .385), (-.45, .425), (-.53, .36), (-.51, .24), (-.41, .165), (-.26, .165)), 4)
 
 
 def green_tree(r):
@@ -1029,10 +1089,12 @@ def fir_tree(w, x, y, z, h=1.05):
     """Small dressed tree: fir sprigs from the Christmas library, pin lights, glass balls, a tin star."""
     r = rng('tree', w.no); places, pins = [], []; UP = Vector((0, 0, 1)); span = lambda t: .30 * h * (1 - t) ** .9 + .03; b = w.room
     G.tint(b, '#5A3A22'); b.tube([(x, y, z), (x, y, z + h)], [.018, .006], G.finish('card'), seg=6); G.tint(b, '#B89A5E'); b.lathe([(.11, 0), (.13, .16), (.12, .17), (0, .15)], G.finish('felt'), T(x, y, z), seg=12)
-    for i in range(210):
-        t = (i / 210) ** .85; a = i * 2.39996; d = Vector((math.cos(a), math.sin(a), -.18 + .9 * t * t)).normalized(); q = span(t) * r.uniform(.45, .95); places.append((Vector((x, y, z + .20 + (h - .22) * t)) + d * q * .75, xmas.aim(d, UP, r.uniform(-.5, .5)), r.uniform(.62, .95) * (1.05 - .45 * t), r.randrange(len(xmas.SPRIGS))))
-        if i % 4 == 0: pins.append((Vector((x, y, z + .20 + (h - .22) * t)) + d * (q + .04), d))
-        if i % 11 == 5: G.tint(b, r.choice(('#A8182A', '#C9A24E', '#C9A24E', '#24508A', '#D9D6CC'))); b.sphere(Vector((x, y, z + .17 + (h - .24) * t)) + d * (span(t) + .01), r.uniform(.016, .024), G.finish('china'), seg=12, rings=8)
+    n = 420
+    for i in range(n):
+        t = (i / n) ** .85; a = i * 2.39996; d = Vector((math.cos(a), math.sin(a), -.18 + .9 * t * t)).normalized(); at = Vector((x, y, z + .20 + (h - .22) * t)); deep = i % 3 == 0
+        places.append((at + d * span(t) * (r.uniform(.15, .35) if deep else r.uniform(.55, .85)), xmas.aim(d, UP, r.uniform(-.6, .6)), r.uniform(.75, 1.05) * (1.15 - .5 * t), r.randrange(len(xmas.SPRIGS))))
+        if i % 8 == 0: pins.append((at + d * span(t) * 1.12, d))
+        if i % 21 == 10: G.tint(b, r.choice(('#A8182A', '#C9A24E', '#C9A24E', '#24508A', '#D9D6CC'))); b.sphere(at + d * (span(t) * 1.05 + .01) - UP * .03, r.uniform(.018, .027), G.finish('china'), seg=12, rings=8)
     b.color = None; b.lathe([(0, -.004), (.045, 0), (0, .004)], G.finish('gilt'), T(x, y, z + h + .03) @ R('X', 90), seg=5, smooth=False); xmas.pin_lights(w.lit, pins, r); xmas.scatter(f'Small fir tree, {w.name}', coll('INTERIORS'), xmas.fir_parts(True), places, w.m)
 
 
@@ -1049,7 +1111,7 @@ def gallery_rail(w, x0, x1, y, z, aims, body='#131315'):
 def darnley_east(w):
     """A bright modern tree on the easel, a white globe behind it, gilt landscapes leaning at the back, a small dressed fir."""
     b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(1.02, .42, None, 5), 1.38, .22, 10, 'darkoak'); cut_paper(b, k @ R('Y', .6), .84, .68, green_tree(r), 'giltwood', .040); label(b, w.on(1.10, .20, None, 4) @ R('X', -20))
-    mounted(b, w.on(1.98, .36, None, -13) @ R('X', -12), 'calm', .64); hung(b, w.on(.36, .46, None, 14) @ R('X', -12), 'abbey', .42, 'gilt'); hung(b, w.on(2.27, .56, None, -20) @ R('X', -10), 'gale', .52, 'gilt'); G.ticket(b, w.on(1.62, .16, None, -8), 1, .07); closed_card(b, w.on(.62, .20, None, 9), .19, 14)
+    mounted(b, w.on(1.98, .36, None, -13) @ R('X', -12), 'calm', .64); G.framed(b, w.on(.36, .44, None, 14), G.picture('abbey'), .44, style='swept', stand='lean'); G.framed(b, w.on(2.25, .56, None, -20), G.picture('gale'), .54, style='gilt', stand='lean'); G.ticket(b, w.on(1.62, .16, None, -8), 1, .07); closed_card(b, w.on(.62, .20, None, 9), .19, 14)
     for x, y, n in ((.16, .22, 3), (2.34, .20, 2)):                                     # bulbs in water, not yet in flower
         G.tint(b, '#7A4A5E'); b.sphere((x, y, w.deck + .115), .028, G.finish('card'), seg=10, rings=6); b.color = None; b.lathe([(.034, 0), (.040, .02), (.034, .075), (.020, .092), (.030, .118)], G.finish('dome'), w.on(x, y), seg=16, cap=False)
         for i in range(n + 2): G.tint(b, '#5E8E3E'); a = i * 1.7; b.tube([(x, y, w.deck + .13), (x + .010 * math.cos(a), y + .010 * math.sin(a), w.deck + .20), (x + .026 * math.cos(a), y + .026 * math.sin(a), w.deck + r.uniform(.24, .31))], [.006, .007, .002], G.finish('china'), seg=5)
@@ -1059,25 +1121,28 @@ def darnley_east(w):
     # the room
     table(room, w.on(1.15, 1.75, FLOOR), 2.5, .45, .86, 'darkoak')
     for x, key, wide, turn in ((.18, 'valley', .66, 5), (.80, 'calm', .56, -4), (1.40, 'moonlight', .60, 3), (1.98, 'fruit', .54, -6), (2.42, 'gale', .50, 8)): hung(room, w.on(x, 1.76, FLOOR + .86, turn) @ R('X', -12), key, wide, 'gilt')
-    fireplace(room, w.wall('back', .35, FLOOR)); G.bust(room, w.on(.30, w.back - .14, FLOOR + 1.12, 8), 'goddess', .34, M.plain('#C9A858', .55, name='Ochre plaster'), tris=2400); G.figure(room, w.on(-.10, w.back - .13, FLOOR + 1.12), 'lampbearer', .30, M.plain('#B06A4A', .7, name='Terracotta'), tris=900); hung(room, w.wall('back', .35, 1.62), 'valley', .82, 'gilt')
-    for x, z, key, wide in ((1.42, 1.72, 'scholar', .42), (1.98, 1.66, 'flowers', .44), (2.44, 1.80, 'lady', .34), (-.75, 1.60, 'gentleman', .44)): hung(room, w.wall('back', x, z), key, wide, 'gilt'); label(room, w.wall('back', x + wide * .7, z))
-    for y, z, key, wide in ((1.10, 1.52, 'moonlight', .56), (1.80, 1.62, 'vanitas', .40), (2.55, 1.50, 'calm', .66)): hung(room, w.wall('right', y, z), key, wide, 'gilt')
-    fir_tree(w, -.62, 1.75, FLOOR + .0, 1.62); at = (1.34, .95, 2.06); room.tube([(at[0], at[1], FLOOR), (at[0], at[1], 1.95)], .010, G.finish('brass'), seg=8); room.lathe([(.13, 0), (.13, .012), (.02, .025)], G.finish('brass'), w.on(at[0], at[1], FLOOR), seg=20)
+    fireplace(room, w.wall('back', .35, FLOOR)); G.bust(room, w.on(.30, w.back - .14, FLOOR + 1.12, 8), 'goddess', .34, M.plain('#C9A858', .55, name='Ochre plaster'), tris=2400); G.figure(room, w.on(-.10, w.back - .13, FLOOR + 1.12), 'lampbearer', .30, M.plain('#B06A4A', .7, name='Terracotta'), tris=900); hung(room, w.hang('back', .35, 1.62), 'valley', .82, 'gilt')
+    for x, z, key, wide in ((1.42, 1.72, 'scholar', .42), (1.98, 1.66, 'flowers', .44), (2.44, 1.80, 'lady', .34), (-.75, 1.60, 'gentleman', .44)): hung(room, w.hang('back', x, z), key, wide, 'gilt'); label(room, w.wall('back', x + wide * .7, z))
+    for y, z, key, wide in ((1.10, 1.52, 'moonlight', .56), (1.80, 1.62, 'vanitas', .40), (2.55, 1.50, 'calm', .66)): hung(room, w.hang('right', y, z), key, wide, 'gilt')
+    for y, z, key, wide in ((1.15, 1.48, 'gentleman', .44), (1.75, 1.60, 'flowers', .46), (2.45, 1.46, 'moonlight', .72)): hung(room, w.hang('left', y, z), key, wide, 'gilt')
+    fir_tree(w, -.62, 1.75, FLOOR, 1.62); at = (1.34, .95, 2.06); room.tube([(at[0], at[1], FLOOR), (at[0], at[1], 1.95)], .010, G.finish('brass'), seg=8); room.lathe([(.13, 0), (.13, .012), (.02, .025)], G.finish('brass'), w.on(at[0], at[1], FLOOR), seg=20)
     w.lit.sphere(at, .095, M.glow('Opal globe', temp=2650, strength=16, sample=False, camera=6), seg=24, rings=14); w.light('globe', at, 9, 2700, size=.095); w.head_strip(32, 3000, 1.2)
 
 
 @shop(4, 'Darnley Fine Art, west')
 def darnley_west(w):
     """A landscape in a wide cream frame, a big mounted drawing, a bearded scholar behind, small gilt pictures up every wall."""
-    b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(.92, .40, None, 4), 1.05, .12, 11, 'darkoak', .30); hung(b, k, 'valley', .98, 'cream'); mounted(b, w.on(1.82, .42, None, -9) @ R('X', -11), 'cathedral', .60); hung(b, w.on(.26, .52, None, 16) @ R('X', -9), 'music', .40, 'thin', .05); hung(b, w.on(2.30, .32, None, -18) @ R('X', -12), 'rose', .34, 'gilt', .03)
+    b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(.92, .40, None, 4), 1.05, .12, 11, 'darkoak', .30); hung(b, k, 'valley', .98, 'cream'); mounted(b, w.on(1.82, .42, None, -9) @ R('X', -11), 'cathedral', .60); hung(b, w.on(.26, .52, None, 16) @ R('X', -9), 'music', .40, 'thin', .05); G.framed(b, w.on(2.28, .32, None, -18), G.picture('rose'), .34, style='gilt', stand='lean', lean=12)
     for x, y in ((.44, .16), (1.50, .18)): label(b, w.on(x, y, None, r.uniform(-9, 9)) @ R('X', -24), .10)
     G.horse(b, w.on(1.42, .24, None, -12), .17, 'bronze', 1700); closed_card(b, w.on(2.12, .13, None, -8), .19, 14); spot_pole(w, 2.42, .10, (1.52, 1.86), ((1.1, .35, 1.25), (1.7, .5, 1.3)), '#E3E1DA', .06, 1.25)
-    k = studio_easel(room, w.on(1.52, 1.20, FLOOR, -6), 2.15, 1.06, 8, 'darkoak'); hung(room, k, 'scholar', .66, 'gilt')
+    k = studio_easel(room, w.on(1.60, 1.20, FLOOR, -6), 2.30, 1.30, 8, 'darkoak'); G.framed(room, k, G.picture('scholar'), .70, style='swept')
     # small pictures hung close, a desk with a dark screen, a blue vase
-    for x, z, key, wide in ((-1.0, 1.42, 'gale', .44), (-1.02, 1.92, 'lady', .32), (-.55, 1.50, 'fruit', .42), (-.50, 1.98, 'moonlight', .46), (-.05, 1.44, 'abbey', .34), (.02, 2.12, 'calm', .46), (.42, 1.52, 'gentleman', .36), (.55, 2.10, 'vanitas', .30), (.98, 1.46, 'gale', .50), (1.02, 2.02, 'valley', .52), (2.02, 1.40, 'flowers', .36), (2.06, 2.05, 'fruit', .46), (2.46, 1.62, 'lady', .30)): hung(room, w.wall('back', x, z), key, wide, 'gilt')
-    for y, z, key, wide in ((.98, 1.40, 'abbey', .34), (1.02, 1.98, 'calm', .40), (1.50, 1.36, 'moonlight', .46), (1.48, 1.92, 'gentleman', .34), (2.02, 1.42, 'vanitas', .36), (2.05, 2.05, 'gale', .48), (2.62, 1.44, 'fruit', .52), (2.65, 2.02, 'scholar', .34)): hung(room, w.wall('right', y, z), key, wide, 'gilt')
+    for x, z, key, wide in ((-1.0, 1.42, 'gale', .44), (-1.02, 1.92, 'lady', .32), (-.55, 1.50, 'fruit', .42), (-.50, 1.98, 'moonlight', .46), (-.05, 1.44, 'abbey', .34), (.02, 2.12, 'calm', .46), (.42, 1.52, 'gentleman', .36), (.55, 2.10, 'vanitas', .30), (.98, 1.46, 'gale', .50), (1.02, 2.02, 'valley', .52), (2.02, 1.40, 'flowers', .36), (2.06, 2.05, 'fruit', .46), (2.46, 1.62, 'lady', .30)): hung(room, w.hang('back', x, z), key, wide, 'gilt')
+    for y, z, key, wide in ((.98, 1.40, 'abbey', .34), (1.02, 1.98, 'calm', .40), (1.50, 1.36, 'moonlight', .46), (1.48, 1.92, 'gentleman', .34), (2.02, 1.42, 'vanitas', .36), (2.05, 2.05, 'gale', .48), (2.62, 1.44, 'fruit', .52), (2.65, 2.02, 'scholar', .34)): hung(room, w.hang('right', y, z), key, wide, 'gilt')
+    for y, z, key, wide in ((1.10, 1.36, 'lady', .36), (1.12, 1.92, 'gale', .44), (1.66, 1.34, 'valley', .52), (1.68, 1.88, 'vanitas', .34), (2.30, 1.40, 'calm', .56), (2.32, 1.98, 'fruit', .46), (2.95, 1.62, 'flowers', .42)): hung(room, w.hang('left', y, z), key, wide, 'gilt')
+    turned_away(room, w.on(2.28, 1.55, FLOOR, -28) @ R('X', -11), .82, .66); flex(b, ((2.42, .10, w.deck + .01), (2.30, .13, w.deck + .004), (2.05, .09, w.deck + .004), (1.98, .30, w.deck + .004), (2.20, .60, w.deck + .004), (2.24, .70, w.deck - .20)), '#D9D6CC')
     table(room, w.on(.30, 2.35, FLOOR), 1.5, .70, .76, 'darkoak'); monitor(room, w.on(.62, 2.30, FLOOR + .76, 175)); laptop(room, w.on(-.10, 2.25, FLOOR + .76, 8)); chair(room, w.on(.35, 2.95, FLOOR, 180)); G.table_lamp(w.lit, w.on(-.28, 2.40, FLOOR + .76), 'banker', .40)
-    room.bevel_box(1.98, 2.30, 1.90, 2.22, FLOOR, 1.22, M.plain('#C9C6BA', .6, name='Plinth paint, pale'), .004); G.vase(room, w.on(2.14, 2.06, 1.22), 'urn', .52, '#1F3F9A'); parcel(room, w.on(-.62, 2.3, FLOOR + .76, -6), .30, .22, .05, '#A88A5E', '#EFE6D2', False); w.light('desk lamp', (-.28, 2.30, FLOOR + 1.10), 6, 2700, size=.06); w.head_strip(32, 2950, 1.2)
+    room.bevel_box(1.98, 2.30, 1.90, 2.22, FLOOR, 1.22, M.plain('#C9C6BA', .6, name='Plinth paint, pale'), .004); G.vase(room, w.on(2.14, 2.06, 1.22), 'urn', .52, '#1F3F9A'); parcel(room, w.on(-.62, 2.3, FLOOR + .76, -6), .30, .22, .05, '#A88A5E', '#EFE6D2', False); w.light('desk lamp', (-.28, 2.30, FLOOR + 1.10), 6, 2700, size=.06); w.head_strip(42, 2950, 1.2)
 
 
 # --------------------------------------------------------------------------
@@ -1096,12 +1161,12 @@ def baeyer(w):
     b, room, r = w.front, w.room, w.r; top = lectern(b, w.on(.76, .40, None, 4), .86, .46, .30, .54); G.tint(b, '#EDE8DA'); k = top @ T(.02, .20, .004) @ R('X', -40); b.box(-.20, .20, -.003, 0, 0, .36, G.finish('card'), k); b.color = None; G.panel(b, k, -.105, .105, .085, .295, -.0036, G.bits(), G.bit('miniature_8'))
     for x, c, wide in ((.50, '#26262B', .17), (.72, '#C2453A', .15), (.93, '#7A1F2A', .14)): G.tint(b, c); q = w.on(x, .20, w.deck + .022, r.uniform(-5, 5)) @ R('X', -16); b.bevel_box(-wide / 2, wide / 2, -.010, 0, 0, wide * 1.32, G.finish('cloth'), .001, q); G.tint(b, '#E9E3D4'); b.box(-wide * .30, wide * .30, -.0106, -.010, wide * .88, wide * 1.10, G.finish('card'), q)
     b.color = None; mounted(b, w.on(1.62, .46, None, -6) @ R('X', -12), 'rosewindow', .44); hung(b, w.on(2.18, .44, None, -16) @ R('X', -10), 'ionic', .46, 'black', .05); closed_card(b, w.on(1.95, .15, None, -7), .20, 14); G.book_stack(b, w.on(1.30, .30, None, 8), r, 3, 'modern', h=(.24, .29), d=(.18, .21))
-    lectern(room, w.on(1.45, 1.45, FLOOR, -14), .62, .50, .80, 1.02); hung(room, w.wall('left', 1.62, 1.18), 'england', .92, 'oak', .10); hung(room, w.wall('back', .42, 1.20), 'antiquary', .62, 'black', .08)
+    lectern(room, w.on(1.45, 1.45, FLOOR, -14), .62, .50, .80, 1.02); hung(room, w.hang('left', 1.62, 1.18), 'england', .92, 'oak', .10); hung(room, w.hang('back', .42, 1.20), 'antiquary', .62, 'black', .08)
     # the blue work: scraps of cut paper on a night-blue sheet
     shapes = [('#1B3654', FULL)] + [(r.choice(('#0E1E33', '#2F5A7E', '#7FA6BC', '#C9D3D2', '#17283E', '#A88A5A', '#4E7A94', '#101820')), [(min(.97, max(.03, x + s * math.cos(a + t))), min(.98, max(.02, z + s * .7 * math.sin(a + t)))) for t in ((.5, 2.2, 3.7, 5.4) if i % 3 else (0, .8, 1.6, 2.4, 3.1, 3.9, 4.7, 5.5))]) for i in range(95) for x, z, s, a in ((r.random(), r.random(), r.uniform(.03, .11), r.uniform(0, 6.3)),)]
     cut_paper(room, w.wall('back', 1.62, .72), 1.15, 1.68, shapes, 'ebony', .012)
-    for i, key in enumerate(('cathedral', 'ionic', 'moon', 'titlepage', 'survey', 'rosewindow', 'thistle', 'music', 'playbill', 'peony')): hung(room, w.wall('right', 1.05 + .50 * (i % 5), 1.12 + .66 * (i // 5)), key, .40, 'oak' if i // 5 else 'thin', .05)
-    chair(room, w.on(2.75, 2.35, FLOOR, 140)); room.lathe([(.10, 0), (.12, .02), (.12, .36), (.105, .37), (.105, .03), (0, .03)], M.plain('#2A2C2E', .5, name='Paper bin'), w.on(2.05, 1.9, FLOOR), seg=16); w.head_strip(10, 3200, 1.1)
+    for i, key in enumerate(('cathedral', 'ionic', 'moon', 'titlepage', 'survey', 'rosewindow', 'thistle', 'music', 'playbill', 'peony')): hung(room, w.hang('right', 1.05 + .50 * (i % 5), 1.12 + .66 * (i // 5)), key, .40, 'oak' if i // 5 else 'thin', .05)
+    chair(room, w.on(2.75, 2.35, FLOOR, 140)); room.lathe([(.10, 0), (.12, .02), (.12, .36), (.105, .37), (.105, .03), (0, .03)], M.plain('#2A2C2E', .5, name='Paper bin'), w.on(2.05, 1.9, FLOOR), seg=16); w.head_strip(14, 3200, 1.1)
 
 
 # --------------------------------------------------------------------------
@@ -1109,11 +1174,11 @@ def baeyer(w):
 # --------------------------------------------------------------------------
 def note_board(b, m, r, w, h, wide=.145, back='#ECE9DF'):
     """Banknotes in clear sleeves on a white board, a price slip under some. Back on y = 0."""
-    G.tint(b, back); b.box(-w / 2, w / 2, -.010, 0, 0, h, G.finish('card'), m); high = wide * .5; cols, rows = int((w - .02) / (wide + .012)), int((h - .02) / (high + .020))
+    G.tint(b, back); b.box(-w / 2, w / 2, -.010, 0, 0, h, G.finish('card'), m); high = wide * .5; cols, rows = int((w - .01) / (wide + .004)), int((h - .01) / (high + .015))
     for i in range(cols):
         for j in range(rows):
             if r.random() < .06: continue
-            k = m @ T(-w / 2 + (i + .5) * w / cols + r.uniform(-.003, .003), -.0104, .016 + j * (h - .02) / rows) @ R('Y', r.uniform(-1.2, 1.2)); s = r.uniform(.80, 1.0); G.panel(b, k, -wide * s / 2, wide * s / 2, 0, high * s, -.0004, G.bits('glass'), G.bit(f'note_{r.randrange(4)}'))
+            k = m @ T(-w / 2 + (i + .5) * w / cols + r.uniform(-.003, .003), -.0104, .016 + j * (h - .02) / rows) @ R('Y', r.uniform(-1.2, 1.2)); s = r.uniform(.88, 1.0); G.panel(b, k, -wide * s / 2, wide * s / 2, 0, high * s, -.0004, G.bits('glass'), G.bit(f'note_{r.randrange(4)}'))
             if r.random() < .55: G.tint(b, r.choice(('#F6F3EA', '#F3E9A8'))); b.quad((-.016, -.0016, -.011), (.016, -.0016, -.011), (.016, -.0016, -.001), (-.016, -.0016, -.001), G.finish('card'), k)
     b.color = None
 
@@ -1126,6 +1191,13 @@ def diamond_mesh(b, m, w, z0, z1, pitch, mat):
     for e in ((0, .016, z0, z1), (w - .016, w, z0, z1), (0, w, z0, z0 + .016), (0, w, z1 - .016, z1)): b.box(e[0], e[1], -.004, .006, e[2], e[3], mat, m)
 
 
+def worn_coin(metal):
+    """Coin seen through a plastic window: half paint, half metal, so that it reads in front of a dark street."""
+    tint = dict(silver='#D9D8D2', bronze='#A9703E', gold='#E3B95C')[metal]; name = f'Coin in a holder, {metal}'; old = bpy.data.materials.get(name)
+    if old: return old
+    m, g = material(name); c, _ = g.image(G._image('ephemera.jpg'), g.uv(), ext='EXTEND'); g.surface(g.principled(Base_Color=g.mix(1.0, c, srgb(tint), 'MULTIPLY') * 1.5, Metallic=.35, Roughness=.36)); return m
+
+
 def coin_page(b, m, r, w, h, cell=.052):
     """White cards with a coin behind a round window, in rows."""
     G.tint(b, '#D9DCD8'); b.box(-w / 2, w / 2, -.006, 0, 0, h, G.finish('card'), m); cols, rows = int(w / (cell + .003)), int(h / (cell + .003)); n = 10
@@ -1133,13 +1205,13 @@ def coin_page(b, m, r, w, h, cell=.052):
         for j in range(rows):
             if r.random() < .05: continue
             k = m @ T(-w / 2 + (i + .5) * w / cols, -.0064, (j + .5) * h / rows); c = cell / 2; G.tint(b, '#F4F2EA'); b.quad((-c, 0, -c), (c, 0, -c), (c, 0, c), (-c, 0, c), G.finish('card'), k); q = r.uniform(.010, .018); W = G.bit(f'coin_{r.randrange(4)}')
-            v = [(q * math.cos(2 * math.pi * t / n), -.0012, q * math.sin(2 * math.pi * t / n)) for t in range(n)]; b.add(v, [tuple(range(n))], G.bits(r.choice(('silver', 'silver', 'bronze', 'gold'))), k, uvs=[[(W[0] + (W[2] - W[0]) * (.5 + x / q * .49), W[1] + (W[3] - W[1]) * (.5 + z / q * .49)) for x, _, z in v]])
+            v = [(q * math.cos(2 * math.pi * t / n), -.0012, q * math.sin(2 * math.pi * t / n)) for t in range(n)]; b.add(v, [tuple(range(n))], worn_coin(r.choice(('silver', 'silver', 'bronze', 'gold'))), k, uvs=[[(W[0] + (W[2] - W[0]) * (.5 + x / q * .49), W[1] + (W[3] - W[1]) * (.5 + z / q * .49)) for x, _, z in v]])
     b.color = None
 
 
 def ribbon_board(b, m, r, w, h, rows=7):
     """Medals and ribbon bars pinned in rows on an orange board."""
-    b.bevel_box(-w / 2, w / 2, -.012, 0, 0, h, M.wood('Orange plywood', '#B9743A', '#96562A', .5), .003, m); n = int(w / .046); vel, disc = G.finish('velvet'), [G.bits(q) for q in ('silver', 'bronze', 'gold')]
+    b.bevel_box(-w / 2, w / 2, -.012, 0, 0, h, M.wood('Orange plywood', '#B9743A', '#96562A', .5), .003, m); n = int(w / .046); vel, disc = G.finish('velvet'), [worn_coin(q) for q in ('silver', 'bronze', 'gold')]
     for j in range(rows):
         z = (j + .5) * h / rows
         for i in range(n):
@@ -1152,7 +1224,7 @@ def ribbon_board(b, m, r, w, h, rows=7):
 @shop(20, 'Colin Narbeth & Son')
 def narbeth(w):
     """Banknotes in sleeves, cards of coins and rows of medals packed to eye level under cold tubes."""
-    b, room, r = w.front, w.room, w.r; white = G.finish('white')
+    b, r = w.front, w.r; white = G.finish('white')
     # boards standing on the back of the deck
     board(b, .02, 2.44, .52, .66, w.deck + .10, white, .10); lift = w.deck + .10
     note_board(b, w.on(.34, .60, lift, 5) @ R('X', -6), r, .60, .86); coin_page(b, w.on(.93, .60, lift, 1) @ R('X', -6), r, .50, .74); note_board(b, w.on(1.42, .61, lift, -2) @ R('X', -6), r, .44, .92, .135, '#E4E1D4'); ribbon_board(b, w.on(1.96, .60, lift, -5) @ R('X', -6), r, .58, .98)
@@ -1162,16 +1234,18 @@ def narbeth(w):
     for i in range(5): G.tint(b, ('#1F3A2A', '#5A1E22', '#22304E', '#1F3A2A', '#2A2A2C')[i]); b.bevel_box(-.13, .13, -.09, .09, i * .036, i * .036 + .034, G.finish('leather'), .004, w.on(2.30, .42, None, r.uniform(-6, 6)))
     b.color = None; G.face_book(b, w.on(2.33, .36, w.deck + .182, -10), *titles('Coins'), .215, 12); G.face_book(b, w.on(.84, .22, None, 6), *titles('Orders'), .20, 14); closed_card(b, w.on(1.62, .10, None, -5), .17, 16)
     for i in range(8): note = w.on(.30 + i * .27, .62, 1.86 + .10 * (i in (4, 5)), r.uniform(-4, 4)) @ R('X', -5); G.framed_bit(b, note, f'note_{(i * 3) % 4}', .235, 'black', .012) if i % 3 else G.framed_bit(b, note, f'note_{i % 4}', .225, 'oak', .012)
-    w.head_strip(34, 4400, 1.2); narbeth_room(w)
+    w.head_strip(24, 4400, 1.2); narbeth_room(w)
 
 
 def narbeth_room(w):
     """Framed notes up the walls, box files, a counter with a lamp left off, folding mesh behind the side window."""
     b, r = w.room, w.r
-    for i in range(14): G.framed_bit(b, w.wall('right', .95 + .36 * (i % 5) + r.uniform(-.03, .03), 1.18 + .42 * (i // 5) + .10 * (i % 5) * .6), f'note_{r.randrange(4)}', r.uniform(.26, .34), r.choice(('black', 'black', 'oak')), .022)
-    for x, z, key, wide in ((.10, 2.05, 'survey', .40), (.62, 2.02, 'playbill', .42), (1.14, 2.10, 'titlepage', .36), (1.66, 2.10, 'england', .40), (2.20, 2.06, 'moon', .36), (-.55, 2.0, 'world', .56)): hung(b, w.wall('back', x, z), key, wide, 'black', .02)
+    for i in range(14): G.framed_bit(b, w.hang('right', .95 + .36 * (i % 5) + r.uniform(-.03, .03), 1.18 + .42 * (i // 5) + .10 * (i % 5) * .6), f'note_{r.randrange(4)}', r.uniform(.26, .34), r.choice(('black', 'black', 'oak')), .022)
+    for i in range(12): G.framed_bit(b, w.hang('left', 1.15 + .42 * (i % 4), 1.20 + .34 * (i // 4)), f'note_{r.randrange(4)}', r.uniform(.28, .36), r.choice(('black', 'oak')), .022)
+    for x, z, key, wide in ((.10, 2.05, 'survey', .40), (.62, 2.02, 'playbill', .42), (1.14, 2.10, 'titlepage', .36), (1.66, 2.10, 'england', .40), (2.20, 2.06, 'moon', .36), (-.55, 2.0, 'world', .56)): hung(b, w.hang('back', x, z), key, wide, 'black', .02)
     for x in (.30, 1.45): bookcase(b, w.wall('back', x, FLOOR), 1.12, 1.86, .30, 5, r, 'white', 'modern', bare=0)
     for i in range(9): G.archive_box(b, w.on(2.10 + (i % 3) * .165, w.back - .16, FLOOR + .02 + .33 * (i // 3) + .75), r, .15, .31, .24)
+    door_card(w, (.24, .17), (('SHOP CLOSED', 'ArimoB', .017, .045), ('Coins, notes and medals', 'Arimo', .0085, .085), ('open again 2 January', 'Arimo', .0085, .110)), .04, 1.68)
     chest(b, w.on(2.27, w.back - .02, FLOOR), .60, .36, .76, 5, 1, 'darkoak'); b.bevel_box(-1.10, .30, 1.60, 2.05, FLOOR, 1.0, G.finish('white'), .006); b.quad((-1.12, 1.58, 1.004), (.32, 1.58, 1.004), (.32, 2.07, 1.004), (-1.12, 2.07, 1.004), M.plain('#1F3A2A', .8, name='Counter baize')); G.coin_tray(b, w.on(-.10, 1.80, 1.012), r, 6, 3, slope=0)
     p, q = Vector((.0, .10, 0)), Vector((-.29, .76, 0)); side = T(*p) @ R('Z', math.degrees(math.atan2(q.y - p.y, q.x - p.x))); diamond_mesh(b, side, (q - p).length, .86, 2.66, .075, G.finish('iron'))
 
@@ -1183,7 +1257,7 @@ def narbeth_room(w):
 def panter_east(w):
     """The jug and scissors on an easel, two empty gilt frames hung as diamonds with pin lights, poinsettias, gilt pictures on dark walls."""
     b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(1.18, .44, None, 2), 1.72, .44, 8, 'darkoak'); cut_paper(b, k, 1.02, .70, dark_jug(), 'oak', .030); hung(b, k @ T(0, 0, .74), 'valley', .66, 'gilt')
-    for x, y, key, wide, frame, turn in ((.44, .34, 'lady', .32, 'white', 8), (1.74, .32, 'tulip', .27, 'gilt', -5), (2.10, .36, 'vanitas', .36, 'gilt', -12), (.78, .22, 'daisy', .22, 'thin', 5)): hung(b, w.on(x, y, None, turn) @ R('X', -12), key, wide, frame, .025 if key in ('tulip', 'daisy') else 0)
+    for x, y, key, wide, frame, turn in ((.44, .34, 'lady', .32, 'white', 8), (1.74, .32, 'tulip', .27, 'gilt', -5), (2.02, .36, 'vanitas', .36, 'gilt', -12), (.78, .22, 'daisy', .22, 'thin', 5)): hung(b, w.on(x, y, None, turn) @ R('X', -12), key, wide, frame, .025 if key in ('tulip', 'daisy') else 0)
     poinsettia(b, w.on(.15, .28), r, .34); poinsettia(b, w.on(2.36, .40, w.deck + .30), r, .36); b.bevel_box(2.24, 2.48, .28, .52, w.deck, w.deck + .30, G.finish('darkoak'), .003); label(b, w.on(1.52, .16, None, -6) @ R('X', -22)); closed_card(b, w.on(1.30, .12, None, 3), .20, 14)
     for x, y, z, a, turn in ((.52, .36, 2.52, .62, 3), (2.02, .34, 2.22, .52, -4)):                        # empty frames
         q = T(x, y, z) @ R('Y', 45 + turn) @ T(0, 0, -a / 2); fw = .055; G._rings(b, q, a, a, [(0, 0), (0, .022), (.016, .032), (.036, .020), (fw, .012), (fw, 0)], G.finish('giltwood')); c = [T(x, y, z) @ R('Y', 45 + turn) @ Vector((sx * (a / 2 - .03), -.030, sz * (a / 2 - .03))) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
@@ -1192,8 +1266,9 @@ def panter_east(w):
     for x, y, z, s, turn in ((.92, .56, 0, 1.0, 4), (1.42, .57, 0, 1.0, -7), (1.10, .57, .20, .9, -3)): parcel(b, w.on(x, y, w.deck + z, turn), .42 * s, .20, .20, '#7E5F3E', '#C9A24E', False)
     fairy_lights(w.lit, r, [(.70, .44, w.deck + .04), (.85, .43, w.deck + .20), (1.05, .43, w.deck + .10), (1.30, .43, w.deck + .24), (1.55, .43, w.deck + .06), (1.80, .22, w.deck + .02), (2.05, .20, w.deck + .02)], 24, .012)
     # the room: gilt frames on brown walls
-    for y, z, key, wide in ((.88, 1.35, 'flowers', .34), (.90, 1.95, 'fruit', .44), (1.38, 1.32, 'abbey', .38), (1.42, 1.96, 'lady', .36), (1.92, 1.36, 'gale', .54), (1.95, 1.98, 'vanitas', .36), (2.52, 1.34, 'scholar', .40), (2.58, 1.98, 'calm', .56), (3.02, 1.60, 'gentleman', .34)): hung(room, w.wall('right', y, z), key, wide, 'gilt')
-    for x, z, key, wide in ((-1.0, 1.36, 'moonlight', .50), (-.95, 1.92, 'fruit', .44), (-.30, 1.34, 'gentleman', .42), (.28, 1.80, 'valley', .62), (.26, 1.30, 'gale', .54), (.95, 1.34, 'flowers', .42), (1.50, 1.42, 'moonlight', .62), (1.52, 1.98, 'calm', .56), (2.25, 1.38, 'abbey', .50)): hung(room, w.wall('back', x, z), key, wide, 'gilt'); label(room, w.wall('back', x + wide * .66, z), .07)
+    for y, z, key, wide in ((.88, 1.35, 'flowers', .34), (.90, 1.95, 'fruit', .44), (1.38, 1.32, 'abbey', .38), (1.42, 1.96, 'lady', .36), (1.92, 1.36, 'gale', .54), (1.95, 1.98, 'vanitas', .36), (2.52, 1.34, 'scholar', .40), (2.58, 1.98, 'calm', .56), (3.02, 1.60, 'gentleman', .34)): hung(room, w.hang('right', y, z), key, wide, 'gilt')
+    for y, z, key, wide in ((1.15, 1.40, 'calm', .56), (1.18, 1.98, 'lady', .38), (1.90, 1.38, 'scholar', .44), (2.55, 1.46, 'gale', .66)): hung(room, w.hang('left', y, z), key, wide, 'gilt')
+    for x, z, key, wide in ((-1.0, 1.36, 'moonlight', .50), (-.95, 1.92, 'fruit', .44), (-.30, 1.34, 'gentleman', .42), (.28, 1.80, 'valley', .62), (.26, 1.30, 'gale', .54), (.95, 1.34, 'flowers', .42), (1.50, 1.42, 'moonlight', .62), (1.52, 1.98, 'calm', .56), (2.25, 1.38, 'abbey', .50)): hung(room, w.hang('back', x, z), key, wide, 'gilt'); label(room, w.wall('back', x + wide * .66, z), .07)
     table(room, w.on(.40, 2.0, FLOOR), 1.30, .60, .76, 'darkoak'); G.table_lamp(w.lit, w.on(.05, 2.05, FLOOR + .76), 'drum', .50); G.book_stack(room, w.on(.62, 1.95, FLOOR + .76), r, 5, 'modern'); gallery_rail(w, .2, 2.3, 1.75, 2.98, ((2.7, 1.4, 1.7), (.3, 3.3, 1.6), (1.0, 3.3, 1.6), (2.7, 2.2, 1.7), (1.5, 3.3, 1.6)))
     w.light('pin lights', (1.25, .14, 1.45), 2.6, 2500, size=.30); w.head_strip(32, 2900, 1.3)
 
@@ -1201,17 +1276,18 @@ def panter_east(w):
 @shop(24, 'Panter & Hall, west')
 def panter_west(w):
     """The silver teapot on a tall easel, a dark picture left, a gilt sketch right, bright walls hung to the ceiling."""
-    b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(1.24, .46, None, -1), 1.86, .16, 7, 'pine', .34); hung(b, k, (canvas('Silver teapot, oil on canvas', 480, 348, silver_teapot), 480 / 348), 1.12, 'white'); label(b, w.on(1.22, .20, None, 3) @ R('X', -20), .10)
-    q = w.on(.36, .34, None, 9) @ R('X', -11); hung(b, q, 'nocturne', .62, 'black', .012, .52); G._rings(b, q, .70, .60, [(0, 0), (0, .05), (.03, .055), (.05, .02)], G.finish('ebony')); hung(b, w.on(2.12, .38, None, -13) @ R('X', -12), 'antiquary', .40, 'gilt', .02)
+    b, room, r = w.front, w.room, w.r; k = studio_easel(b, w.on(1.24, .46, None, -1), 1.86, .16, 7, 'pine', .34); hung(b, k, (canvas('Silver teapot, oil on canvas', 600, 435, silver_teapot), 600 / 435), 1.12, 'white'); label(b, w.on(1.22, .20, None, 3) @ R('X', -20), .10)
+    q = w.on(.36, .34, None, 9) @ R('X', -11); hung(b, q, 'nocturne', .62, 'black', .012, .52); G._rings(b, q, .70, .60, [(0, 0), (0, .05), (.03, .055), (.05, .02)], G.finish('ebony')); G.framed(b, w.on(2.12, .36, None, -13), G.picture('antiquary'), .42, style='gilt', mount=.02, stand='lean', lean=12)
     G.tint(b, '#EDEAE0'); [b.box(-.105, .105, -.075, .075, i * .004, i * .004 + .0036, G.finish('card'), w.on(1.72, .16, None, r.uniform(-8, 8))) for i in range(8)]; b.color = None; closed_card(b, w.on(.80, .15, None, 5), .20, 14); G.ticket(b, w.on(1.98, .15, None, -7), 2, .07)
     # the room: easel with the red peony, a round gold picture, frames to the ceiling, spots on a black rail
     for x, y, key, wide, turn in ((.92, 1.45, 'peony', .66, 6), (2.0, 1.75, 'flowers', .54, -8)): hung(room, studio_easel(room, w.on(x, y, FLOOR, turn), 2.05, 1.22, 8, 'pine'), key, wide, 'thin')
-    for y, z, key, wide, frame in ((.72, 1.30, 'thistle', .46, 'thin'), (1.22, 1.62, 'gentleman', .34, 'gilt'), (1.25, 1.08, 'fruit', .40, 'black'), (1.72, 1.80, 'peony', .36, 'black'), (1.74, 1.16, 'abbey', .38, 'gilt'), (2.30, 1.52, 'tulip', .48, 'thin'), (2.85, 1.18, 'scholar', .40, 'gilt'), (2.86, 1.86, 'moonlight', .52, 'black')): hung(room, w.wall('left', y, z), key, wide, frame)
-    for x, z, key, wide, frame in ((.28, 1.20, 'lady', .42, 'gilt'), (.30, 1.92, 'calm', .52, 'gilt'), (1.42, 1.46, 'racehorse', .78, 'gilt'), (1.45, .95, 'gale', .52, 'black'), (2.72, 2.05, 'fruit', .50, 'gilt'), (3.25, 1.50, 'flowers', .46, 'black')): hung(room, w.wall('back', x, z), key, wide, frame); label(room, w.wall('back', x + wide * .66, z), .07)
+    for y, z, key, wide, frame in ((.72, 1.30, 'thistle', .46, 'thin'), (1.22, 1.62, 'gentleman', .34, 'gilt'), (1.25, 1.08, 'fruit', .40, 'black'), (1.72, 1.80, 'peony', .36, 'black'), (1.74, 1.16, 'abbey', .38, 'gilt'), (2.30, 1.52, 'tulip', .48, 'thin'), (2.85, 1.18, 'scholar', .40, 'gilt'), (2.86, 1.86, 'moonlight', .52, 'black')): hung(room, w.hang('left', y, z), key, wide, frame)
+    for x, z, key, wide, frame in ((.28, 1.20, 'lady', .42, 'gilt'), (.30, 1.92, 'calm', .52, 'gilt'), (1.42, 1.46, 'racehorse', .78, 'gilt'), (1.45, .95, 'gale', .52, 'black'), (2.72, 2.05, 'fruit', .50, 'gilt'), (3.25, 1.50, 'flowers', .46, 'black')): hung(room, w.hang('back', x, z), key, wide, frame); label(room, w.wall('back', x + wide * .66, z), .07)
     q = w.wall('back', 2.42, 1.36); G._rings(room, q @ T(0, 0, -.36), .72, .72, [(0, 0), (0, .02), (.02, .02), (.02, .004)], G.finish('ebony')); room.lathe([(.32, .010), (0, .012)], M.gold('Moon gold leaf', rough=.30, col='#D9B25A'), q @ R('X', 90), seg=40, cap=False); G.tint(room, '#1A1A1E'); room.poly([(-.34, -.006, -.34), (.34, -.006, -.34), (.34, -.006, .34), (-.34, -.006, .34)], G.finish('card'), q); room.color = None
-    for y, z, key, wide in ((1.30, 1.40, 'vanitas', .42), (1.85, 1.10, 'survey', .40), (1.88, 1.74, 'gentleman', .38), (2.45, 1.35, 'nocturne', .72), (2.50, 1.95, 'valley', .56)): hung(room, w.wall('right', y, z), key, wide, 'black')
+    for y, z, key, wide in ((1.30, 1.40, 'vanitas', .42), (1.85, 1.10, 'survey', .40), (1.88, 1.74, 'gentleman', .38), (2.45, 1.35, 'nocturne', .72), (2.50, 1.95, 'valley', .56)): hung(room, w.hang('right', y, z), key, wide, 'black')
     table(room, w.on(2.9, 2.55, FLOOR), .95, .60, .76, 'pine'); G.tray(room, w.on(2.85, 2.50, FLOOR + .76), .40, .28, 'oval', 'silver', False); glass = G.finish('dome')
     for i in range(5): room.lathe([(.028, 0), (.004, .006), (.0035, .075), (.026, .110), (.030, .145), (.024, .175)], glass, w.on(2.74 + (i % 3) * .085, 2.45 + (i // 3) * .09, FLOOR + .768), seg=12, cap=False)
+    stool(room, w.on(.62, 2.35, FLOOR)); turned_away(room, w.on(3.05, 1.75, FLOOR, -40) @ R('X', -10), .90, .72); flex(room, ((2.50, 1.35, 2.95), (2.62, 1.33, 2.86), (2.66, 1.30, 3.05), (2.58, 1.34, 3.30), (2.60, 1.36, w.top)))
     gallery_rail(w, .3, 2.5, 1.35, 2.96, ((.0, 1.2, 1.7), (.9, 1.5, 1.6), (2.0, 1.8, 1.6), (3.6, 1.6, 1.6))); gallery_rail(w, .3, 2.5, 2.35, 2.96, ((.0, 2.4, 1.6), (.8, 3.3, 1.7), (1.5, 3.3, 1.7), (2.4, 3.3, 1.5), (3.6, 2.3, 1.6))); w.head_strip(34, 3000, 1.3)
 
 
@@ -1221,6 +1297,7 @@ def dress(numbers):
     coll('INTERIORS')
     for no in numbers:
         name, fn = SHOPS[no]; w = Window(no, name); fn(w); w.close()
+    signs.Face.forget()
 
 
 def build():
