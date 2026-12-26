@@ -130,6 +130,13 @@ class Shot:
         self._rays()
         self.sources = self._sources()
 
+    def resize(self, w, h):
+        """Take the whole layered negative to another size (smaller, for films and pages)."""
+        sm = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+        self.g = {k: sm(v) for k, v in self.g.items()}; self.puddle = sm(self.puddle)
+        pick = lambda a: cv2.resize(a, (w, h), interpolation=cv2.INTER_NEAREST)
+        self.pos, self.nrm, self.depth = pick(self.pos), pick(self.nrm), pick(self.depth); self.w, self.h = w, h; self._rays()
+
     def _keep(self, a, d, name):
         """Two things a denoiser wipes away and should not: pin lights smaller than a
         pixel, and the sparkle of wet grit close to the camera."""
@@ -189,15 +196,19 @@ class Shot:
         if k.max() <= 0: return img
         s = np.zeros((self.h, self.w, 2), np.float32)
         n = 512; tile = 1.28
-        for sc, ox, oy, dt, sw in ((1.0, 0, 0, 0, 0), (1.37, .37, .61, .43, 1)):
-            fr = ((t + dt) % 1.0) * 24.0; i0 = int(fr) % 24; f = fr - int(fr)
+        # The atlas is one second long. Four copies fade in and out in turn, and each comes
+        # back at another place, so that no drop ever falls twice on the same spot.
+        for sc, dt, sw in ((1.0, 0, 0), (1.0, .5, 0), (1.37, .23, 1), (1.37, .73, 1)):
+            q0 = t + dt + 100.0; turn = math.floor(q0); ph = q0 - turn; amp = math.sin(math.pi * ph) ** 2
+            ox, oy = np.random.default_rng([int(turn), int(dt * 100)]).random(2)
+            fr = ph * 24.0; i0 = int(fr) % 24; f = fr - int(fr)
             x, y = (self.pos[..., 1], self.pos[..., 0]) if sw else (self.pos[..., 0], self.pos[..., 1])
             u = ((x * sc / tile + ox) % 1.0) * n; v = ((y * sc / tile + oy) % 1.0) * n
             for i, wt in ((i0, 1 - f), ((i0 + 1) % 24, f)):
                 c, r = i % 6, i // 6
                 a = atlas[r * n:(r + 1) * n, c * n:(c + 1) * n, :2]
                 q = cv2.remap(a, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-                s += (q[..., ::-1] if sw else q) * wt
+                s += (q[..., ::-1] if sw else q) * np.float32(wt * amp)
         # a slope tilts the mirror ray by twice its angle; project that to pixels
         V = self.V[:3, :3]
         f_px = self.P[1, 1] * self.h * .5

@@ -10,6 +10,7 @@ come again another day": twenty-four notes, twenty-four lights.
 import argparse
 import json
 import math
+import multiprocessing
 import os
 import subprocess
 import wave
@@ -61,12 +62,17 @@ def kind_of(g):
 
 
 class Film:
-    def __init__(self, base, order, levels, look):
+    def __init__(self, base, order, levels, look, size=None):
         self.s = D.Shot(base); self.v = D.View()
+        if size: self.s.resize(*size)
         self.notes, self.end = schedule(order); self.levels = levels; self.look = look
         self.total = self.end + OUTRO
         a = np.load(look['ripples']).astype(np.float32)
         self.atlas = a[..., :2]
+        # lights that come on together never part again: one layer per note, and the sky
+        g = self.s.g; lv = lambda k: np.float32(levels.get(k, levels.get('*', 1.0)))
+        self.base = g['sky'] * lv('sky'); self.sum = [sum(g[k] * lv(k) for k in gs if k in g) for _, _, gs in self.notes]
+        self.s.g = {}
 
     def level(self, t):
         L = {'*': 0.0, 'sky': self.levels.get('sky', 1.0)}
@@ -79,7 +85,11 @@ class Film:
         L = self.level(t); s = self.s; k = self.look
         on = np.clip((t - INTRO) / (self.end - INTRO), 0, 1)
         ex = k['exposure'] + k['dark_boost'] * (1 - on) ** 1.6            # eyes adapting
-        a = s.dodge(s.mix(L), k.get('ground', 1.0)); a = s.ripple(a, self.atlas, t, k.get('rings', 1.0))
+        a = self.base.copy()
+        for i, ((t0, _, gs), layer) in enumerate(zip(self.notes, self.sum)):
+            e = envelope(kind_of(gs[0]), t - t0, i)
+            if e and not np.isscalar(layer): a += layer * np.float32(e)
+        a = s.dodge(a, k.get('ground', 1.0)); a = s.ripple(a, self.atlas, t, k.get('rings', 1.0))
         a = a + s.mist(L) * k['mist'] + s.rain(L, t + 20, k['rain'], sky=k['rain_sky']) + s.splashes(L, t + 20)
         a = D.bloom(a, k['glow'])
         im = D.finish(a, self.v, exposure=ex, kelvin=k['kelvin'], tint=k.get('tint', -6), saturation=k.get('saturation', 1.12), seed=n, vignette=k.get('vignette', .28), grain=k.get('grain', .012))
@@ -90,9 +100,8 @@ class Film:
 _film = None
 
 
-def _init(args):
-    global _film
-    cv2.setNumThreads(1); _film = Film(*args)
+def _init():
+    cv2.setNumThreads(1)                                                  # the film itself is inherited from the parent process
 
 
 def _work(job):
@@ -199,16 +208,18 @@ def main():
     assert len(order) == len(TUNE), f'{len(order)} lights for {len(TUNE)} notes'
     args = (o.base, order, sc['levels'], sc['look'])
     if o.stills:
-        f = Film(*args)
+        f = Film(*args, size=[int(v) for v in o.size.split('x')] if o.size else None)
         for t in o.stills.split(','):
             cv2.imwrite(f'{o.out}_{float(t):05.1f}.png', f.frame(int(float(t) * FPS))[..., ::-1])
         print('total', round(f.total, 1), 's'); return
     m = json.load(open(o.base.split('+')[0] + '.json')); w, h = [int(v) for v in o.size.split('x')] if o.size else m['res']; w, h = w // 2 * 2, h // 2 * 2
     notes, end = schedule(order); total = end + OUTRO; N = int(total * FPS)
+    global _film
+    _film = Film(*args, size=(w, h) if [w, h] != m['res'] else None)
     tmp = o.out + '.parts'; os.makedirs(tmp, exist_ok=True)
     cut = [N * i // (o.jobs * 3) for i in range(o.jobs * 3 + 1)]
     jobs = [(a, b, f'{tmp}/{i:03d}.mp4', (w, h)) for i, (a, b) in enumerate(zip(cut, cut[1:]))]
-    with ProcessPoolExecutor(o.jobs, initializer=_init, initargs=(args,)) as ex:
+    with ProcessPoolExecutor(o.jobs, mp_context=multiprocessing.get_context('fork'), initializer=_init) as ex:
         for p in ex.map(_work, jobs): print('part', os.path.basename(p), flush=True)
     write_wav(f'{tmp}/sound.wav', soundtrack(notes, end, total, sc.get('pans', [0] * len(order))))
     open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{os.path.basename(j[2])}'\n" for j in jobs))
